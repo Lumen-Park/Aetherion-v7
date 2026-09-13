@@ -688,6 +688,41 @@ def test_cancel_keeps_partial_and_blocks_overlap(client, monkeypatch):
     assert result["content"] == "Partial"
 
 
+def test_response_timeout_preserves_partial_and_cleans_up_provider(
+    client, monkeypatch
+):
+    stopped = []
+
+    async def provider(messages):
+        try:
+            yield "Partial research"
+            await asyncio.sleep(30)
+            yield " must not be emitted"
+        finally:
+            stopped.append(True)
+
+    monkeypatch.setattr(runtime, "tokens", provider)
+    monkeypatch.setattr(runtime, "LIVE_RESPONSE_TIMEOUT_SECONDS", 0.025)
+    cid = create(client)
+    run_id = str(uuid.uuid4())
+    response = client.post(
+        f"/api/conversations/{cid}/live",
+        headers=headers(),
+        json={
+            "content": "Research this idea",
+            "mode": "research",
+            "request_id": run_id,
+        },
+    )
+    assert response.status_code == 202
+    result = wait_finished(client, cid)[-1]
+    assert result["metadata"]["status"] == "failed"
+    assert result["content"] == "Partial research"
+    assert "artifact" not in result["metadata"]
+    assert stopped == [True]
+    assert run_id not in runtime.tasks
+
+
 def test_council_persists_seven_votes_and_security_veto(client, monkeypatch):
     async def provider(messages):
         system = messages[0]["content"]

@@ -54,6 +54,7 @@ COUNCIL_JUDGES = (
 
 MAX_RESEARCH_SOURCE_BYTES = 500_000
 MAX_RESEARCH_SOURCE_CHARS = 30_000
+LIVE_RESPONSE_TIMEOUT_SECONDS = 420
 
 
 def research_allowlist():
@@ -306,7 +307,8 @@ async def execute(
     sources = list(source_metadata or []) if mode == "research" else []
     source_urls = source_urls or []
     try:
-        async with asyncio.timeout(420):
+        async def generate():
+            nonlocal content, council
             history = store.get(owner, conversation_id)["messages"]
             messages = []
             for item in history[-12:]:
@@ -430,6 +432,9 @@ async def execute(
                 store.emit(conversation_id, "message.delta", {"id": message_id, "delta": delta, "run_id": run_id})
             if not content.strip():
                 raise RuntimeError("The provider returned no answer.")
+        # wait_for also supports Python 3.10 and cancels the provider before
+        # the outer handler persists the final partial response.
+        await asyncio.wait_for(generate(), timeout=LIVE_RESPONSE_TIMEOUT_SECONDS)
     except asyncio.CancelledError:
         status = "cancelled"
     except Exception as error:
