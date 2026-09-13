@@ -26,8 +26,10 @@ import {
   suggestedCountry,
 } from "../lib/experience";
 import useLocalMoment from "../hooks/useLocalMoment";
+import useGreetingExperience from "../hooks/useGreetingExperience";
 import CountryPicker from "./CountryPicker";
 import GlassSculpture from "./GlassSculpture";
+import { BrandLockup } from "./BrandMark";
 import "./login-glass.css";
 
 const chapters = [
@@ -87,6 +89,7 @@ export default function Login({ onLogin }) {
   const moment = useLocalMoment(),
     moving = motion && !reduced && visible,
     DayIcon = moment.period === "evening" ? Moon : Sun;
+  const greeting = useGreetingExperience({ freeze: Boolean(value || code) });
   callback.current = onLogin;
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)"),
@@ -324,10 +327,7 @@ export default function Login({ onLogin }) {
       <div className="gl-grid" aria-hidden="true" />
       <header className="gl-header">
         <a href={import.meta.env.BASE_URL} className="gl-wordmark">
-          <span>◈</span>
-          <b>
-            AETHERION<small>AN INSTITUTION FOR YOUR IDEAS</small>
-          </b>
+          <BrandLockup />
         </a>
         <nav aria-label="Introduction">
           <a href="#gl-institution">The institution</a>
@@ -355,17 +355,18 @@ export default function Login({ onLogin }) {
       <div className="gl-hero">
         <section className="gl-stage" aria-label="Aetherion introduction">
           <div className="gl-stage-caption">
-            <span className="gl-dot" /> INDEPENDENT MINDS. SHARED AMBITION.
+            <span className="gl-dot" /> THOUGHTFUL BY NATURE. EXTRAORDINARY BY
+            DESIGN.
           </div>
           <h1>
-            A little curiosity.
+            Ideas, in their
             <br />
-            <em>A whole new world.</em>
+            <em>best light.</em>
           </h1>
           <p className="gl-intro">
-            Your ideas deserve an entire institution.
+            A personal space for research, creation and considered decisions.
             <br />
-            Meet the workspace that brings it together.
+            Start with a conversation. See where it takes you.
           </p>
           <a className="gl-mobile-entry" href="#gl-access">
             Enter your workspace <ArrowDown size={15} />
@@ -405,20 +406,24 @@ export default function Login({ onLogin }) {
             </div>
             {!sent && (
               <p className="gl-greeting">
-                {moment.greeting}. {moment.prompt}
+                {greeting.greeting}. {greeting.prompt}
               </p>
             )}
             <h2>
               {sent
-                ? "A small step.\nThen, possibility."
+                ? sent.method === "phone"
+                  ? "Check your messages."
+                  : "Check your inbox."
                 : intent === "signup"
-                  ? "Make space for\nsomething great."
-                  : "Welcome to\nyour next chapter."}
+                  ? "Make yourself at home."
+                  : "Welcome back."}
             </h2>
             <p className="gl-subtitle">
               {sent
                 ? `Enter the verification code sent to ${sent.display}.`
-                : "Your workspace. Your perspective. Your pace."}
+                : intent === "signup"
+                  ? "A little curiosity is all you need to begin."
+                  : "A fresh thought, or right where you left off."}
             </p>
             {!sent && (
               <>
@@ -452,11 +457,15 @@ export default function Login({ onLogin }) {
                   </button>
                 </div>
                 <div className="gl-social">
-                  <button onClick={() => social("google")} disabled={busy}>
+                  <button
+                    aria-label="Continue with Google"
+                    onClick={() => social("google")}
+                    disabled={busy}
+                  >
                     <span className="gl-google" aria-hidden="true">
                       G
                     </span>
-                    Continue with Google
+                    Google
                   </button>
                   <button
                     aria-label="Continue with GitHub"
@@ -600,7 +609,9 @@ export default function Login({ onLogin }) {
                       ? "Open workspace"
                       : cooldown
                         ? `Send again in ${cooldown}s`
-                        : "Send verification code"}
+                        : method === "phone"
+                          ? "Continue with phone"
+                          : "Continue with email"}
                 <ArrowUpRight size={17} />
               </button>
             </form>
@@ -710,7 +721,7 @@ export default function Login({ onLogin }) {
       </section>
       <footer className="gl-footer">
         <a href={import.meta.env.BASE_URL} className="gl-wordmark">
-          ◈ AETHERION
+          <BrandLockup caption="" />
         </a>
         <span>HUMAN CURIOSITY. INSTITUTIONAL INTELLIGENCE.</span>
         <span>

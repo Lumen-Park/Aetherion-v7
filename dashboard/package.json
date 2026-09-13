@@ -12,7 +12,6 @@
     "format:workspace": "prettier --check src/components/Workspace.jsx src/components/WorkspaceParts.jsx src/components/OrbitalCore.jsx src/components/workspace-premium.css src/APP.jsx"
   },
   "dependencies": {
-    "@google/model-viewer": "^4.3.1",
     "@supabase/supabase-js": "^2.116.0",
     "axios": "^1.7.0",
     "libphonenumber-js": "1.13.13",
@@ -21,7 +20,8 @@
     "react-dom": "^18.2.0",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.3",
-    "rehype-highlight": "^7.0.2"
+    "rehype-highlight": "^7.0.2",
+    "three": "0.183.2"
   },
   "devDependencies": {
     "@types/react": "^18.2.0",

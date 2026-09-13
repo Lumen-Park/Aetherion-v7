@@ -1262,3 +1262,191 @@ html:has(.gl-still) {
     text-decoration: none;
   }
 }
+
+/* Signature edition: quiet scale, legible forms, consistent material. */
+.gl-login {
+  background: #0a0e16;
+}
+.gl-grid {
+  opacity: 0.13;
+}
+.gl-aurora {
+  background:
+    radial-gradient(ellipse 650px 600px at 25% 30%, #7186ae16, transparent),
+    radial-gradient(ellipse 500px 600px at 80% 23%, #b0a4cb12, transparent);
+}
+.gl-header {
+  min-height: 88px;
+  padding-block: 22px;
+  max-width: 1440px;
+}
+.gl-header nav {
+  font-size: 12px;
+}
+.gl-hero {
+  max-width: 1360px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.8fr);
+  padding-top: 54px;
+  gap: clamp(50px, 7vw, 110px);
+}
+.gl-stage-caption {
+  font-size: 8px;
+  letter-spacing: 0.17em;
+  color: #a3b4cf;
+  margin-bottom: 23px;
+}
+.gl-stage h1 {
+  font-size: clamp(50px, 5.8vw, 82px);
+  line-height: 0.99;
+  letter-spacing: -0.065em;
+}
+.gl-stage h1 em {
+  color: #c9d5e7;
+}
+.gl-intro {
+  font-size: 14px;
+  line-height: 1.8;
+  max-width: 400px;
+  margin-top: 27px;
+}
+.gl-observatory {
+  margin-top: 20px;
+}
+.gl-card {
+  border-radius: 23px;
+  padding: 30px;
+  background: linear-gradient(150deg, #cbdaf011, #111826bd 70%);
+  border: 1px solid #d6e2f324;
+  box-shadow:
+    0 24px 90px #0003,
+    inset 0 1px #ffffff12;
+}
+.gl-card h2 {
+  font-size: 31px;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  margin-top: 15px;
+}
+.gl-card-top {
+  margin-bottom: 18px;
+}
+.gl-card .gl-greeting {
+  font-size: 12px;
+  line-height: 1.65;
+  color: #adbed6;
+}
+.gl-card .gl-subtitle {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #93a5bd;
+}
+.gl-card .gl-intent {
+  margin: 24px 0 18px;
+}
+.gl-card .gl-intent button {
+  font-size: 12px;
+  min-height: 38px;
+}
+.gl-social {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.gl-social button {
+  font-size: 13px;
+  min-height: 48px;
+  border-radius: 10px;
+  gap: 9px;
+}
+.gl-social button:last-child {
+  width: 100%;
+}
+.gl-card .gl-tabs button {
+  font-size: 12px;
+}
+.gl-card form > label {
+  font-size: 12px;
+  color: #c3d1e4;
+}
+.gl-card input {
+  font-size: 14px;
+  min-height: 49px;
+}
+.gl-card .gl-field-note {
+  font-size: 11px;
+  line-height: 1.6;
+}
+.gl-card .gl-primary {
+  font-size: 14px;
+  min-height: 50px;
+  border-radius: 11px;
+  background: linear-gradient(115deg, #e2ecf7, #c0d2e8);
+  box-shadow:
+    inset 0 1px #ffffff70,
+    0 4px 18px #b3cef409;
+}
+.gl-card .gl-setup {
+  font-size: 10px;
+}
+.gl-card .gl-demo {
+  font-size: 12px;
+}
+.gl-card .gl-error {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.gl-access {
+  animation: ae-entry-arrive 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.gl-stage {
+  animation: ae-entry-arrive 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes ae-entry-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 780px) {
+  .gl-hero {
+    grid-template-columns: 1fr;
+    padding-top: 40px;
+    gap: 25px;
+  }
+  .gl-stage h1 {
+    font-size: clamp(49px, 10vw, 69px);
+  }
+  .gl-intro {
+    margin: 22px auto 10px;
+    max-width: 330px;
+    font-size: 13px;
+  }
+  .gl-card {
+    padding: 26px 22px;
+  }
+  .gl-card h2 {
+    font-size: 30px;
+  }
+  .gl-stage-caption {
+    font-size: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-access,
+  .gl-stage {
+    animation: none;
+  }
+}
+.gl-country-dialog header h2 {
+  font-size: 18px;
+  line-height: 1.3;
+  margin: 0;
+}
+@media (max-width: 780px) {
+  .gl-card input {
+    font-size: 16px;
+  }
+}

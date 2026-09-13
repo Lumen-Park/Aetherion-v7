@@ -25,6 +25,7 @@ import {
   FileText,
 } from "lucide-react";
 import OrbitalCore from "./OrbitalCore";
+import BrandMark, { BrandLockup, ThinkingSignature } from "./BrandMark";
 import WorkspaceWelcome from "./WorkspaceWelcome";
 import AgentConstellation from "./AgentConstellation";
 import VoiceControls from "./VoiceControls";
@@ -1139,7 +1140,7 @@ export default function LiveWorkspace() {
         }
       >
         <div className="aw-brand">
-          AETHERION <small>LIVE WORKSPACE</small>
+          <BrandLockup caption="YOUR LIVE WORKSPACE" />
         </div>
         <button className="aw-new" onClick={newConversation}>
           <Plus size={18} /> New conversation
@@ -1339,8 +1340,13 @@ export default function LiveWorkspace() {
         >
           {!messages.length && (
             <div className="aw-empty">
-              <OrbitalCore />
-              <WorkspaceWelcome nickname={profile.nickname} />
+              <div className="aw-orbital-stage">
+                <OrbitalCore />
+              </div>
+              <WorkspaceWelcome
+                nickname={profile.nickname}
+                freeze={Boolean(draft.trim())}
+              />
             </div>
           )}
           {messages.map((message, index) => (
@@ -1350,12 +1356,32 @@ export default function LiveWorkspace() {
               style={{ margin: "24px auto", maxWidth: 850 }}
             >
               <small>
+                {message.role === "assistant" && (
+                  <BrandMark
+                    size={23}
+                    active={message.metadata?.status === "running"}
+                  />
+                )}
                 {message.role === "user" ? "YOU" : "AETHERION"}{" "}
                 {message.metadata?.status && `· ${message.metadata.status}`}
               </small>
+              {message.role === "assistant" &&
+                message.metadata?.status === "running" && (
+                  <ThinkingSignature
+                    compact
+                    label={
+                      message.content
+                        ? "Composing your response"
+                        : "Considering your request"
+                    }
+                  />
+                )}
               <div className="aw-markdown">
                 <ReactMarkdown rehypePlugins={[rehypeHighlight]}>
-                  {message.content || "Working…"}
+                  {message.content ||
+                    (message.metadata?.status === "running"
+                      ? ""
+                      : "No response text was saved.")}
                 </ReactMarkdown>
               </div>
               {message.metadata?.attachments?.length > 0 && (

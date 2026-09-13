@@ -1,11 +1,16 @@
 import React from "react";
 import { Moon, Sun } from "lucide-react";
 import useLocalMoment from "../hooks/useLocalMoment";
+import useGreetingExperience from "../hooks/useGreetingExperience";
 import "./workspace-experience.css";
 
-export default function WorkspaceWelcome({ nickname = "Operator" }) {
+export default function WorkspaceWelcome({
+  nickname = "Operator",
+  freeze = false,
+}) {
   const moment = useLocalMoment(),
     Icon = moment.period === "evening" ? Moon : Sun;
+  const greeting = useGreetingExperience({ freeze });
   return (
     <div className="aw-personal-welcome">
       <div className="aw-local-moment">
@@ -18,11 +23,11 @@ export default function WorkspaceWelcome({ nickname = "Operator" }) {
         </span>
       </div>
       <h1>
-        {moment.greeting}, {nickname}.<br />
+        {greeting.greeting}, {nickname}.<br />
         <em>What shall we make possible?</em>
       </h1>
       <p>
-        {moment.prompt}
+        {greeting.prompt}
         <br />
         Your Chief of Staff is ready for your first thought.
       </p>

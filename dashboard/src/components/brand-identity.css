@@ -1,0 +1,187 @@
+.ae-mark {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.ae-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #edf4ff;
+  text-align: left;
+}
+.ae-wordmark {
+  display: block;
+  font-family: "Segoe UI", Inter, sans-serif;
+  font-size: 25px;
+  font-weight: 500;
+  letter-spacing: -0.065em;
+  line-height: 1.1;
+}
+.ae-wordmark small {
+  display: block;
+  font-size: 6px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: #98abc5;
+  margin-top: 7px;
+  white-space: nowrap;
+}
+.ae-sail {
+  transform-origin: 36px 36px;
+}
+.ae-mark-active .ae-sail {
+  animation: ae-sail-light 2.4s ease-in-out infinite;
+}
+.ae-mark-active .ae-sail-two {
+  animation-delay: 0.22s;
+}
+.ae-mark-active .ae-sail-three {
+  animation-delay: 0.44s;
+}
+.ae-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  color: #dce8f7;
+  min-height: 48px;
+}
+.ae-thinking-seal {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: linear-gradient(140deg, #d4e4ff13, #d4e4ff02);
+  border: 1px solid #d5e4f51c;
+  box-shadow: inset 0 1px #eef7ff10;
+}
+.ae-thinking-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 12px;
+}
+.ae-thinking-copy small {
+  color: #8fa5c0;
+  font-size: 10px;
+}
+.ae-thinking-line {
+  display: block;
+  width: 84px;
+  height: 2px;
+  background: #c3d8f211;
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+  margin-top: 2px;
+}
+.ae-thinking-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #daebff, transparent);
+  animation: ae-light-travel 2.4s ease-in-out infinite;
+}
+.ae-thinking-compact {
+  min-height: 34px;
+  gap: 9px;
+}
+.ae-thinking-compact .ae-thinking-seal {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.ae-thinking-compact .ae-thinking-copy {
+  font-size: 11px;
+}
+.aw .aw-brand .ae-lockup {
+  gap: 10px;
+}
+.aw .aw-brand .ae-wordmark {
+  font-size: 24px;
+  color: #e8f0fb;
+  letter-spacing: -0.065em;
+}
+.aw .aw-brand .ae-wordmark small {
+  font-size: 6px;
+  color: #98abc5;
+  letter-spacing: 0.18em;
+}
+.aw .aw-answer-avatar {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.aw .aw-answer-avatar .ae-mark {
+  width: 28px;
+  height: 28px;
+}
+.gl-wordmark .ae-lockup {
+  gap: 11px;
+}
+.gl-wordmark .ae-wordmark small {
+  color: #98abc5;
+  font-size: 6px;
+  letter-spacing: 0.2em;
+}
+.gl-wordmark > .ae-lockup {
+  filter: none;
+  font-size: inherit;
+}
+@keyframes ae-sail-light {
+  0%,
+  100% {
+    opacity: 0.55;
+    filter: brightness(0.9);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.3) drop-shadow(0 0 5px #c7dfff55);
+  }
+}
+@keyframes ae-light-travel {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ae-mark-active .ae-sail,
+  .ae-thinking-line::after {
+    animation: none;
+  }
+}
+@media (max-width: 600px) {
+  .ae-lockup {
+    gap: 8px;
+  }
+  .ae-wordmark {
+    font-size: 22px;
+  }
+  .ae-lockup > .ae-mark {
+    width: 31px;
+    height: 31px;
+  }
+}
+
+.aw .aw-message > small {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.aw .aw-message .ae-thinking {
+  margin: 12px 0;
+}
+.aw .aw-orbit-caption {
+  color: #8ba3c0;
+}
+.aw .aw-orbit-caption span {
+  color: #b6c9e1;
+}
+.aw .aw-inline-activity {
+  align-items: center;
+}

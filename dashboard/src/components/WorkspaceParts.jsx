@@ -13,8 +13,9 @@ import {
   ShieldCheck,
   ArrowUpRight,
   FileText,
-  Sparkles,
 } from "lucide-react";
+import BrandMark from "./BrandMark";
+
 export const defaults = [
   "Critic",
   "Security",
@@ -182,7 +183,7 @@ export function Answer({
   return (
     <article className="aw-answer">
       <div className="aw-answer-avatar">
-        <Sparkles size={16} />
+        <BrandMark size={28} active={message.streaming} />
       </div>
       <div className="aw-answer-body">
         <div className="aw-author">

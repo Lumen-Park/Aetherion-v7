@@ -15,6 +15,8 @@ import Override from "./components/Override";
 import Constitution from "./components/Constitution";
 import AgentCatalog from "./components/AgentCatalog";
 import BootScreen from "./components/BootScreen";
+import { BrandLockup } from "./components/BrandMark";
+import useGreetingExperience from "./hooks/useGreetingExperience";
 const Workspace = lazy(() => import("./components/Workspace"));
 
 const navigation = [
@@ -27,6 +29,7 @@ const navigation = [
 ];
 
 function App() {
+  useGreetingExperience();
   const [isAuthenticated, setIsAuthenticated] = useState(null);
   const [workspaceId, setWorkspaceId] = useState("default");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -34,17 +37,23 @@ function App() {
   useEffect(() => {
     const startedAt = Date.now();
     const restoreSession = () => {
-      setIsAuthenticated(
-        !!(
-          localStorage.getItem("aetherion_token") ||
-          sessionStorage.getItem("aetherion_token")
-        ),
-      );
-      setWorkspaceId(localStorage.getItem("aetherion_workspace") || "default");
+      try {
+        setIsAuthenticated(
+          Boolean(
+            localStorage.getItem("aetherion_token") ||
+            sessionStorage.getItem("aetherion_token"),
+          ),
+        );
+        setWorkspaceId(
+          localStorage.getItem("aetherion_workspace") || "default",
+        );
+      } catch {
+        setIsAuthenticated(false);
+      }
     };
     const timer = window.setTimeout(
       restoreSession,
-      Math.max(0, 1100 - (Date.now() - startedAt)),
+      Math.max(0, 650 - (Date.now() - startedAt)),
     );
     return () => window.clearTimeout(timer);
   }, []);
@@ -92,15 +101,7 @@ function App() {
         <header className="sticky top-0 z-20 border-b border-white/10 bg-slate-950/25 backdrop-blur-xl">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 lg:px-8">
             <NavLink to="/" className="flex items-center gap-3 text-white">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-indigo-400 to-cyan-300 text-lg font-black text-slate-950 shadow-lg shadow-indigo-500/20">
-                A
-              </span>
-              <span>
-                <b className="block text-sm tracking-wide">AETHERION</b>
-                <small className="text-[10px] font-bold tracking-[.2em] text-cyan-200/70">
-                  COMMAND CENTER
-                </small>
-              </span>
+              <BrandLockup />
             </NavLink>
             <button
               onClick={() => setMenuOpen(!menuOpen)}
@@ -146,9 +147,7 @@ function App() {
               element={
                 <Suspense
                   fallback={
-                    <div className="p-8 text-slate-300" role="status">
-                      Opening your workspace…
-                    </div>
+                    <BootScreen label="Bringing your workspace into view" />
                   }
                 >
                   <Workspace />

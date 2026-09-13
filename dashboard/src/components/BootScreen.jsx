@@ -1,23 +1,39 @@
-import React, { useEffect, useState } from 'react';
+import React from "react";
+import BrandMark, { BrandLockup } from "./BrandMark";
+import "./boot-experience.css";
 
-const stages = ['Establishing secure channel', 'Loading governance policy', 'Preparing workspace'];
-
-export default function BootScreen() {
-  const [stage, setStage] = useState(0);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setStage((value) => Math.min(value + 1, stages.length - 1)), 360);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  return <main className="boot-screen" aria-live="polite" aria-label="Loading Aetherion Command Center">
-    <div className="boot-orbit" aria-hidden="true"><span /><span /><span /><b>A</b></div>
-    <p className="eyebrow">Aetherion enterprise</p>
-    <h1>Initializing command center</h1>
-    <p className="boot-stage">{stages[stage]}<span className="loading-dots" aria-hidden="true">•••</span></p>
-    <div className="boot-progress" aria-hidden="true"><span style={{ width: `${((stage + 1) / stages.length) * 100}%` }} /></div>
-    <div className="boot-checks">
-      {stages.map((label, index) => <span className={index <= stage ? 'is-ready' : ''} key={label}><i>{index < stage ? '✓' : index + 1}</i>{label}</span>)}
-    </div>
-  </main>;
+export default function BootScreen({ label = "Opening your space" }) {
+  return (
+    <main className="ae-boot" aria-label="Loading Aetherion">
+      <div className="ae-boot-wash" aria-hidden="true" />
+      <header className="ae-boot-header">
+        <BrandLockup caption="" />
+        <span>A SPACE FOR POSSIBILITY</span>
+      </header>
+      <section className="ae-boot-center">
+        <div className="ae-boot-object" aria-hidden="true">
+          <div className="ae-boot-reflection" />
+          <BrandMark size={172} active />
+        </div>
+        <span className="ae-boot-kicker">YOUR IDEAS HAVE A HOME.</span>
+        <h1>
+          A little space.
+          <br />
+          <em>Infinite possibility.</em>
+        </h1>
+        <p>For the thought that becomes something extraordinary.</p>
+        <div className="ae-boot-status" role="status">
+          <span className="ae-boot-track" aria-hidden="true">
+            <i />
+          </span>
+          <span>{label}</span>
+        </div>
+      </section>
+      <footer className="ae-boot-footer">
+        <span>HUMAN CURIOSITY.</span>
+        <i />
+        <span>SHARED INTELLIGENCE.</span>
+      </footer>
+    </main>
+  );
 }

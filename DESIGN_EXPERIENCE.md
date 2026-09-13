@@ -1,16 +1,18 @@
-# Global glass experience
+# Aetherion signature experience
 
-The entry experience combines a midnight glass interface, a pearl-finish interactive 3D orbital sculpture, scroll-revealed institutional chapters, responsive account access, and local-time greetings. The conversation workspace uses the same glass surfaces and a personalized empty-state greeting.
+The entry experience combines a midnight glass interface, an original platinum A sculpture, scroll-revealed institutional chapters, responsive account access, and return-aware local-time greetings. The same three-sail identity appears in the favicon, wordmark, opening screen, conversation avatar, and thinking animation. The conversation workspace shares the entry screen's glass surfaces, typography, and motion language.
 
 ## What works
 
 - Country/region search across 245 supported dialing regions, including shared codes such as United States and Canada (+1).
 - National numbers, formatting spaces, and pasted international numbers normalize to E.164 before OTP requests. Region selection is remembered on this browser; the phone number is not stored by this feature.
 - Separate email/phone sign-in and signup, Google/GitHub provider entry, fixed OTP destination, resend cooldown, and inline recovery messages. Existing backend identity exchange still verifies the provider session.
-- Local time and morning/afternoon/evening greetings update from the device clock and time zone. They are independent of the phone region, so travelers and VPN users can keep the correct number and local greeting.
-- Motion can be paused. Reduced-motion preferences and hidden tabs stop automatic rotation; the sculpture loads near the viewport and has a CSS fallback. Mobile scrolling remains native.
+- Local time uses the device clock and time zone, independently of the phone region. Greetings distinguish first visits and returns after seconds, minutes, hours, or days, with rotating invitations for the local time of day. Navigation and clock ticks do not randomly change the greeting, and existing text stays steady while a draft is present.
+- Visit continuity stores only local presence timestamps and a copy sequence in `aetherion_greeting_presence_v1`. It stores no identity, message content, or IP address. Blocked or malformed storage falls back to an in-memory experience.
+- Motion can be paused. Reduced-motion preferences, hidden tabs, and offscreen views stop automatic sculpture animation; the renderer loads near the viewport and has an SVG fallback. Mobile scrolling remains native.
+- The opening screen uses an indeterminate loading indicator. Response animations distinguish demonstration output from live work and follow the actual response state.
 
-The sculpture reuses the existing Blender-exported `glass-citadel.glb` geometry with a new pearl material finish. Regenerate `dashboard/public/glass-citadel-pearl.glb` with `python scripts/refine_glass_citadel.py`. This is a material refinement, not a newly modeled Blender scene.
+The new sculpture is built from three closed, curved solid sails in `dashboard/src/components/SignatureSculpture.jsx`, rendered with Three.js studio reflections, pearl-chrome materials, and subtle pointer parallax. It is newly modeled procedural browser geometry, not a Blender export. The previous orbital GLB assets and their refinement script remain historical assets; the entry and chat views no longer load them. `BrandMark.jsx` provides the matching lightweight SVG identity and accessible thinking signature. No remote 3D assets or environment maps are fetched.
 
 ## Enable account access
 
@@ -31,6 +33,6 @@ Country lookup is a suggestion, never authentication, authorization, precise loc
 
 ## Verification
 
-Run `node --test tests/experience.test.mjs` from `dashboard`, build with `npm run build`, and run `tests/test_experience_context.py` alongside the conversation, live workspace, and institution identity tests. These cover dialing normalization, shared codes, time zones/DST, proxy trust, coarse uncached responses, and unavailable databases. Review desktop/mobile entry, country search, Escape focus return, validation, and demo entry in the browser.
+Run `node --test tests/experience.test.mjs tests/greetingExperience.test.mjs` from `dashboard` and build with `npm run build`. These cover dialing normalization, shared codes, time zones/DST, visit intervals, copy rotation, navigation stability, visibility transitions, and storage failure. For changes to the optional country backend, run `tests/test_experience_context.py` alongside the conversation, live workspace, and institution identity tests. Review desktop/mobile entry, country search, Escape focus return, validation, demo entry, composer menus, stopping output, and reduced motion in the browser.
 
 This change improves the experience over the existing institution architecture. It does not claim all catalog agents are independent live services or that production authentication, SMS delivery, or hosting has been provisioned.

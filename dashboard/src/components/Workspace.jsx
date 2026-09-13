@@ -32,6 +32,7 @@ import {
   LockKeyhole,
 } from "lucide-react";
 import OrbitalCore from "./OrbitalCore";
+import { BrandLockup, ThinkingSignature } from "./BrandMark";
 import WorkspaceWelcome from "./WorkspaceWelcome";
 import AgentConstellation from "./AgentConstellation";
 import LiveWorkspace from "./LiveWorkspace";
@@ -155,6 +156,14 @@ function DemoWorkspace() {
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(""), 4500);
   };
+  useEffect(() => {
+    if (!modeOpen) return;
+    const outside = (event) => {
+      if (!event.target.closest?.(".aw-mode-wrap")) setModeOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [modeOpen]);
   useEffect(() => {
     if (!save(STORE, conversations))
       setToast(
@@ -369,12 +378,7 @@ function DemoWorkspace() {
       )}
       <aside className={`aw-sidebar ${mobileSidebar ? "is-open" : ""}`}>
         <NavLink to="/" className="aw-brand">
-          <span className="aw-brand-symbol">
-            <Orbit size={24} />
-          </span>
-          <b>
-            aetherion<span>INDEPENDENT INTELLIGENCE</span>
-          </b>
+          <BrandLockup />
         </NavLink>
         <button className="aw-new" onClick={newChat}>
           <Plus size={17} /> New conversation <kbd>↗</kbd>
@@ -537,15 +541,18 @@ function DemoWorkspace() {
               <div className="aw-orbital-stage">
                 <div className="aw-orbit-caption left">
                   <span>AE / 01</span>
-                  <i /> INSTITUTIONAL CORE
+                  <i /> THE AETHERION SIGNATURE
                 </div>
                 <OrbitalCore />
                 <div className="aw-orbit-caption right">
-                  <span>SEVEN PERSPECTIVES</span>
-                  <i /> ONE DIRECTION
+                  <span>A SPACE FOR IDEAS</span>
+                  <i /> MADE TO BECOME MORE
                 </div>
               </div>
-              <WorkspaceWelcome nickname={profile.nickname} />
+              <WorkspaceWelcome
+                nickname={profile.nickname}
+                freeze={Boolean(active.draft?.trim())}
+              />
               <div className="aw-quick-links">
                 <button onClick={() => openPanel("council")}>
                   <span className="aw-stacked-dots">
@@ -627,8 +634,11 @@ function DemoWorkspace() {
               )}
               {currentStream && (
                 <div className="aw-inline-activity">
-                  <span className="aw-working-dot" />
-                  <span>Chief of Staff is composing a preview</span>
+                  <ThinkingSignature
+                    compact
+                    label="Composing your preview"
+                    detail="Chief of Staff · Demonstration"
+                  />
                   <button onClick={() => setPanel("activity")}>
                     View activity <ArrowUpRight size={12} />
                   </button>
@@ -737,12 +747,6 @@ function DemoWorkspace() {
                 </button>
                 {modeOpen && (
                   <>
-                    <button
-                      className="aw-mode-dismiss"
-                      tabIndex={-1}
-                      aria-label="Close mode menu"
-                      onClick={() => setModeOpen(false)}
-                    />
                     <div className="aw-mode-menu">
                       {modes.map((m) => (
                         <button
