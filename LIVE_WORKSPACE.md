@@ -4,7 +4,7 @@ The README's three-tier model is a useful architectural direction: orchestration
 
 ## Implemented in this change
 
-- Premium orbital design preview remains explicitly simulated.
+- The signature glass design preview remains explicitly simulated.
 - Authenticated users enter a separate live workspace. No demo answer is substituted for a failed model call.
 - Quick mode streams from an administrator-configured Ollama model. Agent team mode calls selected versioned specialists, then the Chief of Staff. Council mode runs seven strict advisory judge passes, applies a Security absolute veto plus four-vote thresholds, persists the structured verdict, and still requires human approval. These are advisory model roles, not an execution engine.
 - Conversation history, partial output, errors, and ordered events persist in a server-side SQLite database. Refresh/reconnection reads persisted state and replays a bounded agent/Council activity snapshot without replaying token deltas. Different API keys receive distinct identities; shared keys intentionally share an account.
@@ -19,7 +19,7 @@ The README's three-tier model is a useful architectural direction: orchestration
 - Browser dictation inserts editable text without sending it. Read aloud is optional and stoppable. Browser support and microphone permission vary; speech services may process audio online.
 - The sign-in surface now supports a configured identity provider for email OTP, phone OTP, Google OAuth, and GitHub OAuth, plus the existing administrator API-key route. Verified provider sessions are exchanged for short-lived Aetherion tokens; provider setup and email/SMS delivery remain deployment configuration.
 - The new `institution` package contains versioned definitions for all 74 roster agents across all 14 colleges, deterministic bounded routing, and an authenticated college-service microservice boundary. The service is advisory-only and exposes no arbitrary tool execution.
-- The Blender deliverable is an editable Glass Citadel scene with a glass core, three orbital rings, and seven Council nodes. The browser loads its portable GLB through `<model-viewer>`; the editable `.blend` is packaged separately.
+- Entry and chat now share the three-sail signature sculpture, built as procedural Three.js geometry. The previous orbital assets are historical; no editable Blender project is included.
 - Model adapters follow the documented Ollama streaming chat protocol: https://docs.ollama.com/api/chat.
 
 ## Not complete
@@ -30,7 +30,7 @@ Tool execution is not wired into this service. Deep research URL retrieval is li
 
 This service requires exactly one API worker per database volume. It does not use Redis for distributed execution. Refreshing the browser leaves server work running; restarting the server marks unfinished work interrupted and retains partial output. Model context uses the last 12 nonempty messages, each capped at 8,000 characters; earlier conversation content remains in storage but is not automatically remembered.
 
-The orbital sculpture remains browser-rendered. The hosted Blender project request was blocked by an account usage-limit approval rejection; no .blend asset was produced.
+The sculpture remains browser-rendered; no `.blend` asset was produced.
 
 ## Deployment preparation
 

@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import ArtifactStudio from "./ArtifactStudio";
+import WorkspaceSettings from "./WorkspaceSettings";
 import rehypeHighlight from "rehype-highlight";
 import {
   Plus,
@@ -155,7 +157,8 @@ const replayWorkspaceEvents = (events = []) => {
     council,
   };
 };
-export default function LiveWorkspace() {
+export default function LiveWorkspace({ onLogout }) {
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [chats, setChats] = useState([]),
     [active, setActive] = useState(
       () => localStorage.getItem(ACTIVE_CONVERSATION_KEY) || null,
@@ -191,11 +194,6 @@ export default function LiveWorkspace() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileSync, setProfileSync] = useState("local");
   const [artifactPanel, setArtifactPanel] = useState(null);
-  const [artifactDraft, setArtifactDraft] = useState("");
-  const [artifactEditing, setArtifactEditing] = useState(false);
-  const [artifactSync, setArtifactSync] = useState("cloud");
-  const [artifactVersions, setArtifactVersions] = useState([]);
-  const [artifactVersionChoice, setArtifactVersionChoice] = useState("");
   const selection = useRef(null),
     submitting = useRef(false),
     composer = useRef(null),
@@ -206,8 +204,7 @@ export default function LiveWorkspace() {
     draftValue = useRef(""),
     draftSaveTimer = useRef(null),
     draftRevision = useRef(0),
-    draftCloudRevision = useRef(0),
-    artifactSaveRevision = useRef(0);
+    draftCloudRevision = useRef(0);
   const token =
     localStorage.getItem("aetherion_token") ||
     sessionStorage.getItem("aetherion_token");
@@ -253,9 +250,6 @@ export default function LiveWorkspace() {
   }, [active]);
   useEffect(() => {
     setArtifactPanel(null);
-    setArtifactEditing(false);
-    setArtifactVersions([]);
-    setArtifactVersionChoice("");
   }, [active]);
   const getDraftCache = () => {
     if (!draftCache.current) draftCache.current = readDraftCache();
@@ -851,9 +845,6 @@ export default function LiveWorkspace() {
     setAgents([]);
     setCouncil(null);
     setArtifactPanel(null);
-    setArtifactEditing(false);
-    setArtifactVersions([]);
-    setArtifactVersionChoice("");
     setPaletteOpen(false);
     setDrawer(false);
   };
@@ -949,122 +940,56 @@ export default function LiveWorkspace() {
       setNotice(`Profile saved locally: ${error.message}`);
     }
   };
-  const openArtifact = async (artifact) => {
-    if (!artifact?.id || !active) return;
-    setArtifactPanel(artifact);
-    setArtifactDraft("");
-    setArtifactEditing(false);
-    setArtifactVersionChoice("");
-    setArtifactSync("syncing");
-    try {
-      const [artifactResponse, versionsResponse] = await Promise.all([
-        request(`/conversations/${active}/artifacts/${artifact.id}`),
-        request(`/conversations/${active}/artifacts/${artifact.id}/versions`),
-      ]);
-      const [saved, versionData] = await Promise.all([
-        artifactResponse.json(),
-        versionsResponse.json(),
-      ]);
-      setArtifactPanel(saved);
-      setArtifactDraft(saved.content);
-      setArtifactVersions(versionData.versions || []);
-      setArtifactSync("cloud");
-    } catch (error) {
-      setArtifactSync("offline");
-      setNotice(`Artifact unavailable: ${error.message}`);
-    }
+  const openArtifact = (artifact) => {
+    if (artifact?.id && active) setArtifactPanel(artifact);
   };
-  const saveArtifact = async () => {
-    if (!artifactPanel || artifactSaveRevision.current) return;
-    artifactSaveRevision.current = 1;
-    setArtifactSync("saving");
-    try {
-      const response = await request(
-        `/conversations/${active}/artifacts/${artifactPanel.id}`,
-        {
-          method: "PUT",
-          body: JSON.stringify({
-            title: artifactPanel.title,
-            content: artifactDraft,
-            revision: artifactPanel.revision,
-          }),
-        },
-      );
-      const saved = await response.json();
-      setArtifactPanel(saved);
-      setArtifactDraft(saved.content);
-      setArtifactVersions((current) => [
-        {
-          id: saved.id,
-          artifact_id: saved.id,
-          title: saved.title,
-          mime_type: saved.mime_type,
-          revision: saved.revision,
-          created_at: saved.updated_at,
-        },
-        ...current.filter((item) => item.revision !== saved.revision),
-      ]);
-      setArtifactEditing(false);
-      setArtifactSync("cloud");
-      setMessages((current) =>
-        current.map((message) =>
-          message.metadata?.artifact?.id === saved.id
-            ? {
-                ...message,
-                metadata: {
-                  ...message.metadata,
-                  artifact: {
-                    ...message.metadata.artifact,
-                    title: saved.title,
-                    revision: saved.revision,
-                    updated_at: saved.updated_at,
-                  },
+  const loadArtifact = async () => {
+    const [documentResponse, versionsResponse] = await Promise.all([
+      request(`/conversations/${active}/artifacts/${artifactPanel.id}`),
+      request(
+        `/conversations/${active}/artifacts/${artifactPanel.id}/versions`,
+      ),
+    ]);
+    const [saved, history] = await Promise.all([
+      documentResponse.json(),
+      versionsResponse.json(),
+    ]);
+    return { ...saved, versions: history.versions || [] };
+  };
+  const saveArtifact = async (update) => {
+    const response = await request(
+      `/conversations/${active}/artifacts/${artifactPanel.id}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(update),
+      },
+    );
+    const saved = await response.json();
+    setMessages((current) =>
+      current.map((message) =>
+        message.metadata?.artifact?.id === saved.id
+          ? {
+              ...message,
+              metadata: {
+                ...message.metadata,
+                artifact: {
+                  ...message.metadata.artifact,
+                  title: saved.title,
+                  revision: saved.revision,
+                  updated_at: saved.updated_at,
                 },
-              }
-            : message,
-        ),
-      );
-      setNotice("Artifact changes synced to the workspace.");
-    } catch (error) {
-      if (
-        error.status === 409 &&
-        error.detail &&
-        typeof error.detail === "object"
-      ) {
-        setArtifactPanel(error.detail);
-        setArtifactDraft(error.detail.content || "");
-        setArtifactEditing(false);
-        setArtifactSync("conflict");
-        setNotice(
-          "Artifact changed elsewhere. The workspace version is loaded.",
-        );
-      } else {
-        setArtifactSync("offline");
-        setNotice(`Artifact saved locally: ${error.message}`);
-      }
-    } finally {
-      artifactSaveRevision.current = 0;
-    }
+              },
+            }
+          : message,
+      ),
+    );
+    return saved;
   };
-  const restoreArtifactVersion = async (revision) => {
-    if (!artifactPanel || !revision) return;
-    setArtifactVersionChoice(String(revision));
-    try {
-      const response = await request(
-        `/conversations/${active}/artifacts/${artifactPanel.id}/versions/${revision}`,
-      );
-      const version = await response.json();
-      setArtifactDraft(version.content);
-      setArtifactEditing(true);
-      setArtifactSync("cloud");
-      setNotice(
-        `Revision ${revision} loaded. Save it to create a new workspace revision.`,
-      );
-    } catch (error) {
-      setNotice(`Revision unavailable: ${error.message}`);
-    } finally {
-      setArtifactVersionChoice("");
-    }
+  const loadArtifactVersion = async (revision) => {
+    const response = await request(
+      `/conversations/${active}/artifacts/${artifactPanel.id}/versions/${revision}`,
+    );
+    return response.json();
   };
   const startRename = (chat) => {
     setConfirmingChat(null);
@@ -1273,7 +1198,12 @@ export default function LiveWorkspace() {
             <p className="aw-live-history-empty">No conversations found.</p>
           )}
         </div>
-        <button className="aw-profile" type="button" onClick={openProfile}>
+        <button
+          className="aw-profile"
+          type="button"
+          aria-label="Settings and profile"
+          onClick={() => setSettingsOpen(true)}
+        >
           <span className="aw-profile-avatar">
             {profile.nickname.slice(0, 2).toUpperCase()}
           </span>
@@ -1879,105 +1809,28 @@ export default function LiveWorkspace() {
         </div>
       </main>
       {artifactPanel && (
-        <aside className="aw-panel">
-          <header>
-            <div>
-              <span className="aw-kicker">WORKSPACE ARTIFACT</span>
-              <h2>Artifact studio</h2>
-            </div>
-            <IconButton
-              label="Close artifact studio"
-              onClick={() => {
-                setArtifactPanel(null);
-                setArtifactEditing(false);
-              }}
-            >
-              <X size={18} />
-            </IconButton>
-          </header>
-          <div className="aw-panel-content">
-            <div className="aw-artifact-toolbar">
-              <div>
-                <FileText size={17} />
-                <b>{artifactPanel.title}</b>
-              </div>
-              <div>
-                <IconButton
-                  label={artifactEditing ? "Preview artifact" : "Edit artifact"}
-                  onClick={() => setArtifactEditing((current) => !current)}
-                  disabled={artifactSync === "syncing"}
-                >
-                  {artifactEditing ? <Check size={15} /> : <Pencil size={15} />}
-                </IconButton>
-                <IconButton
-                  label="Download artifact"
-                  onClick={() => download(artifactDraft, "aetherion-brief.md")}
-                  disabled={artifactSync === "syncing" || !artifactDraft}
-                >
-                  <Download size={15} />
-                </IconButton>
-              </div>
-            </div>
-            {artifactVersions.length > 1 && (
-              <select
-                className="aw-artifact-version"
-                aria-label="Artifact revision history"
-                value={artifactVersionChoice}
-                onChange={(event) => restoreArtifactVersion(event.target.value)}
-              >
-                <option value="">Revision history</option>
-                {artifactVersions.map((version) => (
-                  <option key={version.revision} value={version.revision}>
-                    Revision {version.revision}
-                    {version.revision === artifactPanel.revision
-                      ? " · current"
-                      : ""}
-                  </option>
-                ))}
-              </select>
-            )}
-            <span className="aw-artifact-status">
-              {artifactSync === "syncing"
-                ? "Loading from workspace…"
-                : artifactSync === "saving"
-                  ? "Saving revision…"
-                  : artifactSync === "conflict"
-                    ? "Workspace revision loaded after a conflict"
-                    : artifactEditing
-                      ? `Editing · revision ${artifactPanel.revision}`
-                      : `Markdown document · revision ${artifactPanel.revision}`}
-            </span>
-            {artifactSync === "syncing" ? (
-              <div className="aw-panel-empty">
-                <FileText size={28} />
-                <p>Loading the persisted artifact.</p>
-              </div>
-            ) : artifactEditing ? (
-              <>
-                <textarea
-                  className="aw-artifact-editor"
-                  aria-label="Artifact content"
-                  value={artifactDraft}
-                  onChange={(event) => setArtifactDraft(event.target.value)}
-                />
-                <button
-                  className="aw-primary"
-                  type="button"
-                  onClick={saveArtifact}
-                  disabled={artifactSync === "saving"}
-                >
-                  Save revision <Check size={15} />
-                </button>
-              </>
-            ) : (
-              <div className="aw-markdown aw-artifact-preview">
-                <ReactMarkdown rehypePlugins={[rehypeHighlight]}>
-                  {artifactDraft}
-                </ReactMarkdown>
-              </div>
-            )}
-          </div>
-        </aside>
+        <ArtifactStudio
+          key={`${active}:${artifactPanel.id}`}
+          cacheKey={`live:${token}:${active}:${artifactPanel.id}`}
+          artifact={artifactPanel}
+          load={loadArtifact}
+          onSave={saveArtifact}
+          loadVersion={loadArtifactVersion}
+          onClose={() => setArtifactPanel(null)}
+          onNotice={setNotice}
+        />
+      )}
+      {settingsOpen && (
+        <WorkspaceSettings
+          profile={profile}
+          profileSync={profileSync}
+          onClose={() => setSettingsOpen(false)}
+          onEditProfile={() => {
+            setSettingsOpen(false);
+            openProfile();
+          }}
+          onLogout={onLogout}
+        />
       )}
       {profileOpen && (
         <div

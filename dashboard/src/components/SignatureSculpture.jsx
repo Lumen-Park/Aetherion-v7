@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import BrandMark from "./BrandMark";
+import useWorkspacePreferences from "../hooks/useWorkspacePreferences";
 import "./signature-sculpture.css";
 
 // Closed, lenticular ribbon sections create a soft sculptural edge, without a
@@ -82,6 +83,8 @@ export default function SignatureSculpture({
   perspective = 0,
   className = "",
 }) {
+  const preferences = useWorkspacePreferences();
+  moving = moving && preferences.motion;
   const host = useRef(null);
   const configuration = useRef({ active, moving, perspective });
   const controls = useRef(null);

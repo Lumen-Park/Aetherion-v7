@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import { IconButton } from "./WorkspaceParts";
+import useWorkspacePreferences from "../hooks/useWorkspacePreferences";
 
 export default function VoiceControls({ onTranscript, text = "", onNotice }) {
+  const preferences = useWorkspacePreferences();
   const recognition = useRef(null);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -32,7 +34,10 @@ export default function VoiceControls({ onTranscript, text = "", onNotice }) {
     }
     const session = new Recognition();
     recognition.current = session;
-    session.lang = navigator.language || "en-US";
+    session.lang =
+      preferences.speechLanguage === "auto"
+        ? navigator.language || "en-US"
+        : preferences.speechLanguage;
     session.interimResults = false;
     session.onstart = () => setListening(true);
     session.onend = () => {
@@ -74,6 +79,11 @@ export default function VoiceControls({ onTranscript, text = "", onNotice }) {
       return;
     }
     const utterance = new SpeechSynthesisUtterance(text.slice(0, 20000));
+    utterance.lang =
+      preferences.speechLanguage === "auto"
+        ? navigator.language || "en-US"
+        : preferences.speechLanguage;
+    utterance.rate = preferences.speechRate;
     utterance.onend = utterance.onerror = () => setSpeaking(false);
     setSpeaking(true);
     window.speechSynthesis.speak(utterance);

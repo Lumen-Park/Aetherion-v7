@@ -77,7 +77,9 @@ export function Modal({ title, subtitle, onClose, children }) {
       }
       if (e.key === "Tab") {
         const nodes = [
-            ...node.querySelectorAll('button,input,textarea,[tabindex="0"]'),
+            ...node.querySelectorAll(
+              'button,input,select,textarea,a[href],[tabindex="0"]',
+            ),
           ].filter((el) => !el.disabled),
           first = nodes[0],
           last = nodes[nodes.length - 1];

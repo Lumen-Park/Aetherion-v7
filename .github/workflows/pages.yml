@@ -30,9 +30,9 @@ jobs:
       - name: Install dependencies
         working-directory: dashboard
         run: npm ci
-      - name: Verify greeting and regional entry behavior
+      - name: Verify workspace interactions
         working-directory: dashboard
-        run: node --test tests/experience.test.mjs tests/greetingExperience.test.mjs
+        run: node --test tests/experience.test.mjs tests/greetingExperience.test.mjs tests/artifactStudio.test.mjs tests/workspacePreferences.test.mjs
       - name: Build public dashboard
         working-directory: dashboard
         env:

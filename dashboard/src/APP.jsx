@@ -17,6 +17,9 @@ import AgentCatalog from "./components/AgentCatalog";
 import BootScreen from "./components/BootScreen";
 import { BrandLockup } from "./components/BrandMark";
 import useGreetingExperience from "./hooks/useGreetingExperience";
+import useWorkspacePreferences from "./hooks/useWorkspacePreferences";
+import { identity } from "./api/identity";
+import "./components/workspace-settings.css";
 const Workspace = lazy(() => import("./components/Workspace"));
 
 const navigation = [
@@ -30,9 +33,18 @@ const navigation = [
 
 function App() {
   useGreetingExperience();
+  const preferences = useWorkspacePreferences();
+  useEffect(() => {
+    document.documentElement.dataset.aeAppearance = preferences.appearance;
+    document.documentElement.dataset.aeText = preferences.textSize;
+    document.documentElement.dataset.aeMotion = preferences.motion
+      ? "on"
+      : "off";
+  }, [preferences]);
   const [isAuthenticated, setIsAuthenticated] = useState(null);
   const [workspaceId, setWorkspaceId] = useState("default");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
   const cursorRef = useRef(null);
   useEffect(() => {
     const startedAt = Date.now();
@@ -65,9 +77,17 @@ function App() {
     window.addEventListener("pointermove", move);
     return () => window.removeEventListener("pointermove", move);
   }, []);
-  const logout = () => {
+  const logout = async () => {
+    const token =
+      localStorage.getItem("aetherion_token") ||
+      sessionStorage.getItem("aetherion_token");
+    if (identity && token !== "public-demo") {
+      const { error } = await identity.auth.signOut({ scope: "local" });
+      if (error) throw error;
+    }
     localStorage.removeItem("aetherion_token");
     sessionStorage.removeItem("aetherion_token");
+    window.speechSynthesis?.cancel();
     setIsAuthenticated(false);
   };
   if (isAuthenticated === null) return <BootScreen />;
@@ -76,6 +96,8 @@ function App() {
       <Login
         onLogin={({ token, workspace, remember }) => {
           const storage = remember ? localStorage : sessionStorage;
+          localStorage.removeItem("aetherion_token");
+          sessionStorage.removeItem("aetherion_token");
           storage.setItem("aetherion_token", token);
           localStorage.setItem("aetherion_workspace", workspace);
           window.history.replaceState(
@@ -133,12 +155,20 @@ function App() {
               <NavLink to={`/catalog/${workspaceId}`} className="nav-link">
                 Catalog
               </NavLink>
-              <button onClick={logout} className="btn-danger ml-1 px-3 py-2">
+              <button
+                onClick={() =>
+                  logout().catch((error) =>
+                    setLogoutError(`Couldn't sign out. ${error.message}`),
+                  )
+                }
+                className="btn-danger ml-1 px-3 py-2"
+              >
                 Sign out
               </button>
             </nav>
           </div>
         </header>
+        {logoutError && <p role="alert">{logoutError}</p>}
         <main className="relative mx-auto max-w-7xl px-5 py-10 lg:px-8">
           <Routes>
             <Route path="/" element={<Dashboard />} />
@@ -150,7 +180,7 @@ function App() {
                     <BootScreen label="Bringing your workspace into view" />
                   }
                 >
-                  <Workspace />
+                  <Workspace onLogout={logout} />
                 </Suspense>
               }
             />

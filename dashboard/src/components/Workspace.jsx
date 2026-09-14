@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
-import ReactMarkdown from "react-markdown";
+import ArtifactStudio from "./ArtifactStudio";
+import WorkspaceSettings from "./WorkspaceSettings";
 import {
   Plus,
   Search,
@@ -87,13 +88,18 @@ const principles = [
   "Surface uncertainty and dissent.",
   "Keep the human in control.",
 ];
-export default function Workspace() {
+export default function Workspace({ onLogout }) {
   const token =
     localStorage.getItem("aetherion_token") ||
     sessionStorage.getItem("aetherion_token");
-  return token === "public-demo" ? <DemoWorkspace /> : <LiveWorkspace />;
+  return token === "public-demo" ? (
+    <DemoWorkspace onLogout={onLogout} />
+  ) : (
+    <LiveWorkspace onLogout={onLogout} />
+  );
 }
-function DemoWorkspace() {
+function DemoWorkspace({ onLogout }) {
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [conversations, setConversations] = useState(() => {
     const stored = read(STORE, []);
     return Array.isArray(stored) &&
@@ -134,7 +140,6 @@ function DemoWorkspace() {
     [dragging, setDragging] = useState(false),
     [stream, setStream] = useState(null),
     [artifactId, setArtifactId] = useState(null),
-    [artifactEditing, setArtifactEditing] = useState(false),
     [editText, setEditText] = useState(""),
     [profileDraft, setProfileDraft] = useState(profile),
     [online, setOnline] = useState(navigator.onLine);
@@ -473,17 +478,33 @@ function DemoWorkspace() {
             About this workspace <ArrowUpRight size={14} />
           </button>
         </div>
-        <button className="aw-profile" onClick={openProfile}>
+        <button
+          className="aw-profile"
+          aria-label="Settings and profile"
+          onClick={() => setSettingsOpen(true)}
+        >
           <span className="aw-profile-avatar">
             {profile.nickname.slice(0, 2).toUpperCase()}
           </span>
           <span>
             <b>{profile.name}</b>
-            <small>Personal workspace</small>
+            <small>Settings & profile</small>
           </span>
           <Settings2 size={16} />
         </button>
       </aside>
+      {settingsOpen && (
+        <WorkspaceSettings
+          profile={profile}
+          local
+          onClose={() => setSettingsOpen(false)}
+          onEditProfile={() => {
+            setSettingsOpen(false);
+            openProfile();
+          }}
+          onLogout={onLogout}
+        />
+      )}
       <main className="aw-main">
         <p className="aw-sr-only" role="status" aria-live="polite">
           {currentStream
@@ -846,7 +867,76 @@ function DemoWorkspace() {
           </footer>
         </div>
       </main>
-      {panel && (
+      {panel === "artifact" && artifactMessage && (
+        <ArtifactStudio
+          key={`${active.id}:${artifactMessage.id}`}
+          cacheKey={`demo:${active.id}:${artifactMessage.id}`}
+          artifact={artifactMessage.artifact}
+          local
+          onNotice={notify}
+          onClose={() => setPanel(null)}
+          load={async () => ({
+            ...artifactMessage.artifact,
+            revision: artifactMessage.artifact.revision || 1,
+            versions: artifactMessage.artifact.versions || [
+              { ...artifactMessage.artifact, revision: 1 },
+            ],
+          })}
+          loadVersion={async (revision) => {
+            const versions = artifactMessage.artifact.versions || [
+              { ...artifactMessage.artifact, revision: 1 },
+            ];
+            const found = versions.find((item) => item.revision === revision);
+            if (!found)
+              throw new Error(
+                "That revision is no longer available on this device.",
+              );
+            return found;
+          }}
+          onSave={async (update) => {
+            const original = artifactMessage.artifact;
+            if (update.revision !== (original.revision || 1)) {
+              throw Object.assign(new Error("Document changed"), {
+                status: 409,
+                detail: original,
+              });
+            }
+            const saved = {
+              ...original,
+              ...update,
+              revision: update.revision + 1,
+              updated_at: Date.now() / 1000,
+            };
+            const { versions: previousVersions, ...previous } = original;
+            const { versions: unusedVersions, ...currentVersion } = saved;
+            saved.versions = [
+              currentVersion,
+              ...(previousVersions || [
+                { ...previous, revision: original.revision || 1 },
+              ]),
+            ].slice(0, 20);
+            const next = conversations.map((chat) =>
+              chat.id === active.id
+                ? {
+                    ...chat,
+                    messages: chat.messages.map((message) =>
+                      message.id === artifactMessage.id
+                        ? { ...message, artifact: saved }
+                        : message,
+                    ),
+                  }
+                : chat,
+            );
+            if (!save(STORE, next))
+              throw new Error(
+                "Browser storage is full or unavailable. Export a copy before closing the tab.",
+              );
+            setConversations(next);
+            return saved;
+          }}
+        />
+      )}
+      {panel && (panel !== "artifact" || !artifactMessage) && (
         <aside className="aw-panel">
           <header>
             <div>
@@ -1050,98 +1140,29 @@ function DemoWorkspace() {
                 </p>
               </>
             )}
-            {panel === "artifact" &&
-              (artifactMessage ? (
-                <>
-                  <div className="aw-artifact-toolbar">
-                    <div>
-                      <FileText size={17} />
-                      <b>{artifactMessage.artifact.title}</b>
-                    </div>
-                    <div>
-                      <IconButton
-                        label={
-                          artifactEditing ? "Preview artifact" : "Edit artifact"
-                        }
-                        onClick={() => setArtifactEditing((v) => !v)}
-                      >
-                        {artifactEditing ? (
-                          <Check size={15} />
-                        ) : (
-                          <Pencil size={15} />
-                        )}
-                      </IconButton>
-                      <IconButton
-                        label="Download artifact"
-                        onClick={() =>
-                          download(
-                            artifactMessage.artifact.content,
-                            "aetherion-brief.md",
-                          )
-                        }
-                      >
-                        <Download size={15} />
-                      </IconButton>
-                    </div>
-                  </div>
-                  <span className="aw-artifact-status">
-                    {artifactEditing
-                      ? "Editing · Changes saved locally"
-                      : "DOCUMENT · EDITABLE TEMPLATE"}
-                  </span>
-                  {artifactEditing ? (
-                    <textarea
-                      className="aw-artifact-editor"
-                      aria-label="Artifact content"
-                      value={artifactMessage.artifact.content}
-                      onChange={(e) =>
-                        patchActive((c) => ({
-                          ...c,
-                          messages: c.messages.map((m) =>
-                            m.id === artifactMessage.id
-                              ? {
-                                  ...m,
-                                  artifact: {
-                                    ...m.artifact,
-                                    content: e.target.value,
-                                  },
-                                }
-                              : m,
-                          ),
-                        }))
-                      }
-                    />
-                  ) : (
-                    <div className="aw-markdown aw-artifact-preview">
-                      <ReactMarkdown>
-                        {artifactMessage.artifact.content}
-                      </ReactMarkdown>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="aw-panel-empty">
-                  <FileText size={32} />
-                  <h3>Give your ideas a form.</h3>
-                  <p>
-                    Send a message in Agent team or Deep research mode to create
-                    an editable brief.
-                  </p>
-                  <button
-                    className="aw-primary"
-                    onClick={() => {
-                      patchActive((c) => ({
-                        ...c,
-                        mode: "standard",
-                        draft: "Create a mission brief for my next project.",
-                      }));
-                      composer.current?.focus();
-                    }}
-                  >
-                    Start a brief <ArrowUpRight size={15} />
-                  </button>
-                </div>
-              ))}
+            {panel === "artifact" && (
+              <div className="aw-panel-empty">
+                <FileText size={32} />
+                <h3>Give your ideas a form.</h3>
+                <p>
+                  Send a message in Agent team or Deep research mode to create
+                  an editable brief.
+                </p>
+                <button
+                  className="aw-primary"
+                  onClick={() => {
+                    patchActive((c) => ({
+                      ...c,
+                      mode: "standard",
+                      draft: "Create a mission brief for my next project.",
+                    }));
+                    composer.current?.focus();
+                  }}
+                >
+                  Start a brief <ArrowUpRight size={15} />
+                </button>
+              </div>
+            )}
           </div>
         </aside>
       )}
