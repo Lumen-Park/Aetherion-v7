@@ -876,7 +876,8 @@ export default function LiveWorkspace({ onLogout }) {
   };
   useEffect(() => {
     const key = (event) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      if (event.target instanceof Element && event.target.closest(".institution-command")) return;
+      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setPaletteOpen((open) => !open);
       }

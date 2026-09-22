@@ -4,24 +4,29 @@ import "./boot-experience.css";
 
 export default function BootScreen({ label = "Opening your space" }) {
   return (
-    <main className="ae-boot" aria-label="Loading Aetherion">
+    <main className="ae-boot" aria-label="Loading Aetherion" aria-busy="true">
       <div className="ae-boot-wash" aria-hidden="true" />
       <header className="ae-boot-header">
-        <BrandLockup caption="" />
-        <span>A SPACE FOR POSSIBILITY</span>
+        <BrandLockup caption="BY LUMEN-PARK" />
+        <span>INDEPENDENT MINDS. SHARED POSSIBILITY.</span>
       </header>
       <section className="ae-boot-center">
         <div className="ae-boot-object" aria-hidden="true">
+          <div className="ae-boot-halo halo-outer" />
+          <div className="ae-boot-halo halo-inner" />
+          <div className="ae-boot-glass">
+            <BrandMark size={142} active />
+          </div>
+          <span className="ae-boot-satellite" />
           <div className="ae-boot-reflection" />
-          <BrandMark size={172} active />
         </div>
-        <span className="ae-boot-kicker">YOUR IDEAS HAVE A HOME.</span>
+        <span className="ae-boot-kicker">WELCOME TO AETHERION</span>
         <h1>
-          A little space.
+          A world of thought.
           <br />
-          <em>Infinite possibility.</em>
+          <em>Coming together.</em>
         </h1>
-        <p>For the thought that becomes something extraordinary.</p>
+        <p>Make room for your next extraordinary idea.</p>
         <div className="ae-boot-status" role="status">
           <span className="ae-boot-track" aria-hidden="true">
             <i />
@@ -30,9 +35,9 @@ export default function BootScreen({ label = "Opening your space" }) {
         </div>
       </section>
       <footer className="ae-boot-footer">
-        <span>HUMAN CURIOSITY.</span>
+        <span>DESIGNED FOR CURIOSITY</span>
         <i />
-        <span>SHARED INTELLIGENCE.</span>
+        <span>GROUNDED IN HUMAN JUDGMENT</span>
       </footer>
     </main>
   );

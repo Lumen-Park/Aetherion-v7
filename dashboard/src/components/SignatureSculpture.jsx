@@ -3,80 +3,6 @@ import BrandMark from "./BrandMark";
 import useWorkspacePreferences from "../hooks/useWorkspacePreferences";
 import "./signature-sculpture.css";
 
-// Closed, lenticular ribbon sections create a soft sculptural edge, without a
-// flat extrusion or a visible join along the front of each sail.
-function createSail(THREE, points, width, twist, thickness = 0.085) {
-  const curve = new THREE.CatmullRomCurve3(
-    points.map((point) => new THREE.Vector3(...point)),
-    false,
-    "centripetal",
-  );
-  const lengthSegments = 136;
-  const roundSegments = 32;
-  const vertices = [];
-  const indices = [];
-  const zAxis = new THREE.Vector3(0, 0, 1);
-  for (let i = 0; i <= lengthSegments; i += 1) {
-    const t = i / lengthSegments;
-    const center = curve.getPoint(t);
-    const tangent = curve.getTangent(t).normalize();
-    const across = new THREE.Vector3().crossVectors(tangent, zAxis).normalize();
-    across.applyAxisAngle(tangent, twist(t));
-    const normal = new THREE.Vector3()
-      .crossVectors(tangent, across)
-      .normalize();
-    const taper = Math.pow(Math.sin(Math.PI * t), 0.57);
-    const halfWidth = width * taper + 0.008;
-    const halfDepth = thickness * Math.pow(taper, 0.8) + 0.004;
-    for (let j = 0; j <= roundSegments; j += 1) {
-      const angle = (j / roundSegments) * Math.PI * 2;
-      const point = center
-        .clone()
-        .addScaledVector(across, Math.cos(angle) * halfWidth)
-        .addScaledVector(normal, Math.sin(angle) * halfDepth);
-      vertices.push(point.x, point.y, point.z);
-      if (i < lengthSegments && j < roundSegments) {
-        const a = i * (roundSegments + 1) + j;
-        const b = a + roundSegments + 1;
-        indices.push(a, a + 1, b, a + 1, b + 1, b);
-      }
-    }
-  }
-  // Close the tiny polished tips so every sail is a complete solid.
-  const firstTip = vertices.length / 3;
-  vertices.push(...curve.getPoint(0).toArray());
-  const lastTip = vertices.length / 3;
-  vertices.push(...curve.getPoint(1).toArray());
-  for (let j = 0; j < roundSegments; j += 1) {
-    const end = lengthSegments * (roundSegments + 1) + j;
-    indices.push(firstTip, j + 1, j, lastTip, end, end + 1);
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute(
-    "position",
-    new THREE.Float32BufferAttribute(vertices, 3),
-  );
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  // Match the normals at the invisible cylindrical seam exactly.
-  const normals = geometry.getAttribute("normal");
-  const blendedNormal = new THREE.Vector3();
-  for (let i = 0; i <= lengthSegments; i += 1) {
-    const start = i * (roundSegments + 1);
-    const end = start + roundSegments;
-    blendedNormal
-      .set(
-        normals.getX(start) + normals.getX(end),
-        normals.getY(start) + normals.getY(end),
-        normals.getZ(start) + normals.getZ(end),
-      )
-      .normalize();
-    normals.setXYZ(start, ...blendedNormal.toArray());
-    normals.setXYZ(end, ...blendedNormal.toArray());
-  }
-  return geometry;
-}
-
 export default function SignatureSculpture({
   active = false,
   moving = true,
@@ -311,45 +237,54 @@ export default function SignatureSculpture({
         materials.push(pearl, silver);
         sculpture = new THREE.Group();
 
-        const sails = [
-          {
-            points: [
-              [0.03, 1.53, -0.03],
-              [-0.41, 0.93, 0.13],
-              [-0.8, 0.02, 0.2],
-              [-1.41, -1.32, -0.12],
-            ],
-            width: 0.34,
-            twist: (t) => -0.34 + Math.sin(t * Math.PI) * 0.64,
-            material: pearl,
-          },
-          {
-            points: [
-              [0.18, 1.5, -0.18],
-              [0.65, 0.88, -0.25],
-              [1.02, -0.16, 0.18],
-              [1.4, -1.32, 0.24],
-            ],
-            width: 0.36,
-            twist: (t) => 0.85 - t * 1.35,
-            material: pearl,
-          },
-          {
-            points: [
-              [-0.93, -0.7, 0.37],
-              [-0.34, -0.36, 0.57],
-              [0.37, -0.37, 0.55],
-              [1.05, -0.82, 0.15],
-            ],
-            width: 0.22,
-            twist: (t) => -0.65 + Math.sin(t * Math.PI) * 1.35,
-            material: silver,
-          },
-        ];
-        sails.forEach(({ points, width, twist, material }) => {
-          const geometry = createSail(THREE, points, width, twist);
+        // Match the Nexus SVG precisely: three softly beveled, interlocking ribbons.
+        const left = new THREE.Shape();
+        left.moveTo(13, 72);
+        left.lineTo(42, 17);
+        left.quadraticCurveTo(50, 2, 59, 18);
+        left.lineTo(72, 42);
+        left.lineTo(55, 42);
+        left.lineTo(50, 31);
+        left.lineTo(26, 76);
+        left.quadraticCurveTo(21, 85, 14, 80);
+        left.quadraticCurveTo(10, 77, 13, 72);
+        const right = new THREE.Shape();
+        right.moveTo(59, 18);
+        right.lineTo(88, 72);
+        right.quadraticCurveTo(96, 88, 78, 88);
+        right.lineTo(50, 88);
+        right.lineTo(58, 73);
+        right.lineTo(75, 73);
+        right.lineTo(53, 31);
+        right.quadraticCurveTo(47, 21, 53, 16);
+        right.quadraticCurveTo(56, 14, 59, 18);
+        const base = new THREE.Shape();
+        base.moveTo(78, 88);
+        base.lineTo(20, 88);
+        base.quadraticCurveTo(4, 88, 13, 72);
+        base.lineTo(28, 44);
+        base.lineTo(36, 59);
+        base.lineTo(28, 73);
+        base.lineTo(73, 73);
+        base.quadraticCurveTo(85, 73, 86, 80);
+        base.quadraticCurveTo(87, 87, 78, 88);
+        [left, right, base].forEach((shape, index) => {
+          const geometry = new THREE.ExtrudeGeometry(shape, {
+            depth: 4,
+            bevelEnabled: true,
+            bevelSegments: 5,
+            steps: 1,
+            bevelSize: 1.3,
+            bevelThickness: 1.3,
+            curveSegments: 32,
+          });
+          geometry.translate(-50, -48, -2);
+          geometry.scale(0.036, -0.036, 0.036);
+          geometry.computeVertexNormals();
           geometries.push(geometry);
-          sculpture.add(new THREE.Mesh(geometry, material));
+          const ribbon = new THREE.Mesh(geometry, index === 2 ? silver : pearl);
+          ribbon.position.z = index * 0.035;
+          sculpture.add(ribbon);
         });
         scene.add(sculpture);
         const key = new THREE.DirectionalLight(0xe6efff, 2.2);
@@ -419,7 +354,7 @@ export default function SignatureSculpture({
       ref={host}
       className={`ae-signature-sculpture ${ready ? "is-rendered" : ""} ${active ? "is-active" : ""} ${className}`}
       role="img"
-      aria-label="Aetherion: three flowing pearl-chrome sails forming an open A. Use left and right arrow keys to explore, and Home to reset."
+      aria-label="Aetherion: three interlocking pearl-chrome ribbons forming the Nexus A. Use left and right arrow keys to explore, and Home to reset."
       tabIndex={0}
     >
       <div className="ae-signature-fallback">

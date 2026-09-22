@@ -1,0 +1,117 @@
+/* Nexus material system: shared by entry, conversation, and generated artifacts. */
+.gl-login {
+  background:
+    radial-gradient(ellipse at 68% 17%, #4769811b, transparent 55%), #0a111a;
+}
+.gl-login .gl-header {
+  border-bottom-color: #d7e8ff18;
+}
+.gl-login .gl-card {
+  border-radius: 26px;
+  border-color: #dcecff33;
+  background: linear-gradient(130deg, #cadcf01a, #121e2aab 48%, #172232cd);
+  box-shadow:
+    0 30px 100px #0005,
+    inset 0 1px #fff3;
+  backdrop-filter: blur(30px) saturate(135%);
+  -webkit-backdrop-filter: blur(30px) saturate(135%);
+}
+.gl-login .gl-card input {
+  border-color: #d7e8ff30;
+  background-color: #08121c66;
+}
+.gl-login .gl-card input:focus {
+  border-color: #d7e8ff99;
+  box-shadow: 0 0 0 3px #c4dfff0b;
+}
+.gl-login .gl-chapter {
+  border-radius: 23px;
+  border: 1px solid #d7e8ff22;
+  background: linear-gradient(135deg, #d7e8ff0b, #d7e8ff03);
+  box-shadow: inset 0 1px #fff1;
+}
+.gl-login .gl-perspectives button {
+  border-radius: 11px;
+}
+.gl-login .gl-perspectives button[aria-pressed="true"] {
+  background: linear-gradient(130deg, #d7e8ff20, #d7e8ff09);
+  border-color: #d7e8ff50;
+  color: #edf5ff;
+  box-shadow: inset 0 1px #fff2;
+}
+.gl-login .gl-stage-caption {
+  color: #b1c2d6;
+}
+.app-shell .aw {
+  --surface: #0c141d;
+  --raised: #17222e;
+  --line: #c9ddf51a;
+  --muted: #a6b5c6;
+  --ink: #eaf1f8;
+  --gold: #c5d8ee;
+  --green: #afcfca;
+  background: #0c141d;
+}
+.app-shell .aw-main {
+  background:
+    radial-gradient(ellipse at 52% 20%, #a3c5ef0c, transparent 52%), #0d1620;
+}
+.app-shell .aw-main::before {
+  background: radial-gradient(circle, #a8c9f01c, transparent 68%);
+}
+.app-shell .aw-sidebar {
+  background: linear-gradient(155deg, #1c2937e8, #0e1925f2 75%);
+  border-right-color: #c8dcf322;
+  box-shadow:
+    18px 0 70px #0003,
+    inset -1px 0 #ffffff06;
+}
+.app-shell .aw-header {
+  background: linear-gradient(150deg, #d5e8ff08, #d5e8ff02);
+  border-bottom-color: #c8dcf316;
+}
+.app-shell .aw-composer {
+  border-color: #c9dff044;
+  border-radius: 24px;
+  background: linear-gradient(130deg, #c4d8f316, #172333ed 55%);
+  box-shadow:
+    inset 0 1px #eff7ff24,
+    0 20px 60px #0004;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+.app-shell .aw-composer:focus-within {
+  border-color: #d8e8ff88;
+  box-shadow:
+    inset 0 1px #eff7ff33,
+    0 0 0 4px #c6ddff06,
+    0 20px 60px #0004;
+}
+.app-shell .aw-send {
+  background: linear-gradient(135deg, #eff5fc, #afc6df);
+  color: #102033;
+  box-shadow:
+    inset 0 1px #fff9,
+    0 4px 18px #a8c9ef25;
+}
+.app-shell .aw .aw-panel {
+  background: linear-gradient(150deg, #172637f5, #101b29f5);
+  border-color: #c9dff024;
+}
+.app-shell .aw .aw-welcome h1 em,
+.app-shell .aw .aw-personal-welcome h1 em {
+  color: #c4d7ed;
+}
+:root[data-ae-appearance="contrast"] .app-shell .aw,
+:root[data-ae-appearance="contrast"] .app-shell .aw-main,
+:root[data-ae-appearance="contrast"] .app-shell .aw-sidebar,
+:root[data-ae-appearance="contrast"] .app-shell .aw .aw-panel,
+:root[data-ae-appearance="contrast"] .app-shell .aw-composer {
+  background: #080f1b;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: #bfd5ed66;
+}
+:root[data-ae-text="large"] .observatory p {
+  font-size: 15px;
+}

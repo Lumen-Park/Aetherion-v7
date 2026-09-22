@@ -25,7 +25,7 @@ export default function GlassSculpture({ moving }) {
     <div className="gl-observatory" data-perspective={active}>
       <div className="gl-orbital-coordinate">
         <span>THE AETHERION SIGNATURE</span>
-        <span>FORM 01 / POSSIBILITY</span>
+        <span>NEXUS / SHARED POSSIBILITY</span>
       </div>
       <div className="gl-sculpture">
         <SignatureSculpture moving={moving} perspective={active} />

@@ -234,7 +234,8 @@ function DemoWorkspace({ onLogout }) {
   };
   useEffect(() => {
     const key = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      if (e.target instanceof Element && e.target.closest(".institution-command")) return;
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setModal({ type: "commands" });
       }

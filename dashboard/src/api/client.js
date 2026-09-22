@@ -58,7 +58,7 @@ export const agentsAPI = {
 
 // Council endpoints
 export const councilAPI = {
-  stats: () => apiClient.get("/council/stats"),
+  stats: (config) => apiClient.get("/council/stats", config),
   judges: () => apiClient.get("/council/judges"),
 };
 

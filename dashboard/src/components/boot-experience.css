@@ -1,32 +1,43 @@
 .ae-boot {
   min-height: 100dvh;
-  background: #080d17;
+  background: #090f17;
   color: #edf3fc;
   position: relative;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  font-family: Inter, "Segoe UI", sans-serif;
+  font-family: "Manrope", "Segoe UI", sans-serif;
 }
 .ae-boot-wash {
   position: absolute;
   z-index: -1;
   inset: 0;
   background:
-    radial-gradient(ellipse 45% 52% at 50% 39%, #aec7eb13, transparent),
-    radial-gradient(ellipse 50% 55% at 85% 60%, #baa6e80b, transparent);
+    radial-gradient(ellipse 42% 50% at 50% 40%, #b1cdeb17, transparent),
+    radial-gradient(ellipse 40% 50% at 75% 60%, #a9a0d010, transparent);
+}
+.ae-boot-wash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  background-image:
+    linear-gradient(#cbdfff0d 1px, transparent 1px),
+    linear-gradient(90deg, #cbdfff0d 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse, #000, transparent 70%);
 }
 .ae-boot-header {
-  padding: 30px 5vw;
+  padding: 28px 5vw;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #eef6ff08;
+  border-bottom: 1px solid #eef6ff09;
 }
 .ae-boot-header > span {
-  color: #8c9cb3;
-  letter-spacing: 0.2em;
+  color: #9cacc0;
+  letter-spacing: 0.18em;
   font-size: 8px;
 }
 .ae-boot-center {
@@ -35,74 +46,116 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px 60px;
+  padding: 42px 20px 50px;
   text-align: center;
 }
 .ae-boot-object {
   position: relative;
-  margin: 0 0 36px;
-  padding: 12px 40px 20px;
+  display: grid;
+  place-items: center;
+  width: 300px;
+  height: 265px;
+  margin-bottom: 25px;
 }
-.ae-boot-object > .ae-mark {
+.ae-boot-glass {
   position: relative;
-  filter: drop-shadow(0 18px 30px #0007);
-  animation: ae-boot-float 5s ease-in-out infinite;
+  display: grid;
+  place-items: center;
+  width: 180px;
+  height: 180px;
+  border: 1px solid #deedff40;
+  border-radius: 43px;
+  background: linear-gradient(135deg, #deedff25, #deedff04 45%, #deedff0b);
+  box-shadow:
+    inset 1px 1px 2px #fff3,
+    inset -1px -1px 2px #fff1,
+    0 24px 50px #0007;
+  transform: rotate(-8deg);
+  animation: ae-boot-float 6s ease-in-out infinite;
+}
+.ae-boot-glass .ae-mark {
+  filter: drop-shadow(0 12px 9px #0006);
+  transform: rotate(8deg);
+}
+.ae-boot-halo {
+  position: absolute;
+  width: 244px;
+  height: 244px;
+  border: 1px solid #d4e8ff22;
+  border-radius: 50%;
+  transform: rotateX(28deg) rotate(-20deg);
+}
+.ae-boot-halo.halo-outer {
+  width: 300px;
+  height: 300px;
+  border-style: dashed;
+  border-color: #d4e8ff12;
+}
+.ae-boot-satellite {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  top: 29px;
+  right: 47px;
+  border-radius: 50%;
+  background: #daeafa;
+  box-shadow: 0 0 18px #daeafaaa;
 }
 .ae-boot-reflection {
   position: absolute;
-  bottom: 0;
-  left: 8%;
-  width: 84%;
-  height: 24px;
+  bottom: 8px;
+  width: 130px;
+  height: 15px;
   border-radius: 50%;
-  background: #bad3f220;
-  filter: blur(17px);
+  background: #bad3f226;
+  filter: blur(18px);
 }
 .ae-boot-kicker {
-  color: #9cb0cb;
+  color: #abbfd6;
   font-size: 8px;
   font-weight: 500;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.26em;
 }
 .ae-boot h1 {
-  font-size: clamp(38px, 4.5vw, 64px);
-  font-weight: 350;
-  line-height: 1.12;
-  letter-spacing: -0.05em;
-  margin: 18px 0 16px;
+  font-size: clamp(35px, 4.5vw, 59px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.055em;
+  margin: 18px 0;
 }
 .ae-boot h1 em {
   font-family: Georgia, serif;
   font-weight: 400;
-  color: #bdcde2;
+  color: #c4d3e4;
 }
 .ae-boot-center > p {
   margin: 0;
   font-size: 12px;
-  color: #8e9fb8;
-  line-height: 1.7;
+  color: #a3b2c7;
+  line-height: 1.8;
 }
 .ae-boot-status {
   display: flex;
   align-items: center;
   flex-direction: column;
   gap: 17px;
-  margin-top: 38px;
-  color: #a4b5cc;
+  margin-top: 33px;
+  color: #b4c3d6;
   font-size: 10px;
 }
 .ae-boot-track {
-  width: 112px;
+  width: 140px;
   height: 2px;
   display: block;
   position: relative;
   overflow: hidden;
-  background: #d0e5ff13;
+  background: #d0e5ff1a;
+  border-radius: 3px;
 }
 .ae-boot-track i {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, #c9e1fa, transparent);
+  background: linear-gradient(90deg, transparent, #d9ebff, transparent);
   animation: ae-light-travel 1.9s ease-in-out infinite;
 }
 .ae-boot-footer {
@@ -111,9 +164,9 @@
   justify-content: center;
   gap: 12px;
   padding: 25px;
-  color: #6d809c;
+  color: #8e9fb5;
   font-size: 7px;
-  letter-spacing: 0.19em;
+  letter-spacing: 0.16em;
 }
 .ae-boot-footer i {
   width: 3px;
@@ -122,12 +175,8 @@
   background: #9dbbd6;
 }
 @keyframes ae-boot-float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-3deg);
-  }
   50% {
-    transform: translateY(-7px) rotate(2deg);
+    transform: translateY(-8px) rotate(-4deg);
   }
 }
 @media (max-width: 600px) {
@@ -137,19 +186,47 @@
   .ae-boot-header > span {
     display: none;
   }
-  .ae-boot-object > .ae-mark {
-    width: 142px;
-    height: 142px;
+  .ae-boot-center {
+    padding-top: 25px;
   }
-  .ae-boot-center > p {
-    max-width: 260px;
+  .ae-boot-object {
+    transform: scale(0.85);
+    margin-bottom: 0;
+    height: 230px;
+  }
+  .ae-boot-footer {
+    font-size: 6px;
+    letter-spacing: 0.09em;
+    gap: 8px;
+  }
+}
+@media (max-height: 700px) {
+  .ae-boot-object {
+    width: 260px;
+    height: 175px;
+    transform: scale(0.7);
+    margin: -20px 0 0;
+  }
+  .ae-boot-center {
+    padding: 20px;
+  }
+  .ae-boot h1 {
+    font-size: 38px;
+  }
+  .ae-boot-status {
+    margin-top: 22px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ae-boot-object > .ae-mark,
-  .ae-boot-track i {
-    animation: none;
+  .ae-boot *,
+  .ae-boot *::after {
+    animation: none !important;
   }
+}
+:root[data-ae-motion="off"] .ae-boot *,
+:root[data-ae-motion="off"] .ae-mark-active .ae-sail,
+:root[data-ae-motion="off"] .ae-thinking-line::after {
+  animation: none !important;
 }
 .app-shell:has(.ae-boot) > header,
 .app-shell:has(.ae-boot) > .cursor-orb {
