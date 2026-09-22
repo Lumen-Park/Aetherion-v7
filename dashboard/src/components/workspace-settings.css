@@ -203,6 +203,24 @@
   color: #e0e9f8;
   font-size: 12px;
 }
+.ae-memory-form label {
+  display: block;
+  font-size: 12px;
+  margin: 12px 0;
+}
+.ae-memory-form input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  margin-top: 7px;
+  border-radius: 8px;
+  background: #142133;
+  border: 1px solid #bdd4ef2b;
+  color: #e1ecfb;
+}
+.ae-memory-form input[type="checkbox"] {
+  margin-right: 8px;
+}
 .ae-settings-session {
   margin-top: 30px;
   border-top: 1px solid #d5e3f31c;

@@ -27,6 +27,7 @@ test("device preferences preserve supported accessibility and speech choices", (
     motion: false,
     speechRate: 0.8,
     speechLanguage: "hi-IN",
+    memoryEnabled: true,
   };
   assert.deepEqual(normalizePreferences(choices), choices);
   assert.deepEqual(

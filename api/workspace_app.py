@@ -10,6 +10,7 @@ from core.auth import AuthManager
 from api.routers.conversations import get_store, router as conversations
 from api.workspace import runtime
 from api.routers.experience import router as experience
+from api.routers import reviews
 
 
 @asynccontextmanager
@@ -18,8 +19,9 @@ async def lifespan(app):
     if not auth.auth_enabled or not auth.api_keys or len(auth.jwt_secret) < 32:
         raise RuntimeError("Workspace service requires authentication, API keys, and a JWT secret of at least 32 characters.")
     runtime.initialize()
+    reviews.initialize()
     yield
-    pending = list(runtime.tasks.values())
+    pending = list(runtime.tasks.values()) + list(reviews.running.values())
     for task in pending:
         task.cancel()
     await asyncio.gather(*pending, return_exceptions=True)
@@ -34,6 +36,7 @@ persistent.routes = [route for route in conversations.routes if not route.path.e
 app.include_router(persistent, prefix="/api")
 app.include_router(runtime.router, prefix="/api")
 app.include_router(experience, prefix="/api")
+app.include_router(reviews.router, prefix="/api")
 
 
 class Login(BaseModel):

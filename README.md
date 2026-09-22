@@ -1112,3 +1112,9 @@ See the [LICENSE](LICENSE) file for the full legal text.
 <div align="center">
   <h3> If you believe AI deserves a Supreme Court, drop a ⭐ and join the institution.</h3>
 </div>
+
+## Council review room, memory and evaluations
+
+The dedicated workspace now includes optional 3D Council observation, seven-seat physics/math and general review dossiers, presenter answers, department questions, authenticated invitations, human decisions, scheduling and audit export. Settings includes opt-in, owner-scoped memory controls. An advisory planner and reproducible multi-seed evaluation harness provide a foundation for further agent improvements.
+
+See [Council review implementation and limits](COUNCIL_REVIEW.md) for operation, APIs, validation and remaining integrations. The public Pages experience remains explicitly demonstrative; production hosting, external calendars, proof checkers and academic compliance are not implied.

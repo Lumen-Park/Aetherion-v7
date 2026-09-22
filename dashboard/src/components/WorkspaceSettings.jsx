@@ -15,11 +15,13 @@ import useWorkspacePreferences, {
 } from "../hooks/useWorkspacePreferences";
 import { defaultPreferences } from "../lib/workspacePreferences";
 import "./workspace-settings.css";
+import MemorySettings from "./MemorySettings";
 
 const sections = [
   ["profile", "Profile", UserRound],
   ["appearance", "Appearance", SlidersHorizontal],
   ["voice", "Voice", AudioLines],
+  ["memory", "Memory", ShieldCheck],
   ["account", "Account", ShieldCheck],
 ];
 export default function WorkspaceSettings({
@@ -29,6 +31,7 @@ export default function WorkspaceSettings({
   onEditProfile,
   onClose,
   onLogout,
+  request,
 }) {
   const preferences = useWorkspacePreferences();
   const [section, setSection] = useState("profile");
@@ -233,6 +236,9 @@ export default function WorkspaceSettings({
               </div>
             </section>
           )}
+          {section === "memory" && (
+            <MemorySettings local={local} request={request} />
+          )}
           {section === "account" && (
             <section aria-label="Account settings">
               <h3>Your workspace. Your control.</h3>
@@ -253,7 +259,12 @@ export default function WorkspaceSettings({
               </div>
               <button
                 className="ae-settings-secondary"
-                onClick={() => change(defaultPreferences)}
+                onClick={() =>
+                  change({
+                    ...defaultPreferences,
+                    memoryEnabled: preferences.memoryEnabled,
+                  })
+                }
               >
                 Reset appearance & voice preferences
               </button>

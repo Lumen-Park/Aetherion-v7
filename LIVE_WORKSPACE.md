@@ -1,5 +1,7 @@
 # Live workspace implementation status
 
+For the optional 3D review room, seven-seat academic dossiers, human decisions, scoped memory and evaluation harness, see [COUNCIL_REVIEW.md](COUNCIL_REVIEW.md). Memory is opt-in; the default recent-message context described below remains unchanged when it is disabled.
+
 The README's three-tier model is a useful architectural direction: orchestration selects work, specialists perform it, and validation reviews the result. This implementation adds a separate, bounded conversation service. It does not establish that every legacy path follows that model or that the whole platform is production-certified.
 
 ## Implemented in this change

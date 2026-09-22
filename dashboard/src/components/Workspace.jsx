@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import ArtifactStudio from "./ArtifactStudio";
 import WorkspaceSettings from "./WorkspaceSettings";
+import CouncilReview from "./CouncilReview";
 import {
   Plus,
   Search,
@@ -100,6 +101,7 @@ export default function Workspace({ onLogout }) {
 }
 function DemoWorkspace({ onLogout }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [conversations, setConversations] = useState(() => {
     const stored = read(STORE, []);
     return Array.isArray(stored) &&
@@ -417,7 +419,7 @@ function DemoWorkspace({ onLogout }) {
         <button
           className={`aw-nav ${panel === "council" ? "selected" : ""}`}
           onClick={() => {
-            setPanel("council");
+            setReviewOpen(true);
             setMobileSidebar(false);
           }}
         >
@@ -493,6 +495,15 @@ function DemoWorkspace({ onLogout }) {
           <Settings2 size={16} />
         </button>
       </aside>
+      {reviewOpen && (
+        <CouncilReview
+          local
+          artifacts={active.messages
+            .filter((message) => message.artifact)
+            .map((message) => ({ ...message.artifact, id: message.id }))}
+          onClose={() => setReviewOpen(false)}
+        />
+      )}
       {settingsOpen && (
         <WorkspaceSettings
           profile={profile}

@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import ArtifactStudio from "./ArtifactStudio";
 import WorkspaceSettings from "./WorkspaceSettings";
+import CouncilReview from "./CouncilReview";
+import useWorkspacePreferences from "../hooks/useWorkspacePreferences";
 import rehypeHighlight from "rehype-highlight";
 import {
   Plus,
@@ -159,6 +161,10 @@ const replayWorkspaceEvents = (events = []) => {
 };
 export default function LiveWorkspace({ onLogout }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(() =>
+    new URLSearchParams(location.search).has("review"),
+  );
+  const preferences = useWorkspacePreferences();
   const [chats, setChats] = useState([]),
     [active, setActive] = useState(
       () => localStorage.getItem(ACTIVE_CONVERSATION_KEY) || null,
@@ -584,6 +590,16 @@ export default function LiveWorkspace({ onLogout }) {
                 ]);
               }
               if (event[1] === "mission.error") setNotice(data.detail);
+              if (event[1] === "mission.plan")
+                setActivity((items) => [
+                  ...items.slice(-19),
+                  `Plan prepared: ${data.plan?.steps?.length || 0} advisory steps`,
+                ]);
+              if (event[1] === "memory.context")
+                setActivity((items) => [
+                  ...items.slice(-19),
+                  `Memory context: ${data.items?.length || 0} relevant references (${data.characters || 0} characters)`,
+                ]);
               if (id) cursor = Math.max(cursor, Number(id[1]));
             }
             if (refresh) await sync();
@@ -695,6 +711,7 @@ export default function LiveWorkspace({ onLogout }) {
           attachments: requestAttachments,
           sources: requestSources,
           request_id: crypto.randomUUID(),
+          use_memory: preferences.memoryEnabled,
         }),
       });
       if (clearDraft) {
@@ -1233,6 +1250,18 @@ export default function LiveWorkspace({ onLogout }) {
           </p>
         </div>
       </aside>
+      {reviewOpen && (
+        <CouncilReview
+          request={request}
+          artifacts={messages
+            .filter((message) => message.metadata?.artifact)
+            .map((message) => ({
+              ...message.metadata.artifact,
+              conversation_id: active,
+            }))}
+          onClose={() => setReviewOpen(false)}
+        />
+      )}
       <main className="aw-main">
         <header className="aw-header">
           <div>
@@ -1246,6 +1275,10 @@ export default function LiveWorkspace({ onLogout }) {
               {chats.find((c) => c.id === active)?.title || "New conversation"}
             </b>
           </div>
+          <button className="aw-nav" onClick={() => setReviewOpen(true)}>
+            <ShieldCheck size={16} />
+            Council reviews
+          </button>
           <span
             className={`aw-preview-badge aw-sync-badge ${syncState}`}
             aria-live="polite"
@@ -1824,6 +1857,7 @@ export default function LiveWorkspace({ onLogout }) {
         <WorkspaceSettings
           profile={profile}
           profileSync={profileSync}
+          request={request}
           onClose={() => setSettingsOpen(false)}
           onEditProfile={() => {
             setSettingsOpen(false);

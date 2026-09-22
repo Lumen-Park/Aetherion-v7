@@ -5,6 +5,7 @@ export const defaultPreferences = Object.freeze({
   motion: true,
   speechRate: 1,
   speechLanguage: "auto",
+  memoryEnabled: false,
 });
 export function normalizePreferences(value = {}) {
   const data = value && typeof value === "object" ? value : {};
@@ -16,6 +17,7 @@ export function normalizePreferences(value = {}) {
       ? data.textSize
       : "comfortable",
     motion: typeof data.motion === "boolean" ? data.motion : true,
+    memoryEnabled: data.memoryEnabled === true,
     speechRate: [0.8, 1, 1.2].includes(data.speechRate) ? data.speechRate : 1,
     speechLanguage: [
       "auto",
