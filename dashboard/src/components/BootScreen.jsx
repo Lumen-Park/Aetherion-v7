@@ -12,6 +12,9 @@ export default function BootScreen({ label = "Opening your space" }) {
       </header>
       <section className="ae-boot-center">
         <div className="ae-boot-object" aria-hidden="true">
+          <div className="ae-boot-orbit ae-boot-orbit-one" />
+          <div className="ae-boot-orbit ae-boot-orbit-two" />
+          <div className="ae-boot-core" />
           <div className="ae-boot-reflection" />
           <BrandMark size={172} active />
         </div>

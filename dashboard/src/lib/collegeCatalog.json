@@ -1,0 +1,316 @@
+{
+  "colleges": [
+    "Advanced Research",
+    "Arts & Media",
+    "Business & Economics",
+    "Data & Analytics",
+    "Engineering",
+    "Environment & Climate",
+    "Esoteric",
+    "Experiment",
+    "Health & Medicine",
+    "Humanities",
+    "Law & Policy",
+    "Natural Sciences",
+    "Research Tools",
+    "Security & Defense"
+  ],
+  "agents": [
+    {
+      "id": "PhysicistAgent",
+      "college": "Natural Sciences"
+    },
+    {
+      "id": "ChemistAgent",
+      "college": "Natural Sciences"
+    },
+    {
+      "id": "BiologistAgent",
+      "college": "Natural Sciences"
+    },
+    {
+      "id": "MathematicianAgent",
+      "college": "Natural Sciences"
+    },
+    {
+      "id": "AstronomerAgent",
+      "college": "Natural Sciences"
+    },
+    {
+      "id": "GeologistAgent",
+      "college": "Natural Sciences"
+    },
+    {
+      "id": "QuantumComputingAgent",
+      "college": "Natural Sciences"
+    },
+    {
+      "id": "MaterialsScientistAgent",
+      "college": "Natural Sciences"
+    },
+    {
+      "id": "MarineBiologistAgent",
+      "college": "Natural Sciences"
+    },
+    {
+      "id": "EconomistAgent",
+      "college": "Business & Economics"
+    },
+    {
+      "id": "EnterpriseArchitectAgent",
+      "college": "Business & Economics"
+    },
+    {
+      "id": "FinanceAgent",
+      "college": "Business & Economics"
+    },
+    {
+      "id": "MarketingAnalystAgent",
+      "college": "Business & Economics"
+    },
+    {
+      "id": "LegalComplianceAgent",
+      "college": "Business & Economics"
+    },
+    {
+      "id": "SupplyChainAgent",
+      "college": "Business & Economics"
+    },
+    {
+      "id": "BlockchainAgent",
+      "college": "Business & Economics"
+    },
+    {
+      "id": "DataScientistAgent",
+      "college": "Data & Analytics"
+    },
+    {
+      "id": "StatisticianAgent",
+      "college": "Data & Analytics"
+    },
+    {
+      "id": "GeospatialAnalystAgent",
+      "college": "Data & Analytics"
+    },
+    {
+      "id": "ForecastingAgent",
+      "college": "Data & Analytics"
+    },
+    {
+      "id": "OperationsResearchAgent",
+      "college": "Data & Analytics"
+    },
+    {
+      "id": "HistorianAgent",
+      "college": "Humanities"
+    },
+    {
+      "id": "PhilosopherEthicistAgent",
+      "college": "Humanities"
+    },
+    {
+      "id": "SociologistAgent",
+      "college": "Humanities"
+    },
+    {
+      "id": "LinguistAgent",
+      "college": "Humanities"
+    },
+    {
+      "id": "DesignCreativeAgent",
+      "college": "Humanities"
+    },
+    {
+      "id": "CognitivePsychologistAgent",
+      "college": "Humanities"
+    },
+    {
+      "id": "SystemsArchitectAgent",
+      "college": "Engineering"
+    },
+    {
+      "id": "PerformanceEngineerAgent",
+      "college": "Engineering"
+    },
+    {
+      "id": "DevOpsAgent",
+      "college": "Engineering"
+    },
+    {
+      "id": "NetworkEngineerAgent",
+      "college": "Engineering"
+    },
+    {
+      "id": "DatabaseSpecialistAgent",
+      "college": "Engineering"
+    },
+    {
+      "id": "RoboticsAgent",
+      "college": "Engineering"
+    },
+    {
+      "id": "AerospaceEngineerAgent",
+      "college": "Engineering"
+    },
+    {
+      "id": "MedicalDoctorAgent",
+      "college": "Health & Medicine"
+    },
+    {
+      "id": "PharmacologistAgent",
+      "college": "Health & Medicine"
+    },
+    {
+      "id": "NeuroscientistAgent",
+      "college": "Health & Medicine"
+    },
+    {
+      "id": "BiomedicalEngineerAgent",
+      "college": "Health & Medicine"
+    },
+    {
+      "id": "NutritionistAgent",
+      "college": "Health & Medicine"
+    },
+    {
+      "id": "GeneticistAgent",
+      "college": "Health & Medicine"
+    },
+    {
+      "id": "ClimateScientistAgent",
+      "college": "Environment & Climate"
+    },
+    {
+      "id": "EcologistAgent",
+      "college": "Environment & Climate"
+    },
+    {
+      "id": "HydrologistAgent",
+      "college": "Environment & Climate"
+    },
+    {
+      "id": "DisasterResilienceAgent",
+      "college": "Environment & Climate"
+    },
+    {
+      "id": "CircularEconomyAgent",
+      "college": "Environment & Climate"
+    },
+    {
+      "id": "RenewableEnergyAgent",
+      "college": "Environment & Climate"
+    },
+    {
+      "id": "UrbanPlannerAgent",
+      "college": "Environment & Climate"
+    },
+    {
+      "id": "AgriculturalScientistAgent",
+      "college": "Environment & Climate"
+    },
+    {
+      "id": "RedTeamAgent",
+      "college": "Security & Defense"
+    },
+    {
+      "id": "CryptographerAgent",
+      "college": "Security & Defense"
+    },
+    {
+      "id": "SignalsIntelligenceAgent",
+      "college": "Security & Defense"
+    },
+    {
+      "id": "PrivacyOfficerAgent",
+      "college": "Security & Defense"
+    },
+    {
+      "id": "CybersecurityPolicyAgent",
+      "college": "Security & Defense"
+    },
+    {
+      "id": "PatentExaminerAgent",
+      "college": "Law & Policy"
+    },
+    {
+      "id": "RegulatoryAffairsAgent",
+      "college": "Law & Policy"
+    },
+    {
+      "id": "InternationalTradeAgent",
+      "college": "Law & Policy"
+    },
+    {
+      "id": "ComplianceAgent",
+      "college": "Law & Policy"
+    },
+    {
+      "id": "CopywriterAgent",
+      "college": "Arts & Media"
+    },
+    {
+      "id": "MultimediaAgent",
+      "college": "Arts & Media"
+    },
+    {
+      "id": "JournalistAgent",
+      "college": "Arts & Media"
+    },
+    {
+      "id": "LocalizationAgent",
+      "college": "Arts & Media"
+    },
+    {
+      "id": "FuturistAgent",
+      "college": "Advanced Research"
+    },
+    {
+      "id": "SystemsThinkerAgent",
+      "college": "Advanced Research"
+    },
+    {
+      "id": "InterdisciplinaryBridgeAgent",
+      "college": "Advanced Research"
+    },
+    {
+      "id": "EpistemologistAgent",
+      "college": "Advanced Research"
+    },
+    {
+      "id": "AIAgent",
+      "college": "Advanced Research"
+    },
+    {
+      "id": "ArXivAgent",
+      "college": "Research Tools"
+    },
+    {
+      "id": "PythonDataAnalystAgent",
+      "college": "Experiment"
+    },
+    {
+      "id": "HypothesisTesterAgent",
+      "college": "Experiment"
+    },
+    {
+      "id": "ExternalToolAgent",
+      "college": "Experiment"
+    },
+    {
+      "id": "TheoreticalPhysicsAgent",
+      "college": "Esoteric"
+    },
+    {
+      "id": "SyntheticBiologyAgent",
+      "college": "Esoteric"
+    },
+    {
+      "id": "GameTheoristAgent",
+      "college": "Esoteric"
+    },
+    {
+      "id": "ContrarianAgent",
+      "college": "Esoteric"
+    }
+  ]
+}

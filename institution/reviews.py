@@ -7,6 +7,7 @@ import uuid
 from datetime import datetime, timezone
 
 from domains.physics_math import domain_pack
+from institution.registry import CATALOG
 
 
 class ReviewError(Exception):
@@ -106,6 +107,7 @@ class ReviewStore:
             "members": {},
             "schedule": None,
             "decision": None,
+            "handoff": {"colleges": [], "president": None, "delivered": None, "presentations": []},
             "created_at": time.time(),
             "updated_at": time.time(),
         }
@@ -231,10 +233,15 @@ class ReviewStore:
             "text",
             "question_id",
             "note",
+            "college",
+            "agent",
         ):
             if field in data and not isinstance(data[field], str):
                 raise ReviewError(422, f"{field} must be text")
         role = self.role(state, actor)
+        if action in {"configure_handoff", "peer_vote", "president_submit", "clerk_deliver", "present"}:
+            self._handoff(state, actor, role, action, data)
+            return
         if action in {"question", "answer"}:
             self._question(state, actor, role, action, data)
             return
@@ -259,16 +266,25 @@ class ReviewStore:
                     "presenter",
                     "approver",
                     "auditor",
+                    "peer_reviewer",
+                    "president",
+                    "clerk",
                 }
             ):
                 raise ReviewError(
                     422, "Provide a valid workspace identity and review role"
                 )
-            if len(state["members"]) >= 100 and target not in state["members"]:
-                raise ReviewError(422, "This review already has 100 members")
+            if len(state["members"]) >= 256 and target not in state["members"]:
+                raise ReviewError(422, "This review already has 256 members")
             state["members"][target] = assigned
         elif action == "start":
             self._require_state(state, {"DRAFT", "SCHEDULED", "WAITLISTED"})
+            handoff = state.get("handoff", {})
+            if handoff.get("colleges") and (
+                not handoff.get("delivered")
+                or len(handoff.get("presentations", [])) != sum(len(c["agents"]) for c in handoff["colleges"])
+            ):
+                raise ReviewError(409, "Complete college approval, chamber delivery, and each agent presentation first")
             if (
                 state["schedule"]
                 and state["schedule"]["timestamp"] > time.time()
@@ -359,6 +375,77 @@ class ReviewStore:
             state["status"] = "ARCHIVED"
         else:
             raise ReviewError(422, "Unknown review action")
+
+    def _handoff(self, state, actor, role, action, data):
+        self._require_state(state, {"DRAFT"})
+        flow = state.setdefault("handoff", {"colleges": [], "president": None, "delivered": None, "presentations": []})
+        if action == "configure_handoff":
+            if role != "chair":
+                raise ReviewError(403, "Chair role required")
+            colleges = data.get("colleges")
+            known_colleges = {agent.college for agent in CATALOG.values()}
+            if not isinstance(colleges, list) or not 1 <= len(colleges) <= len(known_colleges):
+                raise ReviewError(422, f"Provide one to {len(known_colleges)} participating colleges")
+            clean = []
+            names = set()
+            assigned_peers = set()
+            for item in colleges:
+                if not isinstance(item, dict):
+                    raise ReviewError(422, "Invalid college")
+                name, agents, peers = item.get("name"), item.get("agents"), item.get("peer_ids")
+                if not isinstance(name, str) or name not in known_colleges or name in names:
+                    raise ReviewError(422, "Choose each college once from the institution catalog")
+                if not isinstance(agents, list) or not 1 <= len(agents) <= 12 or any(not isinstance(a, str) or not a.strip() or len(a) > 80 for a in agents):
+                    raise ReviewError(422, "Each college needs one to twelve named agents")
+                if len(set(agents)) != len(agents) or any(a not in CATALOG or CATALOG[a].college != name for a in agents):
+                    raise ReviewError(422, "Contributing agents must belong to their selected college")
+                if not isinstance(peers, list) or len(peers) != 3 or len(set(peers)) != 3 or any(not isinstance(p, str) or not p.strip() or len(p) > 200 for p in peers):
+                    raise ReviewError(422, "Each college needs three distinct peer identities")
+                if any(state["members"].get(p) != "peer_reviewer" for p in peers):
+                    raise ReviewError(422, "Invite all three peer identities as peer reviewers first")
+                if assigned_peers.intersection(peers):
+                    raise ReviewError(422, "Each college needs its own three peer reviewers")
+                names.add(name)
+                assigned_peers.update(peers)
+                clean.append({"name": name.strip(), "agents": [a.strip() for a in agents], "peer_ids": peers, "votes": []})
+            flow.update({"colleges": clean, "president": None, "delivered": None, "presentations": []})
+        elif action == "peer_vote":
+            if role != "peer_reviewer":
+                raise ReviewError(403, "Peer reviewer role required")
+            college = next((c for c in flow["colleges"] if c["name"] == data.get("college")), None)
+            if not college or actor not in college["peer_ids"]:
+                raise ReviewError(403, "You are not assigned to this college")
+            if any(v["actor"] == actor for v in college["votes"]):
+                raise ReviewError(409, "Peer decision already recorded")
+            if data.get("verdict") not in {"approve", "return"}:
+                raise ReviewError(422, "Choose approve or return")
+            college["votes"].append({"actor": actor, "verdict": data["verdict"], "note": str(data.get("note", ""))[:1000], "at": time.time()})
+        elif action == "president_submit":
+            if role != "president" or not flow["colleges"]:
+                raise ReviewError(403, "President role and configured colleges required")
+            if any(len(c["votes"]) != 3 or any(v["verdict"] != "approve" for v in c["votes"]) for c in flow["colleges"]):
+                raise ReviewError(409, "All three peers in every college must approve")
+            if flow["president"]:
+                raise ReviewError(409, "Dossiers already submitted")
+            flow["president"] = {"actor": actor, "at": time.time(), "colleges": [c["name"] for c in flow["colleges"]]}
+        elif action == "clerk_deliver":
+            if role != "clerk" or not flow["president"]:
+                raise ReviewError(403, "Clerk role and president submission required")
+            if flow["delivered"]:
+                raise ReviewError(409, "Dossier already delivered")
+            flow["delivered"] = {"actor": actor, "at": time.time(), "original_to": "chair", "copies": 6, "document_hash": state["document_hash"]}
+        elif action == "present":
+            if role not in {"chair", "presenter"} or not flow["delivered"]:
+                raise ReviewError(403, "Presenter role and chamber delivery required")
+            agent = data.get("agent")
+            expected = [(c["name"], a) for c in flow["colleges"] for a in c["agents"]]
+            index = len(flow["presentations"])
+            if index >= len(expected) or tuple(expected[index]) != (data.get("college"), agent):
+                raise ReviewError(409, "Agents must present in dossier order, once each")
+            summary = data.get("text")
+            if not isinstance(summary, str) or not summary.strip() or len(summary) > 4000:
+                raise ReviewError(422, "Presentation needs a summary under 4000 characters")
+            flow["presentations"].append({"college": data["college"], "agent": agent, "text": summary.strip(), "actor": actor, "at": time.time()})
 
     @staticmethod
     def _require_state(state, allowed):

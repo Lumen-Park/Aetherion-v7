@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { download, read, save, Modal } from "./WorkspaceParts";
+import collegeCatalog from "../lib/collegeCatalog.json";
 import "./council-review.css";
 const Chamber = lazy(() => import("./CouncilChamber"));
 const roles = [
@@ -102,6 +103,7 @@ function demoReview(artifact, domain) {
     schedule: null,
     document_hash: "Demonstration · no server audit",
     members: {},
+    handoff: { colleges: [], president: null, delivered: null, presentations: [] },
   };
 }
 
@@ -109,6 +111,7 @@ export default function CouncilReview({
   local = false,
   request,
   artifacts = [],
+  contributingAgents = [],
   onClose,
 }) {
   const [sessions, setSessions] = useState(() => {
@@ -141,6 +144,10 @@ export default function CouncilReview({
     [memberRole, setMemberRole] = useState("observer"),
     [decision, setDecision] = useState(null);
   const [myIdentity, setMyIdentity] = useState("");
+  const [catalog, setCatalog] = useState(collegeCatalog);
+  const [collegeDrafts, setCollegeDrafts] = useState([{ name: "", agents: [], peers: "" }]);
+  const [presentation, setPresentation] = useState("");
+  const [peerNote, setPeerNote] = useState("");
   const requestRef = useRef(request),
     root = useRef(null);
   requestRef.current = request;
@@ -185,6 +192,15 @@ export default function CouncilReview({
     return () => {
       alive = false;
     };
+  }, [local]);
+  useEffect(() => {
+    if (local) return;
+    let alive = true;
+    requestRef.current("/institution/catalog")
+      .then(response => response.json())
+      .then(data => { if (alive && Array.isArray(data.colleges) && Array.isArray(data.agents)) setCatalog(data); })
+      .catch(error => { if (alive) setError(`College catalog unavailable: ${error.message}`); });
+    return () => { alive = false; };
   }, [local]);
   useEffect(() => {
     const previous = document.activeElement;
@@ -283,7 +299,22 @@ export default function CouncilReview({
       if (local) {
         state = structuredClone(review);
         state.version++;
-        if (action === "start") {
+        if (action === "configure_handoff") {
+          state.handoff = { colleges: data.colleges.map(c => ({ ...c, votes: [] })), president: null, delivered: null, presentations: [] };
+        } else if (action === "peer_vote") {
+          const college = state.handoff.colleges.find(c => c.name === data.college);
+          const actor = college.peer_ids[college.votes.length];
+          college.votes.push({ actor, verdict: data.verdict, note: data.note, at: Date.now() / 1000 });
+        } else if (action === "president_submit") {
+          state.handoff.president = { actor: "Demonstration president", at: Date.now() / 1000 };
+        } else if (action === "clerk_deliver") {
+          state.handoff.delivered = { actor: "Demonstration clerk", at: Date.now() / 1000, original_to: "chair", copies: 6 };
+        } else if (action === "present") {
+          state.handoff.presentations.push({ ...data, actor: "Demonstration presenter", at: Date.now() / 1000 });
+          setPresentation("");
+        } else if (action === "start") {
+          if (state.handoff?.colleges?.length && (!state.handoff.delivered || state.handoff.presentations.length !== state.handoff.colleges.reduce((total, college) => total + college.agents.length, 0)))
+            throw Error("Finish college approval, delivery, and all agent presentations first.");
           state.status =
             state.votes.length === 7 ? "AWAITING_HUMAN" : "QUESTIONS";
           if (state.status === "QUESTIONS") {
@@ -579,7 +610,7 @@ export default function CouncilReview({
                 <button
                   onClick={() =>
                     download(
-                      `# ${review.document.title}\n\nStatus: ${review.status}\nMode: ${local ? "Demonstration" : "Advisory review"}\n\n${review.document.content}\n\n## Review record\n\n${JSON.stringify({ questions: review.questions, votes: review.votes, decision: review.decision }, null, 2)}`,
+                      `# ${review.document.title}\n\nStatus: ${review.status}\nMode: ${local ? "Demonstration" : "Advisory review"}\n\n${review.document.content}\n\n## Review record\n\n${JSON.stringify({ handoff: review.handoff, questions: review.questions, votes: review.votes, decision: review.decision }, null, 2)}`,
                       "council-dossier.md",
                     )
                   }
@@ -602,11 +633,12 @@ export default function CouncilReview({
                     </div>
                   }
                 >
-                  <Chamber review={review} selected={seat} onSelect={setSeat} />
+                <Chamber review={review} selected={seat} onSelect={setSeat} />
                 </Suspense>
               )}
               <div className="cr-tabs" role="tablist" aria-label="Review views">
                 {[
+                  "handoff",
                   "questions",
                   "document",
                   "verdicts",
@@ -629,6 +661,61 @@ export default function CouncilReview({
                 </button>
               )}
               <section className="cr-content" role="tabpanel" aria-label={tab}>
+                {tab === "handoff" && (() => {
+                  const flow = review.handoff || { colleges: [], president: null, delivered: null, presentations: [] };
+                  const agents = flow.colleges.flatMap(c => c.agents.map(agent => ({ college: c.name, agent })));
+                  const nextAgent = agents[flow.presentations.length];
+                  const peersReady = flow.colleges.length > 0 && flow.colleges.every(c => c.votes.length === 3 && c.votes.every(v => v.verdict === "approve"));
+                  return <div className="cr-handoff">
+                    <div className="cr-section-heading"><h3>From colleges to chamber</h3><p>Each college appoints three peer reviewers. The president collects approved dossiers, the chamber clerk distributes seven copies, and each contributing agent presents in order before the judges begin.</p></div>
+                    {review.status === "DRAFT" && (local || review.my_role === "chair") && <div className="cr-handoff-setup">
+                      <h4>1. Assign colleges and contributors</h4>
+                      <p>All {catalog.colleges.length} institution colleges are available. Add only colleges whose agents contributed to this dossier.</p>
+                      {contributingAgents.some(agent => catalog.agents.some(item => item.id === agent.name)) && <button onClick={() => {
+                        const grouped = new Map();
+                        contributingAgents.forEach(agent => {
+                          const known = catalog.agents.find(item => item.id === agent.name);
+                          if (known) grouped.set(known.college, [...new Set([...(grouped.get(known.college) || []),known.id])]);
+                        });
+                        setCollegeDrafts([...grouped].map(([name, agents]) => ({name, agents, peers:""})));
+                      }}>Use recent contributing agents</button>}
+                      {collegeDrafts.map((draft, i) => <div className="cr-college-draft" key={i}>
+                        <label>College<select value={draft.name} onChange={e => setCollegeDrafts(items => items.map((v,n) => n === i ? {...v,name:e.target.value,agents:[]} : v))}><option value="">Choose a college</option>{catalog.colleges.map(name => <option key={name} value={name}>{name}</option>)}</select></label>
+                        <label>Contributing agents<select multiple size={Math.min(7,Math.max(3,catalog.agents.filter(a => a.college === draft.name).length))} value={draft.agents} onChange={e => setCollegeDrafts(items => items.map((v,n) => n === i ? {...v,agents:[...e.target.selectedOptions].map(option => option.value)} : v))}>{catalog.agents.filter(a => a.college === draft.name).map(agent => <option key={agent.id} value={agent.id}>{agent.name || agent.id}</option>)}</select><small>Use Ctrl or Command to select more than one.</small></label>
+                        <label>Three peer identities, comma separated<input value={draft.peers} onChange={e => setCollegeDrafts(items => items.map((v,n) => n === i ? {...v,peers:e.target.value} : v))} /></label>
+                      </div>)}
+                      <div className="cr-handoff-actions"><button onClick={() => setCollegeDrafts(items => [...items, {name:"",agents:[],peers:""}])} disabled={collegeDrafts.length >= catalog.colleges.length}>Add college</button><button className="cr-primary" disabled={busy} onClick={() => {
+                        const colleges = collegeDrafts.map(c => ({name:c.name, agents:c.agents, peer_ids:c.peers.split(",").map(x => x.trim()).filter(Boolean)}));
+                        if (colleges.some(c => !c.name || !c.agents.length || c.peer_ids.length !== 3) || new Set(colleges.map(c => c.name)).size !== colleges.length) { setError("Choose unique colleges, their contributing agents, and exactly three peer identities for each."); return; }
+                        act("configure_handoff", {colleges});
+                      }}>Save handoff plan</button></div>
+                      {!local && <p>Invite each peer identity with the peer reviewer role in Access before saving. Also invite one president, one clerk, and presenters.</p>}
+                    </div>}
+                    {flow.colleges.map((college, i) => <article className="cr-handoff-card" key={college.name}>
+                      <span>COLLEGE {String(i+1).padStart(2,"0")}</span><h4>{college.name}</h4>
+                      <p>Contributors: {college.agents.join(", ")}</p>
+                      <div className="cr-peer-grid">{college.peer_ids.map((id, n) => {
+                        const vote = college.votes.find(v => v.actor === id);
+                        return <div key={id}><b>Peer {n+1}</b><small>{id}</small><em>{vote ? vote.verdict : "Awaiting review"}</em></div>;
+                      })}</div>
+                      {review.status === "DRAFT" && (local || review.my_role === "peer_reviewer" && college.peer_ids.includes(myIdentity)) && college.votes.length < 3 && !college.votes.some(v => v.actor === myIdentity) && <>
+                        <label>Peer review note<input value={peerNote} onChange={e => setPeerNote(e.target.value)} /></label>
+                        <div className="cr-handoff-actions"><button onClick={() => act("peer_vote",{college:college.name,verdict:"approve",note:peerNote})}>Approve for Council</button><button onClick={() => act("peer_vote",{college:college.name,verdict:"return",note:peerNote})}>Return to college</button></div>
+                      </>}
+                    </article>)}
+                    {flow.colleges.length > 0 && <div className="cr-handoff-timeline">
+                      <div className={peersReady ? "complete" : ""}><b>2</b><span>Peer approvals</span><small>{flow.colleges.reduce((n,c) => n+c.votes.filter(v=>v.verdict==="approve").length,0)} / {flow.colleges.length*3}</small></div>
+                      <div className={flow.president ? "complete" : ""}><b>3</b><span>President collects dossiers</span>{peersReady && !flow.president && (local || review.my_role === "president") && <button onClick={() => act("president_submit")}>Submit to chamber</button>}</div>
+                      <div className={flow.delivered ? "complete" : ""}><b>4</b><span>Clerk distributes original + six copies</span>{flow.president && !flow.delivered && (local || review.my_role === "clerk") && <button onClick={() => act("clerk_deliver")}>Deliver seven copies</button>}</div>
+                      <div className={flow.presentations.length === agents.length && agents.length > 0 ? "complete" : ""}><b>5</b><span>Agent presentations</span><small>{flow.presentations.length} / {agents.length}</small></div>
+                    </div>}
+                    {flow.delivered && <div className="cr-presentations">
+                      {flow.presentations.map((p,i) => <article key={i}><span>{i+1} · {p.college}</span><h4>{p.agent}</h4><p>{p.text}</p></article>)}
+                      {nextAgent && (local || ["chair","presenter"].includes(review.my_role)) && review.status === "DRAFT" && <div><h4>Next: {nextAgent.agent} · {nextAgent.college}</h4><textarea aria-label="Agent presentation summary" value={presentation} onChange={e => setPresentation(e.target.value)} placeholder="Summarize this agent's contribution, demonstration, evidence, and limits." /><button className="cr-primary" disabled={!presentation.trim() || busy} onClick={() => act("present",{...nextAgent,text:presentation})}>Record presentation</button></div>}
+                    </div>}
+                    {!flow.colleges.length && <p>No college handoff configured. The standard seven judge review can still begin.</p>}
+                  </div>;
+                })()}
                 {tab === "questions" && (
                   <>
                     <div className="cr-section-heading">
@@ -646,6 +733,7 @@ export default function CouncilReview({
                           className="cr-primary"
                           disabled={
                             busy ||
+                            (review.handoff?.colleges?.length > 0 && (!review.handoff.delivered || review.handoff.presentations.length !== review.handoff.colleges.reduce((total, college) => total + college.agents.length, 0))) ||
                             (review.schedule &&
                               new Date(review.schedule.at) > new Date())
                           }
@@ -948,6 +1036,9 @@ export default function CouncilReview({
                                   "presenter",
                                   "approver",
                                   "auditor",
+                                  "peer_reviewer",
+                                  "president",
+                                  "clerk",
                                 ].map((r) => (
                                   <option key={r}>{r}</option>
                                 ))}

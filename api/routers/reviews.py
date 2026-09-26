@@ -55,7 +55,7 @@ class CreateReview(BaseModel):
 
 class Action(BaseModel):
     action: str = Field(
-        pattern="^(start|deliberate|pause|question|answer|approve|reject|waitlist|schedule|archive|invite|revoke)$"
+        pattern="^(start|deliberate|pause|question|answer|approve|reject|waitlist|schedule|archive|invite|revoke|configure_handoff|peer_vote|president_submit|clerk_deliver|present)$"
     )
     version: int = Field(ge=1)
     request_id: uuid.UUID

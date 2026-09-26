@@ -160,3 +160,12 @@
   padding: 0;
   max-width: none;
 }
+.ae-boot-object { perspective:700px; transform-style:preserve-3d; }
+.ae-boot-object>.ae-mark { transform:translateZ(44px); filter:drop-shadow(0 22px 24px #000b) drop-shadow(0 0 18px #8fbcff4a); }
+.ae-boot-core { position:absolute; width:142px; height:142px; left:50%; top:45%; transform:translate(-50%,-50%) translateZ(-32px); border-radius:50%; background:radial-gradient(circle at 38% 28%,#b1d6fb4d,#39547739 44%,#07111b 72%); box-shadow:inset -18px -22px 35px #030810b8,0 0 60px #72b2f52b; }
+.ae-boot-orbit { position:absolute; width:250px; height:130px; left:50%; top:43%; border:1px solid #aacdee55; border-radius:50%; transform-style:preserve-3d; box-shadow:0 0 20px #7ebff522,inset 0 0 15px #7ebff522; }
+.ae-boot-orbit-one { transform:translate(-50%,-50%) rotateZ(-26deg) rotateX(72deg); animation:ae-orbit-one 7s linear infinite; }
+.ae-boot-orbit-two { transform:translate(-50%,-50%) rotateZ(28deg) rotateY(67deg); animation:ae-orbit-two 9s linear infinite; }
+@keyframes ae-orbit-one { to { transform:translate(-50%,-50%) rotateZ(334deg) rotateX(72deg); } }
+@keyframes ae-orbit-two { to { transform:translate(-50%,-50%) rotateZ(388deg) rotateY(67deg); } }
+@media(prefers-reduced-motion:reduce) { .ae-boot-orbit { animation:none; } }

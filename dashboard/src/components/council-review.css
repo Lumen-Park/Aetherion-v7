@@ -526,3 +526,26 @@
     color: black;
   }
 }
+.cr-handoff { display:grid; gap:20px; }
+.cr-handoff h4 { margin:0 0 12px; color:#eef5ff; font-size:15px; font-weight:600; }
+.cr-handoff-setup,.cr-handoff-card,.cr-presentations>div,.cr-presentations>article { padding:22px; border:1px solid #a9c7ed2c; border-radius:14px; background:linear-gradient(135deg,#26395066,#1322398c); }
+.cr-college-draft { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; border-top:1px solid #aac6e529; }
+.cr-college-draft label { margin:8px 0; }
+.cr-handoff-actions { display:flex; flex-wrap:wrap; gap:9px; margin:12px 0; }
+.cr-handoff-card>span,.cr-presentations article>span { color:#91c8eb; font-size:10px; letter-spacing:.15em; }
+.cr-peer-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.cr-peer-grid>div { display:flex; flex-direction:column; gap:5px; padding:12px; background:#0b1b2b; border-radius:10px; overflow-wrap:anywhere; }
+.cr-peer-grid b { font-size:12px; } .cr-peer-grid small { color:#acc2d7; } .cr-peer-grid em { color:#a7e9c5; font-style:normal; font-size:11px; }
+.cr-handoff-timeline { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.cr-handoff-timeline>div { min-height:112px; display:flex; flex-direction:column; align-items:flex-start; gap:9px; padding:14px; border:1px solid #93abc52b; border-radius:12px; background:#111e2d; }
+.cr-handoff-timeline>div.complete { border-color:#8adab47a; background:#183f3c66; }
+.cr-handoff-timeline b { display:grid; place-items:center; width:25px; height:25px; border-radius:50%; background:#c8ddf120; color:#dceeff; }
+.cr-handoff-timeline span { font-size:12px; } .cr-handoff-timeline small { color:#a9c1d9; }
+.cr-presentations { display:grid; gap:12px; } .cr-presentations article p { white-space:pre-wrap; }
+@media(max-width:850px) { .cr-college-draft,.cr-peer-grid { grid-template-columns:1fr; } .cr-handoff-timeline { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:520px) { .cr-handoff-timeline { grid-template-columns:1fr; } }
+.cr-scene-caption { position:absolute; top:14px; left:14px; right:14px; display:flex; flex-direction:column; gap:5px; width:max-content; max-width:min(420px,calc(100% - 28px)); padding:10px 14px; border:1px solid #b8d5ee55; border-radius:10px; background:#0b1728dc; backdrop-filter:blur(12px); pointer-events:none; }
+.cr-scene-caption strong { color:#eaf5ff; font-size:12px; letter-spacing:.07em; text-transform:uppercase; }
+.cr-scene-caption span { color:#aec6db; font-size:11px; line-height:1.4; }
+.cr-scene canvas { cursor:grab; touch-action:none; }
+.cr-scene canvas:active { cursor:grabbing; }

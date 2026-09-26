@@ -1253,6 +1253,7 @@ export default function LiveWorkspace({ onLogout }) {
       {reviewOpen && (
         <CouncilReview
           request={request}
+          contributingAgents={agents}
           artifacts={messages
             .filter((message) => message.metadata?.artifact)
             .map((message) => ({
