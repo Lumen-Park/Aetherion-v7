@@ -76,7 +76,7 @@ def enqueue(
         raise HTTPException(
             status_code=403,
             detail=f"You can't use the workspace {request.workspace_id}. "
-            "Ask an admin, or sign in with the workspace default.",
+            "Ask an admin for access.",
         )
     try:
         redis_client.ping()
