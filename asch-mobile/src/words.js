@@ -137,3 +137,7 @@ export const objectionText = ({ answers }) =>
   answers.length
     ? `${answers.filter((answer) => answer.holds).length} of ${answers.length} judges say it's right`
     : 'The judges have to answer it';
+
+/** Ask again? The result is saved a moment after the judges are done. */
+export const isLoading = (task) =>
+  !task || isActive(task) || (task.status === 'review' && !task.result);

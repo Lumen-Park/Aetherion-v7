@@ -55,3 +55,7 @@ export function timeAgo(seconds, now = Date.now()) {
   const days = Math.round(hours / 24);
   return days === 1 ? "yesterday" : `${days} days ago`;
 }
+
+/** Ask again? The result is saved a moment after the judges are done. */
+export const isLoading = (task) =>
+  !task || isActive(task) || (task.status === "review" && !task.result);

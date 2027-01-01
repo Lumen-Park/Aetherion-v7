@@ -28,14 +28,17 @@ export default function SeatArc({
   votes = [],
   verdict,
   live = false,
+  label,
   className = "",
 }) {
   const id = useId();
   const seats = places(judges.length || SEATS.length);
   const objections = countObjections(votes);
-  const text = judges.length
-    ? `${votes.length} of ${judges.length} judges voted, ${objections} object`
-    : "No votes yet";
+  const text = label
+    ? label
+    : judges.length
+      ? `${votes.length} of ${judges.length} judges voted, ${objections} object`
+      : "No votes yet";
 
   return (
     <svg
@@ -66,6 +69,8 @@ export default function SeatArc({
               <Picture
                 href={picture}
                 className={`seat-voted seat-${vote.verdict}`}
+                // one after the other when you see them all at once
+                style={live ? undefined : { animationDelay: `${i * 0.14}s` }}
               />
             )}
             {judge && (

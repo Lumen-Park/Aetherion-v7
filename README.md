@@ -135,9 +135,17 @@ npm start
 `npm run build` makes an installer. If the server runs on another computer, use
 **File > Change server** (press Alt to see the menu).
 
+## You say what you think first
+
+When a task is done you read the result and say what you think: it looks right,
+I see a problem, or I'm not sure. Only then you see how the judges voted, and you
+accept or reject it. People follow a group easily, that's what Solomon Asch
+showed, so your own view comes first. You can look at the votes first if you
+want, but the audit log says so.
+
 ## Phone app
 
-![Overview, a live vote and a decision on a phone](doc/images/phone.png)
+![Overview, a task and its votes on a phone](doc/images/phone.png)
 
 ```bash
 python run.py --host 0.0.0.0     # so your phone can reach it
@@ -147,8 +155,15 @@ npm install
 npx expo start
 ```
 
-Scan the code with [Expo Go](https://expo.dev/go) and type in your computer's
-address, like `192.168.1.5:8000`. Your phone has to be on the same wifi.
+Scan the code in the terminal with [Expo Go](https://expo.dev/go). Then press
+**Connect phone** on the Overview page of the dashboard and scan that code in
+the app, or type in the address, like `192.168.1.5:8000`. Your phone has to be
+on the same wifi.
+
+The app can tell you when a task needs you (Settings > Notifications). It asks
+your own server about every 15 minutes, so nothing goes through another company.
+This needs the installed app, it doesn't work in Expo Go.
+
 `0.0.0.0` opens the server to everyone on that wifi, so turn login on first
 (see Settings).
 

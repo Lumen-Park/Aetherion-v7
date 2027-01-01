@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { STATUS, stepText, timeAgo } from "../lib/tasks";
+import { showsScore } from "../lib/view";
 
 export default function TaskRow({ task }) {
   return (
@@ -19,7 +20,7 @@ export default function TaskRow({ task }) {
             {stepText(task)}
           </span>
         </span>
-        {task.score != null && (
+        {showsScore(task) && (
           <span
             className="font-display text-xl"
             title="Judge panel score out of 10"

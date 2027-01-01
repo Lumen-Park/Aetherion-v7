@@ -67,6 +67,9 @@ export const networkAPI = {
   delete: (path) => apiClient.delete(`/network${path}`),
 };
 
+// where the phone app can reach this server
+export const phoneAPI = { address: () => apiClient.get("/phone") };
+
 export const councilAPI = {
   stats: () => apiClient.get("/council/stats"),
   rules: () => apiClient.get(`/constitution/${getWorkspace()}`),

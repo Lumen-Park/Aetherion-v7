@@ -4,12 +4,15 @@ import { Plus } from "lucide-react";
 import { tasksAPI } from "../api/client";
 import useCouncil from "../hooks/useCouncil";
 import useLoad from "../hooks/useLoad";
-import { countVotes, sessionText } from "../lib/council";
+import useView from "../hooks/useView";
+import { countVotes } from "../lib/council";
+import { hidesSession } from "../lib/view";
 import AlertSwitch from "./AlertSwitch";
 import ThemePicker from "./ThemePicker";
 import { ErrorState, LoadingState } from "./AsyncState";
 import DayChart from "./DayChart";
-import SeatArc from "./SeatArc";
+import ConnectPhone from "./ConnectPhone";
+import PanelResult from "./PanelResult";
 import TaskRow from "./TaskRow";
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -35,11 +38,14 @@ function problems({ ollama, model, redis, worker }) {
 export default function Dashboard() {
   const { data, error, reload } = useLoad(tasksAPI.overview, 5000);
   const { session } = useCouncil();
+  const [view] = useView(session?.task_id);
   if (error && !data) return <ErrorState message={error} onRetry={reload} />;
   if (!data) return <LoadingState label="Loading your overview" />;
 
   const { system, counts, council } = data;
   const todo = problems(system);
+  const voting = Boolean(session && !session.verdict);
+  const hidden = hidesSession(session, data.waiting, view);
   const busy = counts.queued + counts.running;
 
   return (
@@ -60,6 +66,7 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <ConnectPhone />
           <AlertSwitch />
           <Link to="/tasks" className="btn-primary">
             <Plus size={18} aria-hidden="true" /> New task
@@ -107,23 +114,25 @@ export default function Dashboard() {
           )}
         </section>
 
-        <Link to="/judge-panel" className="block px-2 text-center">
+        <Link
+          to={hidden ? `/tasks/${session.task_id}` : "/judge-panel"}
+          className="block px-2 text-center"
+        >
           <h2 className="section-title mb-3">
-            {session && !session.verdict
-              ? "The judge panel is voting"
-              : "Last vote"}
+            {voting ? "The judge panel is voting" : "Last vote"}
           </h2>
-          <SeatArc
-            {...session}
-            live={Boolean(session && !session.verdict)}
-            className="mx-auto max-w-52"
-          />
-          <p className="mt-3">{sessionText(session)}</p>
-          {session && (
-            <p className="truncate text-sm text-muted">
-              {countVotes(session.votes) || session.goal}
-            </p>
-          )}
+          <PanelResult
+            session={session}
+            live={voting}
+            hidden={hidden}
+            size="max-w-52"
+          >
+            {session && !hidden && (
+              <p className="truncate text-sm text-muted">
+                {countVotes(session.votes) || session.goal}
+              </p>
+            )}
+          </PanelResult>
         </Link>
       </div>
 
@@ -138,11 +147,15 @@ export default function Dashboard() {
               ["You accepted", counts.approved],
               ["You rejected", counts.rejected],
               ["Failed", counts.failed],
-              [
-                "Judge panel approval",
-                `${Math.round(council.approval_rate * 100)}%`,
-              ],
-              ["Average score", council.avg_score.toFixed(1)],
+              ...(hidden
+                ? []
+                : [
+                    [
+                      "Judge panel approval",
+                      `${Math.round(council.approval_rate * 100)}%`,
+                    ],
+                    ["Average score", council.avg_score.toFixed(1)],
+                  ]),
             ].map(([label, value]) => (
               <React.Fragment key={label}>
                 <dt className="text-muted">{label}</dt>

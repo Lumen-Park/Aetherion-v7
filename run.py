@@ -65,6 +65,10 @@ def main():
     if args.build or not (DASHBOARD / "dist" / "index.html").exists():
         build_dashboard()
 
+    # so the dashboard can show your phone where to connect
+    os.environ["ASCH_HOST"] = args.host
+    os.environ["ASCH_PORT"] = str(args.port)
+
     llm = LLMWrapper()
     if os.getenv("ASCH_TEST_MODE") == "true":
         print("⚠️  ASCH_TEST_MODE=true in .env, so answers are fake.")

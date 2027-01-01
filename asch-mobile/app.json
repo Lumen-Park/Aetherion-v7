@@ -12,7 +12,9 @@
       "bundleIdentifier": "com.asch.mobile",
       "infoPlist": {
         "NSLocalNetworkUsageDescription": "To reach the Asch server on your computer.",
-        "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true }
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
       }
     },
     "android": {
@@ -23,7 +25,9 @@
         "backgroundColor": "#0a1628"
       }
     },
-    "web": { "favicon": "./assets/favicon.png" },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
     "plugins": [
       "expo-font",
       "expo-secure-store",
@@ -41,7 +45,31 @@
           }
         }
       ],
-      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
-    ]
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      "expo-background-task",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#0a1628"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "To scan the code that connects you to your computer.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
+    "scheme": "asch"
   }
 }

@@ -80,15 +80,19 @@ function NextSeat({ seat, width }) {
  * The judge panel as the Asch emblem. Silver agrees, a blue tip wants changes
  * and blue rejects. The heart turns gold when the panel is done.
  */
-export default function SeatArc({ session, size = 300 }) {
-  const { judges = [], votes = [], verdict } = session || {};
+export default function SeatArc({ session, hidden, size = 300 }) {
+  const { judges = [], votes = [], verdict } = (!hidden && session) || {};
   const seats = places(judges.length || SEATS.length);
-  const next = session && !verdict ? seats[votes.length] : undefined;
+  const next = judges.length && !verdict ? seats[votes.length] : undefined;
   const width = size * 0.75; // the emblem is higher than it is wide
   return (
     <Animated.View
       accessible
-      accessibilityLabel={`${votes.length} of ${seats.length} judges voted, ${countObjections(votes)} object`}
+      accessibilityLabel={
+        hidden
+          ? 'The votes are hidden'
+          : `${votes.length} of ${seats.length} judges voted, ${countObjections(votes)} object`
+      }
       style={{ alignSelf: 'center', width, height: width * RATIO }}
     >
       <Svg viewBox={VIEW_BOX} width={width} height={width * RATIO}>

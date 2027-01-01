@@ -105,10 +105,13 @@ export const api = {
       return { agents, canEdit: false };
     }
   },
+  me: async () => (await request('/network/me')).person,
+  saveMe: (profile) => request('/network/me', { method: 'PUT', body: profile }),
   // college reviews. null means they have no profile on the network yet.
   reviews: async () => {
-    const { person } = await request('/network/me');
-    return person ? (await request('/network/colleges')).reviews : null;
+    return (await api.me())
+      ? (await request('/network/colleges')).reviews
+      : null;
   },
   review: (id) => request(`/network/colleges/${id}`),
   reviewStep: (id, step, body = {}) =>

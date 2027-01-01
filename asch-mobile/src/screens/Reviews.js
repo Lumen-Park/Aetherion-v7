@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { api } from '../api/client';
 import { useLoad } from '../hooks';
 import { Dot, Loading, Screen, Text } from '../ui';
+import ProfileForm from '../ui/ProfileForm';
 import { useTheme } from '../useTheme';
 import { whereText } from '../words';
 
@@ -21,11 +22,22 @@ export default function Reviews({ navigation }) {
   const { reviews } = data;
   return (
     <Screen error={error} onRefresh={reload}>
-      {!reviews?.length && (
+      {!reviews && (
+        <>
+          <Text kind="heading" style={{ marginBottom: 6 }}>
+            Make your profile first
+          </Text>
+          <Text style={{ marginBottom: 14 }}>
+            In a college review people check each other's work, so they need to
+            know who you are.
+          </Text>
+          <ProfileForm onSaved={reload} />
+        </>
+      )}
+      {reviews?.length === 0 && (
         <Text kind="muted">
-          {reviews
-            ? 'College reviews you start or help with show up here. Start one in the dashboard, under Network.'
-            : 'Make your profile first. Open the dashboard in a browser and go to Network.'}
+          College reviews you start or help with show up here. You start one in
+          the dashboard, under Network.
         </Text>
       )}
       {reviews?.map((review) => (

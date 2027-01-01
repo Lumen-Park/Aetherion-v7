@@ -1,10 +1,11 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { councilAPI } from "../api/client";
+import { councilAPI, tasksAPI } from "../api/client";
 import useCouncil from "../hooks/useCouncil";
 import useLoad from "../hooks/useLoad";
-import { objectionText, sessionText } from "../lib/council";
-import SeatArc from "./SeatArc";
+import useView from "../hooks/useView";
+import { hidesSession } from "../lib/view";
+import PanelResult from "./PanelResult";
 import VoteList from "./VoteList";
 
 const CONNECTION = {
@@ -18,31 +19,26 @@ export default function Council() {
   const { session, status } = useCouncil();
   const { data: stats } = useLoad(councilAPI.stats, 15000);
   const live = Boolean(session && !session.verdict);
-  const objection = objectionText(session);
+  const { data: overview } = useLoad(tasksAPI.overview, 5000);
+  const [view, choose] = useView(session?.task_id);
+  const hidden = hidesSession(session, overview?.waiting, view);
 
   return (
     <>
       <h1 className="page-title">Judge panel</h1>
       <p className="page-subtitle" role="status">
-        {CONNECTION[status]}
+        {hidden && status === "live"
+          ? "The votes show up here after you say what you think."
+          : CONNECTION[status]}
       </p>
       <div className="mt-10 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <section className="text-center lg:sticky lg:top-12">
-          <SeatArc {...session} live={live} className="mx-auto max-w-80" />
-          <div className="mt-6" aria-live="polite">
-            {objection && (
-              <p className="font-display text-2xl leading-snug">{objection}</p>
-            )}
-            <p
-              className={
-                objection
-                  ? "mt-1 text-muted"
-                  : "font-display text-2xl leading-snug"
-              }
-            >
-              {sessionText(session)}
-            </p>
-          </div>
+          <PanelResult
+            session={session}
+            live={live}
+            hidden={hidden}
+            size="max-w-80"
+          />
           {session && (
             <Link
               to={`/tasks/${session.task_id}`}
@@ -51,14 +47,32 @@ export default function Council() {
               {session.goal}
             </Link>
           )}
-          {stats?.total > 0 && (
+          {stats?.total > 0 && !hidden && (
             <p className="mt-8 text-sm text-muted">
               {Math.round(stats.approval_rate * 100)}% approved so far, with an
               average score of {stats.avg_score.toFixed(1)}.
             </p>
           )}
         </section>
-        {session ? (
+        {hidden ? (
+          <div>
+            <p>
+              People follow a group easily. So you say what you think first, and
+              then you see what the judges think.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link to={`/tasks/${session.task_id}`} className="btn-primary">
+                Open the task
+              </Link>
+              <button
+                className="btn-secondary"
+                onClick={() => choose("looked")}
+              >
+                Show me the votes first
+              </button>
+            </div>
+          </div>
+        ) : session ? (
           <VoteList {...session} live={live} />
         ) : (
           <div>

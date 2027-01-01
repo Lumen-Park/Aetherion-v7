@@ -31,6 +31,8 @@
             ? "white"
             : "navy";
         document.documentElement.dataset.look = look;
+        document.documentElement.dataset.theme =
+          look === "white" || look === "cream" ? "light" : "dark";
       } catch {}
     </script>
     <style>
@@ -48,6 +50,13 @@
       :where([data-look="black"]) body {
         background: #000000;
       }
+      .prelude .light,
+      :where([data-look="white"], [data-look="cream"]) .prelude .dark {
+        display: none;
+      }
+      :where([data-look="white"], [data-look="cream"]) .prelude .light {
+        display: block;
+      }
       .prelude {
         min-height: 100dvh;
         display: grid;
@@ -58,7 +67,13 @@
   <body>
     <div id="root">
       <div class="prelude">
-        <img src="/icon-192.png" alt="Opening Asch" width="96" />
+        <img class="dark" src="/opening.webp" alt="Opening Asch" width="100" />
+        <img
+          class="light"
+          src="/opening-light.webp"
+          alt="Opening Asch"
+          width="100"
+        />
       </div>
     </div>
     <noscript

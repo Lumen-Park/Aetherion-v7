@@ -7,8 +7,13 @@
   feed and a library. See `doc/network.md`.
 - College reviews: people from up to 14 colleges check your work, the judges
   answer every objection, and you decide. See `doc/network.md`.
-- Notifications when a task needs your decision, like "One judge disagrees", and
-  for news from the network. Turn them on with **Notify me**.
+- Notifications when a task needs your decision, and for news from the
+  network. Turn them on with **Notify me**. They don't say how the judges voted.
+- You say what you think of a result before you see the votes. What you said goes
+  in the audit log, and so does looking at the votes first.
+- Phone app: scan a code to connect (**Connect phone** on the Overview),
+  notifications, your network profile and a settings page.
+- A **More** menu on small screens, with the pages that didn't fit.
 - New logo: the shield with the blue feather, and the gold crest.
 - The crest shows the judge panel: one feather per judge. Silver means yes, a
   blue tip means it needs changes, blue means no. The heart turns gold when the
