@@ -1,6 +1,6 @@
 # Pictures
 
-The files are in `doc/images/brand/`. They're 1200 px copies. Use the big
+The files are in `doc/images/brand/`. Most are 1200 px copies. Use the big
 originals for printing.
 
 | File | Use it for |
@@ -13,6 +13,7 @@ originals for printing.
 | `asch-wax-seal-red-for-announcements` | launch or news post |
 | `asch-wax-seal-green-for-approved` | "finished" or "passed" post, and checked records |
 | `asch-wax-seal-black-withdrawn-transparent` and `-on-white` | withdrawn records. Grey and quiet, because taking back your own mistake is honest |
+| `asch-banner-dark` and `asch-banner-light` | the top of the README, gold on dark and black on light |
 | `asch-banner-github-social-preview` | the picture people see when you share the GitHub link |
 
 For the last one, upload it on GitHub under **Settings > General > Social
@@ -39,5 +40,5 @@ The app's own icons come from `dashboard/brand/`, see
 - Never use a seal for something nobody approved.
 
 Colours: black `#000000`, navy `#0A1628` and white `#FFFFFF`. The apps have a
-cream look too. Gold only when the judges or you decided, feather blue
-only for objections.
+cream look too. In the apps, gold is only for when the judges or you decided, and
+feather blue only for objections.

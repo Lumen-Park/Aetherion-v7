@@ -1,6 +1,21 @@
-![Asch: Consensus non veritas](doc/images/brand/asch-banner-github-social-preview.png)
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="dashboard/brand/wordmark.png">
+    <img src="dashboard/brand/wordmark-light.png" width="440" alt="Asch">
+  </picture>
+</h1>
 
-# Asch v7
+<p align="center">
+  <b>Built to disagree before it answers.</b><br>
+  <i>Consensvs non veritas</i>: consensus is not truth.
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="doc/images/brand/asch-banner-dark.png">
+    <img src="doc/images/brand/asch-banner-light.png" width="760" alt="Asch crest with the motto Consensvs non veritas">
+  </picture>
+</p>
 
 [![CI](https://github.com/Lumen-Park/Asch/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/Lumen-Park/Asch/actions/workflows/main.yml)
 
@@ -13,6 +28,18 @@ The agents are all the same local model with different prompts, so don't treat
 the answers as expert advice. Check them yourself.
 
 ![The judge panel votes on a task](doc/images/task.png)
+
+## Why it's called Asch
+
+Solomon Asch was a psychologist who showed how often people will go along with
+a group that is plainly wrong. AI models can do that too: when they all agree,
+it looks like proof, but it isn't.
+
+So Asch is built around the one that says no. In the emblem, six feathers are
+silver and one is blue. The blue one is the judge, or the person, who objects.
+
+> Truth does not depend on our agreement. Finding it depends on our willingness
+> to disagree.
 
 ## Quick start
 
@@ -104,6 +131,9 @@ everyone answers it **before** they see what the others said. Then you write a
 draft together, the seven judges question it, and you publish it. Anyone can
 object. An objection can be answered, but nobody can delete it.
 
+> Your institutional affiliation may establish your credentials, but the quality
+> of your evidence should establish the strength of your research.
+
 You can also send your work through the colleges: three people from each field
 check it alone, the judges have to answer every objection, and you decide.
 
@@ -145,7 +175,7 @@ on, set `ASCH_JWT_SECRET` (32+ random characters) and make a key with
 
 ```
 goal -> pick agents -> research -> write code -> review -> test
-     -> clean up -> fact check -> council vote -> you decide
+     -> clean up -> fact check -> panel vote -> you decide
 ```
 
 The Security judge can block a result on its own. An admin can still override
@@ -213,3 +243,7 @@ canned answers.
 Asch Academic Evaluation License v1.0: free for personal, non-commercial
 study and research, no commercial use. Read [LICENSE](LICENSE) for the real
 rules.
+
+---
+
+**LVMENPARK · FECIT** (Lumenpark made it)
