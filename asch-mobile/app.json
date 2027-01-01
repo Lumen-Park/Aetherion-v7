@@ -6,7 +6,7 @@
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#10231f",
+    "backgroundColor": "#0a1628",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.asch.mobile",
@@ -20,7 +20,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/monochrome-icon.png",
-        "backgroundColor": "#10231f"
+        "backgroundColor": "#0a1628"
       }
     },
     "web": { "favicon": "./assets/favicon.png" },
@@ -33,7 +33,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 220,
-          "backgroundColor": "#10231f"
+          "backgroundColor": "#0a1628"
         }
       ],
       [

@@ -1,39 +1,32 @@
 import React from "react";
-import { seatPaths, VIEW_BOX, YOU } from "../lib/seats";
+import feather from "../brand/feather.webp";
+import wordmark from "../brand/wordmark.webp";
 import "./brand.css";
 
-const seats = seatPaths();
-
-/** Seven seats and you in the middle. */
+/** The shield with the blue feather. The feather is the one who disagrees. */
 export default function BrandMark({
   size = 36,
   active = false,
   className = "",
-  label,
+  label = "",
 }) {
   return (
-    <svg
+    <img
+      src={feather}
+      alt={label}
+      width={Math.round(size * 0.833)}
+      height={size}
+      draggable="false"
       className={`ae-mark ${active ? "ae-mark-active" : ""} ${className}`}
-      width={size}
-      height={size * 0.628}
-      viewBox={VIEW_BOX}
-      role={label ? "img" : undefined}
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
-    >
-      {seats.map((path, i) => (
-        <path key={path} d={path} className="ae-seat" style={{ "--seat": i }} />
-      ))}
-      <circle {...YOU} className="ae-you" />
-    </svg>
+    />
   );
 }
 
-export function BrandLockup({ size = 34, className = "" }) {
+export function BrandLockup({ size = 38, className = "" }) {
   return (
     <span className={`ae-lockup ${className}`}>
       <BrandMark size={size} />
-      <span className="ae-wordmark">Asch</span>
+      <img src={wordmark} alt="Asch" className="ae-wordmark" />
     </span>
   );
 }

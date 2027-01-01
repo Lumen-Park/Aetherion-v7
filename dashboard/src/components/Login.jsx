@@ -9,7 +9,7 @@ import {
   regionName,
   suggestedCountry,
 } from "../lib/experience";
-import { seatPaths, VIEW_BOX, YOU } from "../lib/seats";
+import seal from "../brand/seal.webp";
 import { BrandLockup } from "./BrandMark";
 import CountryPicker from "./CountryPicker";
 import "./login.css";
@@ -45,24 +45,19 @@ const FIELDS = {
   },
 };
 
-/** The seats fill one by one, and then it's your turn. */
+/** The seal: seven stars for seven judges, and one feather that disagrees. */
 function Opening() {
   return (
     <section className="login-opening">
-      <svg viewBox={VIEW_BOX} aria-hidden="true">
-        {seatPaths().map((path, i) => (
-          <path key={path} d={path} style={{ "--seat": i }} />
-        ))}
-        <circle {...YOU} />
-      </svg>
+      <img src={seal} alt="Asch seal: Consensus non veritas" />
       <h1>
         Seven judges check the work.
         <br />
         You have the last word.
       </h1>
       <p>
-        Give Asch a goal. Its experts research it, write it and test it,
-        then the judge panel votes. It all runs on your own machine.
+        Give Asch a goal. Its experts research it, write it and test it, then
+        the judge panel votes. It all runs on your own machine.
       </p>
     </section>
   );

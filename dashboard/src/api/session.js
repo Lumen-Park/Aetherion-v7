@@ -2,8 +2,7 @@
 export const PUBLIC_DEMO = "public-demo";
 
 export const getToken = () =>
-  localStorage.getItem("asch_token") ||
-  sessionStorage.getItem("asch_token");
+  localStorage.getItem("asch_token") || sessionStorage.getItem("asch_token");
 
 export const clearToken = () => {
   localStorage.removeItem("asch_token");

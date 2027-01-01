@@ -6,16 +6,18 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Green like the cloth on a council table. Brass only means "the council or
-   you decided something", so don't use it for decoration. */
+/* Navy and gold from the Asch seal. Gold only means "the judges or you decided
+   something" and feather blue only means "someone objects", so don't use them
+   for decoration. */
 :root {
-  --table: #10231f;
-  --deep: #0c1c19;
-  --raised: #17302a;
-  --line: #2a463f;
-  --ink: #eaf0ec;
-  --muted: #9db3ab;
+  --table: #0a1628;
+  --deep: #07101e;
+  --raised: #11213a;
+  --line: #263a58;
+  --ink: #eaecf0;
+  --muted: #9ba5b5;
   --brass: #d9b25f;
+  --feather: #7ea6f4;
   --yes: #7fc8a0;
   --maybe: #e0a458;
   --no: #ee8a7f;
@@ -60,7 +62,7 @@
     @apply w-full rounded-md border border-line bg-deep px-3.5 py-2.5 text-ink outline-none;
   }
   .field::placeholder {
-    color: #7f978e;
+    color: #7d8899;
   }
   .field:focus {
     border-color: var(--muted);
@@ -214,7 +216,7 @@
 }
 .seat {
   fill: transparent;
-  stroke: #54736a;
+  stroke: #526075;
   stroke-width: 0.5;
   transition: fill 0.5s;
 }
@@ -226,7 +228,7 @@
 }
 @keyframes seat-next {
   50% {
-    fill: #54736a;
+    fill: #526075;
   }
 }
 .seat-you {
@@ -245,7 +247,7 @@
   flex: none;
   width: 42px;
   height: 24px;
-  border: 1px solid #54736a;
+  border: 1px solid #526075;
   border-radius: 12px;
   transition: background 0.15s;
 }

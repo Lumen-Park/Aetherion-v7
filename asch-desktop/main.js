@@ -47,7 +47,7 @@ function createWindow() {
     minHeight: 560,
     title: 'Asch',
     icon: path.join(__dirname, 'assets', 'icon.png'),
-    backgroundColor: '#10231f',
+    backgroundColor: '#0a1628',
     show: false,
     autoHideMenuBar: true,
     webPreferences: {

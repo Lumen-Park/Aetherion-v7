@@ -12,29 +12,10 @@
   align-self: center;
   padding: 32px 48px 72px;
 }
-.login-opening svg {
+.login-opening img {
   display: block;
-  width: min(100%, 560px, 62dvh);
-  margin-bottom: 44px;
-}
-.login-opening path {
-  fill: var(--ink);
-  animation: login-seat 0.5s calc(0.15s + var(--seat) * 0.13s) both;
-}
-.login-opening circle {
-  fill: var(--brass);
-  transform-origin: 50px 66px;
-  animation: login-you 0.6s 1.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
-}
-@keyframes login-seat {
-  from {
-    fill: var(--raised);
-  }
-}
-@keyframes login-you {
-  from {
-    transform: scale(0);
-  }
+  width: min(100%, 430px, 54dvh);
+  margin: 0 0 32px -12px;
 }
 .login-opening h1 {
   font: 400 clamp(29px, 3.5vw, 46px) / 1.16 var(--display);
@@ -138,7 +119,7 @@
   border-radius: 10px;
 }
 .gl-country-dialog::backdrop {
-  background: #081411cc;
+  background: #050c17cc;
 }
 .gl-country-dialog header,
 .gl-country-dialog header > div {
@@ -214,8 +195,8 @@
   .login-opening {
     padding: 30px 22px 34px;
   }
-  .login-opening svg {
-    width: min(70%, 280px);
+  .login-opening img {
+    width: min(70%, 260px);
     margin: 0 auto 28px;
   }
   .login-opening p {

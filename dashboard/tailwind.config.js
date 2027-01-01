@@ -13,6 +13,7 @@ export default {
           "ink",
           "muted",
           "brass",
+          "feather",
           "yes",
           "maybe",
           "no",

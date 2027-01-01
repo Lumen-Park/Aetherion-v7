@@ -4,7 +4,7 @@ import BrandMark from "./BrandMark";
 export default function BootScreen({ label = "Opening Asch" }) {
   return (
     <main className="ae-boot" role="status">
-      <BrandMark size={84} active />
+      <BrandMark size={96} active />
       <span>{label}</span>
     </main>
   );

@@ -2,6 +2,7 @@ import React from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   Armchair,
+  Feather,
   LayoutDashboard,
   ListChecks,
   LogOut,
@@ -14,6 +15,7 @@ import { BrandLockup } from "./BrandMark";
 const pages = [
   ["/", "Overview", LayoutDashboard],
   ["/workspace", "Chat", MessageSquare],
+  ["/network", "Network", Feather],
   ["/tasks", "Tasks", ListChecks],
   ["/judge-panel", "Judge panel", Armchair],
   ["/agents", "Agents", Users],

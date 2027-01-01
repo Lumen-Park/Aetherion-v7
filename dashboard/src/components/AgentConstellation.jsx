@@ -17,7 +17,7 @@ const COLLEGES = [
   "Evaluation",
 ];
 
-const palette = ["#dcbb74", "#81c9a5", "#a7bbb4", "#e27266"];
+const palette = ["#dcbb74", "#81c9a5", "#a6afbc", "#e27266"];
 const aliases = {
   critic: "Evaluation",
   security: "Security",
@@ -135,7 +135,7 @@ export default function AgentConstellation({
         height * 0.58,
       );
       halo.addColorStop(0, "rgba(210, 190, 143, .13)");
-      halo.addColorStop(0.56, "rgba(130, 174, 157, .035)");
+      halo.addColorStop(0.56, "rgba(127, 147, 177, .035)");
       halo.addColorStop(1, "transparent");
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, width, height);
@@ -217,7 +217,7 @@ export default function AgentConstellation({
       );
       core.addColorStop(0, "rgba(249, 235, 190, .8)");
       core.addColorStop(0.35, "rgba(195, 186, 145, .22)");
-      core.addColorStop(1, "rgba(125, 174, 157, 0)");
+      core.addColorStop(1, "rgba(121, 144, 178, 0)");
       ctx.fillStyle = core;
       ctx.beginPath();
       ctx.arc(center[0], center[1], coreRadius, 0, Math.PI * 2);

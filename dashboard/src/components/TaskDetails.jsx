@@ -149,7 +149,9 @@ function Details({ id }) {
         <section>
           <SeatArc {...session} live={voting} />
           <p className="mb-5 mt-3 text-center">
-            {session ? sessionText(session) : "The judge panel votes at the end."}
+            {session
+              ? sessionText(session)
+              : "The judge panel votes at the end."}
           </p>
           {session && <VoteList {...session} live={voting} />}
         </section>

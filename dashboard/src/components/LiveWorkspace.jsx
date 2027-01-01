@@ -205,8 +205,7 @@ export default function LiveWorkspace({ onLogout }) {
     draftRevision = useRef(0),
     draftCloudRevision = useRef(0);
   const token =
-    localStorage.getItem("asch_token") ||
-    sessionStorage.getItem("asch_token");
+    localStorage.getItem("asch_token") || sessionStorage.getItem("asch_token");
   const request = async (path, options = {}) => {
     const response = await fetch(origin + "/api" + path, {
       ...options,
@@ -1210,8 +1209,8 @@ export default function LiveWorkspace({ onLogout }) {
                 : "Syncing"}
           </span>
           <p>
-            Conversations are stored on your Asch server. Voice transcripts
-            wait for your review.
+            Conversations are stored on your Asch server. Voice transcripts wait
+            for your review.
           </p>
         </div>
       </aside>
@@ -2002,7 +2001,11 @@ export default function LiveWorkspace({ onLogout }) {
                 ["quick", "Quick", "Direct answer"],
                 ["standard", "Agent team", "Coordinate specialists"],
                 ["research", "Deep research", "Synthesize attachments"],
-                ["council", "Judge panel review", "Seven governed perspectives"],
+                [
+                  "council",
+                  "Judge panel review",
+                  "Seven governed perspectives",
+                ],
               ].map(([value, label, description]) => (
                 <button
                   key={value}

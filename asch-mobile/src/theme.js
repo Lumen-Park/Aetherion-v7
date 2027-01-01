@@ -1,17 +1,18 @@
-// Same colours as dashboard/src/index.css. Brass is only for the judge panel
-// and for your own decisions.
+// Same colours as dashboard/src/index.css. Gold is only for the judge panel
+// and your own decisions, feather blue is only for objections.
 export const colors = {
-  table: '#10231f',
-  deep: '#0c1c19',
-  raised: '#17302a',
-  line: '#2a463f',
-  ink: '#eaf0ec',
-  muted: '#9db3ab',
+  table: '#0a1628',
+  deep: '#07101e',
+  raised: '#11213a',
+  line: '#263a58',
+  ink: '#eaecf0',
+  muted: '#9ba5b5',
   brass: '#d9b25f',
+  feather: '#7ea6f4',
   yes: '#7fc8a0',
   maybe: '#e0a458',
   no: '#ee8a7f',
-  empty: '#54736a',
+  empty: '#526075',
 };
 
 export const fonts = {

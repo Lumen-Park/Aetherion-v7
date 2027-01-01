@@ -7,7 +7,7 @@ export function LoadingState({ label = "Loading" }) {
       className="flex min-h-44 flex-col items-center justify-center gap-4 text-muted"
       role="status"
     >
-      <BrandMark active size={44} />
+      <BrandMark active size={56} />
       <p>{label}</p>
     </div>
   );

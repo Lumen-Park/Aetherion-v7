@@ -34,8 +34,8 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           renderer.toneMappingExposure = 1.2;
           element.appendChild(renderer.domElement);
           scene = new THREE.Scene();
-          scene.background = new THREE.Color("#19352d");
-          scene.fog = new THREE.Fog("#19352d", 18, 42);
+          scene.background = new THREE.Color("#12233c");
+          scene.fog = new THREE.Fog("#12233c", 18, 42);
           const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 80);
           camera.position.set(0, 8.4, 14.8);
           camera.lookAt(0, 0.4, 0);
@@ -226,16 +226,16 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
             if (screenKey !== nextScreenKey) {
               screenKey = nextScreenKey;
               const c = canvas.getContext("2d");
-              c.fillStyle = "#1e4037";
+              c.fillStyle = "#162a48";
               c.fillRect(0, 0, 1024, 256);
               c.textAlign = "center";
-              c.fillStyle = "#b0c3bc";
+              c.fillStyle = "#afb7c4";
               c.font = "18px sans-serif";
               c.fillText("Asch", 512, 60);
-              c.fillStyle = "#f4f8f6";
+              c.fillStyle = "#f4f6f8";
               c.font = "46px sans-serif";
               c.fillText(state.status.replaceAll("_", " "), 512, 132);
-              c.fillStyle = "#b8c9c3";
+              c.fillStyle = "#b7bfca";
               c.font = "22px sans-serif";
               c.fillText(
                 `${state.votes?.length || 0} / 7 REVIEWS  ·  ${["APPROVED", "REJECTED", "WAITLISTED", "ARCHIVED"].includes(state.status) ? "Decision recorded" : "Human decision required"}`,

@@ -2,8 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: 75;
-  background: #19362e;
-  color: #e8eeeb;
+  background: #12233d;
+  color: #e8eaee;
   overflow: auto;
   outline: none;
   font-family: var(--body);
@@ -14,7 +14,7 @@
   align-items: center;
   gap: 20px;
   padding: 24px 36px;
-  border-bottom: 1px solid #d8e4de1b;
+  border-bottom: 1px solid #d7dde51b;
   background: var(--deep);
 }
 .cr-header > div:last-child {
@@ -26,7 +26,7 @@
 .cr-eyebrow {
   font-size: 12px;
   letter-spacing: normal;
-  color: #b0c2bb;
+  color: #afb7c3;
 }
 .cr-header h1 {
   font: 32px var(--display);
@@ -35,7 +35,7 @@
 .cr-header small {
   font-size: 12px;
   letter-spacing: normal;
-  color: #b8c8c2;
+  color: #b7bec9;
 }
 .cr-layout {
   display: grid;
@@ -44,20 +44,20 @@
 }
 .cr-library {
   padding: 30px 22px;
-  border-right: 1px solid #e1e9e518;
-  background: #1b3a31;
+  border-right: 1px solid #e0e4ea18;
+  background: #132642;
 }
 .cr-library p,
 .cr-content p {
   font-size: 13px;
   line-height: 1.8;
-  color: #b5c6c0;
+  color: #b4bcc7;
 }
 .cr-workspace label {
   display: block;
   margin: 18px 0;
   font-size: 13px;
-  color: #c7d8d0;
+  color: #c6ced9;
 }
 .cr-workspace input,
 .cr-workspace select,
@@ -65,9 +65,9 @@
   display: block;
   box-sizing: border-box;
   width: 100%;
-  background: #21463c;
-  border: 1px solid #c6d7ce29;
-  color: #ebf1ee;
+  background: #182e4f;
+  border: 1px solid #c5cdd829;
+  color: #ebedf1;
   border-radius: 8px;
   padding: 11px;
   font-family: inherit;
@@ -85,16 +85,16 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid #d5e2dc24;
-  background: #dae4df0b;
+  border: 1px solid #d4dae324;
+  background: #d9dee50b;
   border-radius: 9px;
   padding: 11px 14px;
   font-size: 13px;
-  color: #dfe9e4;
+  color: #dee3ea;
   cursor: pointer;
 }
 .cr-workspace button:hover {
-  background: #dde7e218;
+  background: #dce1e818;
 }
 .cr-workspace button:disabled {
   opacity: 0.4;
@@ -104,13 +104,13 @@
 .cr-workspace input:focus-visible,
 .cr-workspace textarea:focus-visible,
 .cr-workspace select:focus-visible {
-  outline: 2px solid #d1ded8;
+  outline: 2px solid #d0d6df;
   outline-offset: 3px;
 }
 .cr-workspace .cr-primary {
-  background: #d7e2dc;
-  color: #204339;
-  border-color: #e1eae6;
+  background: #d6dbe3;
+  color: #172c4c;
+  border-color: #e0e4eb;
 }
 .cr-library > .cr-primary {
   width: 100%;
@@ -131,13 +131,13 @@
 .cr-session-list small {
   display: block;
   font-size: 12px;
-  color: #afc1ba;
+  color: #aeb6c2;
   margin-top: 7px;
 }
 .cr-session-list button.selected,
 .cr-judges button.selected {
-  border-color: #c6d6ce82;
-  background: #d7e2dc13;
+  border-color: #c5ccd782;
+  background: #d6dbe313;
 }
 .cr-main {
   padding: 30px clamp(20px, 4vw, 62px);
@@ -150,14 +150,14 @@
 .cr-status-wall {
   text-align: center;
   padding: 26px 15px 20px;
-  border: 1px solid #dee8e325;
+  border: 1px solid #dde2e925;
   border-radius: 16px;
   background: var(--deep);
 }
 .cr-status-wall > span {
   font-size: 12px;
   letter-spacing: normal;
-  color: #b3c5be;
+  color: #b2bac6;
 }
 .cr-status-wall h2 {
   font-size: clamp(25px, 3vw, 40px);
@@ -167,7 +167,7 @@
 }
 .cr-status-wall p {
   font-size: 13px;
-  color: #aabdb6;
+  color: #a9b1be;
 }
 .cr-metrics {
   display: flex;
@@ -183,7 +183,7 @@
 .cr-metrics small {
   display: block;
   font-size: 12px;
-  color: #a0b6ae;
+  color: #9ea8b8;
   margin-top: 8px;
 }
 .cr-tools {
@@ -195,7 +195,7 @@
 .cr-scene {
   position: relative;
   height: 420px;
-  border: 1px solid #d2dfd823;
+  border: 1px solid #d1d7e023;
   border-radius: 14px;
   overflow: hidden;
 }
@@ -218,21 +218,21 @@
   width: 32px;
   height: 32px;
   padding: 0;
-  background: #1f4339b8;
+  background: #162c4cb8;
 }
 .cr-seat-controls button[aria-pressed="true"] {
-  border-color: #d6e2dc;
+  border-color: #d5dbe3;
 }
 .cr-scene-loading {
   height: 200px;
   display: grid;
   place-items: center;
-  color: #abbfb8;
+  color: #a9b3c0;
 }
 .cr-tabs {
   display: flex;
   gap: 5px;
-  border-bottom: 1px solid #dbe6e01c;
+  border-bottom: 1px solid #dadfe71c;
   padding: 15px 0 0;
   overflow: auto;
 }
@@ -241,11 +241,11 @@
   background: none;
   border-radius: 0;
   padding: 15px 18px;
-  color: #abbeb7;
+  color: #aab2bf;
 }
 .cr-tabs button[aria-selected="true"] {
-  color: #f7f9f8;
-  box-shadow: inset 0 -2px #ceddd5;
+  color: #f7f8f9;
+  box-shadow: inset 0 -2px #cdd4de;
 }
 .cr-content {
   padding: 25px 0;
@@ -275,12 +275,12 @@
   border-radius: 50%;
   width: 24px;
   height: 24px;
-  background: #dae5e014;
+  background: #d9dee614;
 }
 .cr-question,
 .cr-vote,
 .cr-human {
-  border: 1px solid #dbe5e022;
+  border: 1px solid #dadfe622;
   padding: 24px;
   border-radius: 12px;
   background: var(--raised);
@@ -289,20 +289,20 @@
 .cr-question > span,
 .cr-question > small {
   font-size: 12px;
-  color: #b5c6c0;
+  color: #b4bcc7;
   letter-spacing: normal;
 }
 .cr-question h3 {
   font: 22px/1.55 var(--display);
-  color: #e6eeea;
+  color: #e5e9ef;
 }
 .cr-question blockquote {
   padding: 18px;
   margin: 18px 0;
-  border-left: 2px solid #cadad2;
+  border-left: 2px solid #c9d0db;
   font-size: 14px;
   line-height: 1.9;
-  background: #19352d4d;
+  background: #12233c4d;
   white-space: pre-wrap;
 }
 .cr-vote header {
@@ -319,7 +319,7 @@
 .cr-vote header span {
   font-size: 12px;
   text-transform: none;
-  color: #cedcd5;
+  color: #cdd3dd;
 }
 .cr-rubric {
   display: flex;
@@ -328,14 +328,14 @@
 }
 .cr-rubric span {
   font-size: 12px;
-  color: #afc1ba;
+  color: #aeb6c2;
   text-transform: capitalize;
 }
 .cr-rubric b {
   display: block;
   font-size: 15px;
   font-weight: 400;
-  color: #e1eae6;
+  color: #e0e4eb;
   margin-top: 7px;
 }
 .cr-human {
@@ -350,19 +350,19 @@
 .cr-hash {
   font: 10px/1.6 monospace !important;
   overflow-wrap: anywhere;
-  color: #a8bcb5 !important;
+  color: #a6b0be !important;
   margin: 20px 0;
 }
 .cr-paper {
   padding: 30px;
-  border: 1px solid #dfe8e324;
+  border: 1px solid #dee2e924;
   border-radius: 12px;
-  background: #234b40;
+  background: #193155;
 }
 .cr-footer {
   text-align: center;
   font-size: 12px;
-  color: #93aba2;
+  color: #919cad;
   padding: 16px 0;
 }
 .cr-empty {
@@ -381,11 +381,11 @@
 .cr-empty p {
   font-size: 15px;
   line-height: 1.9;
-  color: #b5c6c0;
+  color: #b4bcc7;
 }
 .cr-empty span {
   font-size: 12px;
-  color: #a1b6af;
+  color: #9fa9b8;
   letter-spacing: normal;
   margin-top: 28px;
 }
@@ -393,12 +393,12 @@
   padding: 15px;
   border: 1px solid #efb3ad2f;
   border-radius: 9px;
-  color: #d1ded8;
+  color: #d0d6df;
   font-size: 13px;
 }
 .cr-notice {
   font-size: 13px;
-  color: #becdc7;
+  color: #bdc4ce;
 }
 .cr-library code {
   font-size: 12px;
@@ -408,8 +408,8 @@
   z-index: 80;
 }
 .cr-workspace .aw-modal {
-  color: #e5ece9;
-  background: #234a3f;
+  color: #e4e8ed;
+  background: #193154;
 }
 .cr-workspace .aw-modal p {
   font-size: 14px;
@@ -433,7 +433,7 @@
   }
   .cr-library {
     border-right: 0;
-    border-bottom: 1px solid #dce6e124;
+    border-bottom: 1px solid #dbe0e724;
     padding: 20px;
   }
   .cr-session-list {

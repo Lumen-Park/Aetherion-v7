@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-const FINISHED = "#2fae93";
+const FINISHED = "#2560b8";
 const FAILED = "#e2665a"; // checked: you can tell them apart when colour blind
 const HEIGHT = 120;
 

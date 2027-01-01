@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated } from 'react-native';
+import { Animated, Image } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { seatPaths, VIEW_BOX, YOU } from '../seats';
 import { colors } from '../theme';
@@ -10,12 +10,11 @@ const RATIO = 56.5 / 90;
 /** The logo. */
 export function BrandMark({ size = 120 }) {
   return (
-    <Svg viewBox={VIEW_BOX} width={size} height={size * RATIO}>
-      {seatPaths().map((path) => (
-        <Path key={path} d={path} fill={colors.ink} />
-      ))}
-      <Circle {...YOU} fill={colors.brass} />
-    </Svg>
+    <Image
+      source={require('../../assets/logo.png')}
+      accessibilityLabel="Asch"
+      style={{ alignSelf: 'center', width: size * 0.833, height: size }}
+    />
   );
 }
 

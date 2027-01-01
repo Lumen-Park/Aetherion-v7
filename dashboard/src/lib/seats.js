@@ -43,7 +43,7 @@ export const VERDICTS = {
   approve: { label: "Approve", color: "var(--yes)" },
   revision: { label: "Needs changes", color: "var(--maybe)" },
   reject: { label: "Reject", color: "var(--no)" },
-  abstain: { label: "No opinion", color: "#6d877e" },
+  abstain: { label: "No opinion", color: "#6b7789" },
   APPROVED: { label: "Approved", color: "var(--yes)" },
   REVISION: { label: "Needs changes", color: "var(--maybe)" },
   REJECTED: { label: "Rejected", color: "var(--no)" },

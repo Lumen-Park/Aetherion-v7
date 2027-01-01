@@ -3,14 +3,14 @@
   max-height: calc(100dvh - 40px);
   padding: 30px;
   background: var(--raised);
-  border-color: #e9efec24;
+  border-color: #e9ebef24;
 }
 .ae-settings {
   display: grid;
   grid-template-columns: 155px minmax(0, 1fr);
   gap: 28px;
   margin-top: 26px;
-  color: #e6edea;
+  color: #e5e9ee;
 }
 .ae-settings nav {
   display: flex;
@@ -24,13 +24,13 @@
   padding: 13px 12px;
   border-radius: 10px;
   text-align: left;
-  color: #b8c9c3;
+  color: #b7bfca;
   font-size: 14px;
 }
 .ae-settings nav button[aria-current] {
-  color: #f7f9f8;
-  background: #d8e4de13;
-  box-shadow: inset 0 0 0 1px #dee8e318;
+  color: #f7f8f9;
+  background: #d7dde513;
+  box-shadow: inset 0 0 0 1px #dde2e918;
 }
 .ae-settings h3 {
   margin: 0 0 8px;
@@ -41,7 +41,7 @@
 .ae-settings p {
   font-size: 14px;
   line-height: 1.75;
-  color: #b8c9c3;
+  color: #b7bfca;
   margin: 9px 0 18px;
 }
 .ae-settings-identity {
@@ -56,7 +56,7 @@
   width: 64px;
   border-radius: 20px;
   background: var(--line);
-  border: 1px solid #edf2f030;
+  border: 1px solid #edeff230;
   font-size: 23px;
 }
 .ae-settings-identity p {
@@ -66,7 +66,7 @@
   display: flex;
   gap: 7px;
   align-items: center;
-  color: #c4d6cd;
+  color: #c3cbd7;
   font-size: 13px;
   margin: 22px 0 16px;
 }
@@ -74,7 +74,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #bdccc7;
+  background: #bcc3cd;
 }
 .ae-settings-primary,
 .ae-settings-secondary,
@@ -84,16 +84,16 @@
   gap: 10px;
   padding: 12px 15px;
   border-radius: 9px;
-  border: 1px solid #e7eeeb27;
+  border: 1px solid #e6eaef27;
   font-size: 13px;
-  background: #d1dfd812;
+  background: #d0d6e012;
 }
 .ae-settings-primary {
-  color: #f6f9f8;
+  color: #f6f7f9;
 }
 .ae-settings-card {
-  border: 1px solid #d9e4de1c;
-  background: #17312a24;
+  border: 1px solid #d8dde51c;
+  background: #10203824;
   padding: 19px;
   border-radius: 13px;
   margin: 24px 0;
@@ -104,7 +104,7 @@
 .ae-settings-label {
   font-size: 12px;
   letter-spacing: normal;
-  color: #c3d0cb;
+  color: #c2c8d1;
 }
 .ae-settings-judges {
   display: flex;
@@ -114,7 +114,7 @@
 }
 .ae-settings-judges span {
   font-size: 13px;
-  background: #dfe9e40d;
+  background: #dee3ea0d;
   padding: 7px 10px;
   border-radius: 6px;
   overflow-wrap: anywhere;
@@ -128,7 +128,7 @@
 }
 .ae-settings-location small {
   display: block;
-  color: #9db3ab;
+  color: #9ba5b5;
   margin-top: 6px;
 }
 .ae-settings fieldset {
@@ -148,11 +148,11 @@
 .ae-settings-swatches button {
   padding: 6px;
   border-radius: 11px;
-  border: 1px solid #c9d8d02b;
+  border: 1px solid #c8cfd92b;
   text-align: left;
 }
 .ae-settings-swatches button[aria-pressed="true"] {
-  border-color: #c1cfca;
+  border-color: #c0c6d0;
 }
 .ae-settings-swatches i {
   display: block;
@@ -175,7 +175,7 @@
   justify-content: space-between;
   gap: 24px;
   padding: 20px 0;
-  border-top: 1px solid #d5e1db19;
+  border-top: 1px solid #d4dae219;
 }
 .ae-settings-row b {
   font-size: 14px;
@@ -185,11 +185,11 @@
   display: block;
   font-size: 13px;
   line-height: 1.7;
-  color: #abbfb8;
+  color: #a9b3c0;
   margin-top: 6px;
 }
 .ae-settings-row input {
-  accent-color: #ccdad3;
+  accent-color: #cbd1db;
   width: 19px;
   height: 19px;
   flex-shrink: 0;
@@ -197,10 +197,10 @@
 .ae-settings-row select {
   max-width: 180px;
   padding: 10px;
-  background: #204339;
-  border: 1px solid #dbe5e02b;
+  background: #172c4c;
+  border: 1px solid #dadfe62b;
   border-radius: 8px;
-  color: #e9efec;
+  color: #e9ebef;
   font-size: 13px;
 }
 .ae-memory-form label {
@@ -214,16 +214,16 @@
   padding: 10px;
   margin-top: 7px;
   border-radius: 8px;
-  background: #204339;
-  border: 1px solid #cfddd62b;
-  color: #ebf1ee;
+  background: #172c4c;
+  border: 1px solid #ced4de2b;
+  color: #ebedf1;
 }
 .ae-memory-form input[type="checkbox"] {
   margin-right: 8px;
 }
 .ae-settings-session {
   margin-top: 30px;
-  border-top: 1px solid #dfe9e41c;
+  border-top: 1px solid #dee3ea1c;
   padding-top: 22px;
 }
 .ae-settings-session h4 {
@@ -244,7 +244,7 @@
 .ae-settings button:focus-visible,
 .ae-settings input:focus-visible,
 .ae-settings select:focus-visible {
-  outline: 2px solid #d8e4de;
+  outline: 2px solid #d7dde5;
   outline-offset: 3px;
 }
 html[data-ae-appearance="contrast"] .aw,
@@ -252,10 +252,10 @@ html[data-ae-appearance="contrast"] .aw-main,
 html[data-ae-appearance="contrast"] .aw-sidebar,
 html[data-ae-appearance="contrast"] .aw .aw-panel,
 html[data-ae-appearance="contrast"] .aw-modal {
-  background: #173029;
+  background: #112036;
 }
 html[data-ae-appearance="contrast"] .aw-markdown {
-  color: #f6f8f7;
+  color: #f6f7f8;
 }
 html[data-ae-text="large"] .aw-markdown {
   font-size: 18px;

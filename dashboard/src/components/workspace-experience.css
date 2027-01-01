@@ -7,28 +7,28 @@
 }
 .aw .aw-sidebar {
   background: var(--deep);
-  border-right: 1px solid #d6e2dc1a;
+  border-right: 1px solid #d5dbe31a;
 }
 .aw .aw-header {
-  background: #1a383077;
-  border-color: #d6e2dc1a;
+  background: #12243f77;
+  border-color: #d5dbe31a;
 }
 .aw .aw-composer {
-  border: 1px solid #d0ded732;
+  border: 1px solid #cfd5df32;
   border-radius: 18px;
   background: var(--deep);
   box-shadow:
-    0 20px 60px #07100d33,
+    0 20px 60px #050a1233,
     inset 0 1px #ffffff15;
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
 }
 .aw .aw-composer:focus-within {
-  border-color: #d4e1da6b;
+  border-color: #d3d9e26b;
   box-shadow:
-    0 20px 60px #07100d44,
-    0 0 35px #bfcdc808,
+    0 20px 60px #050a1244,
+    0 0 35px #bec4ce08,
     inset 0 1px #ffffff22;
 }
 .aw .aw-composer-zone {
@@ -43,7 +43,7 @@
   margin: 0 auto;
 }
 .aw .aw-personal-welcome h1 {
-  color: #f2f5f3;
+  color: #f2f3f5;
   font-size: clamp(28px, 3.5vw, 47px);
   line-height: 1.17;
   letter-spacing: normal;
@@ -52,12 +52,12 @@
   overflow-wrap: anywhere;
 }
 .aw .aw-personal-welcome h1 em {
-  color: #c8d8d0;
+  color: #c7ced9;
   font-weight: 400;
   font-family: var(--display);
 }
 .aw .aw-personal-welcome p {
-  color: #afc1ba;
+  color: #aeb6c2;
   font-size: 13px;
   line-height: 1.85;
 }
@@ -65,7 +65,7 @@
 .aw .aw-message-scroll {
   scroll-behavior: smooth;
   scrollbar-width: thin;
-  scrollbar-color: #a2b8b04d transparent;
+  scrollbar-color: #a0aaba4d transparent;
   overscroll-behavior: contain;
 }
 @media (max-width: 600px) {
@@ -91,43 +91,43 @@
 .aw {
 }
 .aw .aw-nav {
-  color: #b3c4be;
+  color: #b2bac5;
 }
 .aw .aw-nav.selected {
-  color: #f4f8f6;
-  background: #d1dfd80b;
+  color: #f4f6f8;
+  background: #d0d6e00b;
 }
 .aw .aw-new {
-  color: #ebf0ee;
+  color: #ebedf0;
   background: transparent;
-  border-color: #dde7e21f;
+  border-color: #dce1e81f;
   border-radius: 10px;
   min-height: 45px;
 }
 .aw .aw-history-row > button:first-child {
-  color: #adbfb9;
+  color: #acb4c0;
   font-size: 13px;
 }
 .aw .aw-search-trigger {
-  color: #afc1ba;
+  color: #aeb6c2;
 }
 .aw .aw-composer textarea {
   font-size: 15px;
-  color: #eff4f2;
+  color: #eff1f4;
   line-height: 1.6;
 }
 .aw .aw-composer textarea::placeholder {
-  color: #a3b9b1;
+  color: #a1abbb;
 }
 .aw .aw-send {
-  background: #dae4df;
-  color: #21473c;
+  background: #d9dee5;
+  color: #182e50;
   border-radius: 10px;
 }
 .aw .aw-markdown {
   font-size: 15px;
   line-height: 1.85;
-  color: #e5ede9;
+  color: #e4e8ee;
 }
 .aw .aw-markdown pre {
   font-size: 13px;
@@ -174,16 +174,16 @@
   content: none;
 }
 .aw .aw-mode-menu {
-  background: #21453b;
-  border-color: #d2dfd833;
+  background: #182e4e;
+  border-color: #d1d7e033;
   bottom: calc(100% + 10px);
-  box-shadow: 0 18px 45px #07100d88;
+  box-shadow: 0 18px 45px #050a1288;
 }
 .aw .aw-mode-menu > button {
-  color: #c5d6ce;
+  color: #c4ccd7;
 }
 .aw .aw-mode-menu small {
-  color: #9db4ab;
+  color: #9ba6b6;
 }
 @media (max-width: 600px) {
   .aw .aw-mode-menu {
