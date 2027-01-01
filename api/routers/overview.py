@@ -62,4 +62,6 @@ def overview(user: dict = Depends(get_current_user)):
         "total": len(tasks),
         "per_day": history.per_day(tasks),
         "recent": tasks[:6],
+        # all of them, so an older one can still send a notification
+        "waiting": [t["task_id"] for t in tasks if t["status"] == "review"],
     }

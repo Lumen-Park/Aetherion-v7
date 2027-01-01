@@ -23,17 +23,11 @@ test("doesn't invent a disagreement", () => {
   assert.equal(voteAlert().body, "The result waits for you.");
 });
 
-test("only tells you once", () => {
-  const before = new Map([
-    ["old", "review"],
-    ["a", "running"],
-  ]);
-  const tasks = ["old", "a", "new"].map((id) => ({
-    task_id: id,
-    status: "review",
-  }));
-  assert.deepEqual(
-    newlyWaiting(before, tasks).map((task) => task.task_id),
-    ["a", "new"],
-  );
+test("only tasks that just started waiting", () => {
+  assert.deepEqual(newlyWaiting(["b"], ["new", "b", "a"]), ["new", "a"]);
+  assert.deepEqual(newlyWaiting(["a"], []), []);
+});
+
+test("the first look is quiet", () => {
+  assert.deepEqual(newlyWaiting(null, ["a"]), []);
 });

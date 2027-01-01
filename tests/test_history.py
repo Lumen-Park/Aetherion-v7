@@ -172,6 +172,14 @@ def test_launching_saves_the_task(client, monkeypatch):
     assert len(page["per_day"]) == 14
 
 
+def test_an_old_task_can_still_ask_for_a_decision(client, store):
+    for n in range(8):
+        history.add(str(n), "goal", "code", "default", "sam")
+    history.update("0", "HUMAN_REVIEW")
+    page = client.get("/api/overview", headers=key("boss")).json()
+    assert page["waiting"] == ["0"]
+
+
 def test_task_details(client, store, monkeypatch):
     job = TaskResponse(task_id="1", status="completed", result="x = 1")
     monkeypatch.setattr(tasks, "read_status", lambda task, task_id: job)

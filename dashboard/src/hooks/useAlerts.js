@@ -48,16 +48,16 @@ export default function useAlerts() {
   useEffect(() => {
     if (!canAlert) return undefined;
     if (!isDesktop) navigator.serviceWorker.register("/sw.js").catch(() => {});
-    let tasks = null;
+    let before = null;
     let lastNotice = null;
     let busy = false;
 
     const checkTasks = async () => {
-      const list = (await tasksAPI.overview()).data.recent;
-      const waiting = tasks ? newlyWaiting(tasks, list) : [];
-      tasks = new Map(list.map((task) => [task.task_id, task.status]));
+      const ids = (await tasksAPI.overview()).data.waiting || [];
+      const fresh = newlyWaiting(before, ids);
+      before = ids;
       if (document.hasFocus()) return; // you're already looking
-      for (const { task_id: id } of waiting) {
+      for (const id of fresh) {
         const { council } = (await tasksAPI.get(id)).data;
         await show({
           ...voteAlert(council?.votes),

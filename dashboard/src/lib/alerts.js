@@ -20,8 +20,7 @@ export function voteAlert(votes = []) {
   return { title, body: body.filter(Boolean).join(" ") };
 }
 
-/** Tasks that started waiting for you since the last look. */
-export const newlyWaiting = (before, tasks) =>
-  tasks.filter(
-    (task) => task.status === "review" && before.get(task.task_id) !== "review",
-  );
+/** Tasks that started waiting for you since the last look. The first look
+ * (`before` is null) doesn't count. */
+export const newlyWaiting = (before, now) =>
+  before ? now.filter((id) => !before.includes(id)) : [];
