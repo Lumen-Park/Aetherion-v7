@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="dashboard/brand/wordmark.png">
-    <img src="dashboard/brand/wordmark-light.png" width="440" alt="Asch">
+    <source media="(prefers-color-scheme: dark)" srcset="doc/images/brand/asch-title-dark.svg">
+    <img src="doc/images/brand/asch-title-light.svg" width="440" alt="Asch by Lumenpark">
   </picture>
 </h1>
 
