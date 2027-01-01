@@ -17,13 +17,38 @@ device. The **public key** goes to your server.
 The server has nothing to steal that can sign in. A login lasts a day. After that
 the phone gets a new one by itself, and in the browser you press one button.
 
-## Start
+## Knock
+
+You don't have to set anything up. Start Asch so other devices can reach it:
+
+```bash
+python run.py --host 0.0.0.0     # or --anywhere
+```
+
+- **The computer Asch runs on** goes right in.
+- **Every other device** has to knock. It shows a number with four digits, and
+  you type that number on a computer that's in. Then it makes its own key and can
+  come back by itself, also after a restart.
+
+Say **It's mine** and the device is one more device of yours. Say **It's someone
+else's** and it's a new person who can only look, until you change that under
+Account. You type the number instead of just pressing "yes", so a stranger who
+knocks at the same moment doesn't get in by accident.
+
+"The computer itself" means the connection comes from there, the address in the
+browser is `localhost` or its own number, and no proxy is in between. If you put
+your own proxy in front of Asch, use `--login`: some proxies hide that they are
+there.
+
+## With a login for everyone
+
+For a server that more people use, or without a screen:
 
 ```bash
 python run.py --login
 ```
 
-Sign in with the access key it shows you. Asch offers to make this device your
+Now every device needs a key, also the computer itself. Sign in with the access key it shows you. Asch offers to make this device your
 key, and you stay the same person, with your chats, tasks and profile. Then:
 
 - **Write down the recovery code.** If you lose all your devices, it's the only
@@ -37,10 +62,10 @@ key, and you stay the same person, with your chats, tasks and profile. Then:
 Keep the access key somewhere safe as a spare, or take it out of `ASCH_API_KEYS`
 when you have a recovery code.
 
-Browsers only make keys on `https` or on the computer itself. Over plain http on
-your wifi the website asks for the access key. A key belongs to one address, so
-`localhost` and `127.0.0.1` are two devices. Invite links need `https` too, for
-example [your own domain](away-from-home.md).
+On `https` and on the computer itself the browser locks the key away, so not even
+our own code can read it. On plain http browsers don't do that, and the key is
+only saved in the browser. A key belongs to one address, so `localhost` and
+`127.0.0.1` are two devices.
 
 ## What it protects against
 
@@ -56,8 +81,8 @@ example [your own domain](away-from-home.md).
 
 Who joined, which device was added and who changed a role is in the audit log.
 
-The one who started the server can't be blocked out: their access key always
-works, because they could make a new one anyway.
+The one who started the server can't be blocked out: their own computer or their
+access key always works, because they could make a new one anyway.
 
 ## What it doesn't protect against
 

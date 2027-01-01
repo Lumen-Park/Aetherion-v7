@@ -1,19 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { KeyRound } from "lucide-react";
 import {
+  comeIn,
   firstDevice,
   join,
   keyLogin,
+  knock,
   lookAtCode,
   me,
   recover,
+  stillWaiting,
 } from "../api/account";
 import { authAPI, errorText } from "../api/client";
 import { PUBLIC_DEMO } from "../api/session";
 import crest from "../brand/crest.webp";
 import crestLight from "../brand/crest-light.webp";
 import useTheme from "../hooks/useTheme";
-import { canUseKeys } from "../lib/keys";
 import { forgetDevice, loadDevice } from "../lib/keyStore";
 import { BrandLockup } from "./BrandMark";
 import RecoveryCode from "./RecoveryCode";
@@ -74,14 +76,57 @@ function Ask({ label, hint, button, busy, onSubmit, ...input }) {
   );
 }
 
+/** Shows the number until someone lets this browser in. */
+function Waiting({ visit, onIn, onNo }) {
+  useEffect(() => {
+    let timer;
+    let stopped = false;
+    const look = async () => {
+      let waiting = true;
+      try {
+        waiting = await stillWaiting(visit.device);
+      } catch {
+        // the wifi was gone for a moment
+      }
+      if (stopped) return;
+      if (waiting) timer = setTimeout(look, 2000);
+      else
+        comeIn(visit.device).then(onIn, (problem) =>
+          problem.response?.status === 410
+            ? onNo("Nobody let you in. Ask them, and try again.")
+            : onNo(errorText(problem)),
+        );
+    };
+    look();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [visit]);
+  return (
+    <>
+      <h2>Type this number on a computer that's in</h2>
+      <p className="my-6 font-display text-6xl" role="status">
+        {visit.number}
+      </p>
+      <p className="login-hint">
+        Asch asks for it there, in the browser or the desktop app. This page
+        goes on by itself. It waits {visit.minutes} minutes.
+      </p>
+    </>
+  );
+}
+
 const inviteInLink = () =>
   /^#join=([\w-]{8,64})$/.exec(window.location.hash)?.[1];
 
 export default function Login({ onLogin }) {
-  // "key", "recovery", "code", "invited", "yours", "name" or "paper"
+  // "key", "recovery", "code", "invited", "yours", "name",
+  // "knocked" or "paper"
   const [step, setStep] = useState("");
   const [device, setDevice] = useState(null);
-  const [keys, setKeys] = useState(false);
+  const [door, setDoor] = useState(false); // can we knock here?
+  const [visit, setVisit] = useState(null);
   const [login, setLogin] = useState(null); // null until the server answered
   const [invite, setInvite] = useState(null);
   const [session, setSession] = useState(null);
@@ -117,26 +162,25 @@ export default function Login({ onLogin }) {
 
   useEffect(() => {
     if (DEMO) return;
-    canUseKeys().then(async (can) => {
-      setKeys(can);
-      if (can) setDevice(await loadDevice());
-      const code = inviteInLink();
-      if (can && code) {
-        // it works once, so it shouldn't stay in the history
-        window.history.replaceState(null, "", window.location.pathname);
-        openInvite(code);
-      }
-    });
+    loadDevice().then(setDevice);
+    const code = inviteInLink();
+    if (code) {
+      // it works once, so it shouldn't stay in the history
+      window.history.replaceState(null, "", window.location.pathname);
+      openInvite(code);
+    }
     authAPI
       .providers()
-      .then(({ data }) => setLogin(data.auth_required !== false))
+      .then(({ data }) => {
+        setDoor(Boolean(data.knock));
+        setLogin(data.auth_required !== false);
+      })
       .catch(() => setLogin(true));
   }, []);
 
   const withAccessKey = (api_key) =>
     run(async () => {
       const { data } = await authAPI.login({ api_key });
-      if (!keys) return enter(data);
       const { person } = await me(data.access_token);
       setSession({ ...data, name: person?.name });
       setStep("name");
@@ -159,9 +203,9 @@ export default function Login({ onLogin }) {
   const links = (
     <div className="login-links">
       {step && choose("", "Back")}
-      {keys && !step && choose("code", "I have a code")}
-      {keys && !step && choose("recovery", "Use my recovery code")}
-      {device && !step && choose("key", "Use an access key")}
+      {!step && choose("code", "I have a code")}
+      {!step && choose("recovery", "Use my recovery code")}
+      {(device || door) && !step && choose("key", "Use an access key")}
     </div>
   );
 
@@ -185,14 +229,32 @@ export default function Login({ onLogin }) {
         busy={busy}
         onSubmit={withAccessKey}
       />
-      {!keys && (
-        <p className="login-hint mt-5">
-          This connection isn't encrypted, so your browser can't keep a key of
-          its own here.
-          {inviteInLink() &&
-            " That's why your invite doesn't work yet. Ask for a link that starts with https://"}
-        </p>
-      )}
+      {links}
+    </>
+  );
+
+  const knocking = (
+    <>
+      <h2>Knock</h2>
+      <p className="login-hint">
+        You get a number. Type it on a computer that's already in, and you're in
+        too.
+      </p>
+      <Ask
+        key="knock"
+        label="Your name"
+        autoComplete="name"
+        maxLength={80}
+        hint="So they know who's there."
+        button="Knock"
+        busy={busy}
+        onSubmit={(name) =>
+          run(async () => {
+            setVisit(await knock(name));
+            setStep("knocked");
+          })
+        }
+      />
       {links}
     </>
   );
@@ -224,10 +286,25 @@ export default function Login({ onLogin }) {
         )}
         {links}
       </>
+    ) : door ? (
+      knocking
     ) : (
       accessKey
     ),
     key: accessKey,
+    knocked: visit && (
+      <>
+        <Waiting
+          visit={visit}
+          onIn={enter}
+          onNo={(why) => {
+            setStep("");
+            setError(why);
+          }}
+        />
+        {links}
+      </>
+    ),
     recovery: (
       <>
         <h2>Get back in</h2>
@@ -355,7 +432,7 @@ export default function Login({ onLogin }) {
       }
     : login === false && {
         title: "Welcome",
-        hint: "This copy runs without accounts, so you can go right in.",
+        hint: "This is the computer Asch runs on, so you can go right in.",
         button: "Continue on this computer",
         start: () => run(async () => enter((await authAPI.login({})).data)),
       };

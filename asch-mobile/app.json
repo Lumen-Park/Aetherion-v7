@@ -2,7 +2,7 @@
   "expo": {
     "name": "Asch",
     "slug": "asch-mobile",
-    "version": "3.4.0",
+    "version": "3.5.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -19,6 +19,7 @@
     },
     "android": {
       "package": "com.asch.mobile",
+      "versionCode": 30500,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/monochrome-icon.png",

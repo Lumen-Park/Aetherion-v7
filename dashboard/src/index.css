@@ -389,6 +389,27 @@
   background: rgb(0 0 0 / 55%);
 }
 
+/* --- someone wants to come in ------------------------------------------- */
+.door {
+  position: fixed;
+  z-index: 60;
+  right: 24px;
+  bottom: 24px;
+  width: min(400px, calc(100vw - 32px));
+  padding: 22px;
+  background: var(--raised);
+  border: 1px solid var(--brass);
+  border-radius: 10px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 35%);
+}
+@media (max-width: 899px) {
+  .door {
+    top: 16px;
+    right: 16px;
+    bottom: auto;
+  }
+}
+
 /* --- recovery code ----------------------------------------------------- */
 .recovery-code {
   display: grid;

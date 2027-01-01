@@ -75,6 +75,14 @@ function makeComputer(name) {
       return [200, { question: 'q', server: 'not checked' }];
     if (path === '/api/identity/code')
       return [200, { new: body.code === 'invitecode' }];
+    if (path === '/api/identity/knock') {
+      if (!verify(body.key, body.signature, 'knock', id, 'q', body.key, 'Emma'))
+        return no(401);
+      state.door = body.key;
+      return [200, { number: '0042', minutes: 5 }];
+    }
+    if (path === '/api/identity/knock/waiting')
+      return [200, { waiting: state.door === body.key }];
     if (path === '/api/identity/join') {
       if (!state.codes.includes(body.code)) return no(410);
       if (!verify(body.key, body.signature, 'join', id, 'q', body.key))
@@ -288,4 +296,32 @@ test('a server without login', async () => {
   await (await start()).signIn(HOME);
   const { api } = await restart();
   assert.ok(await api.overview());
+});
+
+test('knocking: in as soon as someone types the number', async () => {
+  const { knock, api } = await start();
+  const visit = await knock(HOME, 'Emma');
+  assert.equal(visit.number, '0042');
+  assert.equal(await visit.enter(), false);
+  assert.ok(!saved.get('asch_token'), 'nothing saved before we are in');
+  computer.devices.push(computer.door);
+  computer.door = '';
+  assert.equal(await visit.enter(), true);
+  assert.ok(await api.overview());
+  assert.equal(saved.get('asch_server_key'), computer.id);
+});
+
+test('knocking: nobody opens', async () => {
+  const visit = await (await start()).knock(HOME, 'Emma');
+  computer.door = ''; // they said no, or it took too long
+  await assert.rejects(visit.enter(), (error) => error.status === 410);
+  assert.ok(!saved.get('asch_secret'));
+});
+
+test('no knocking on the internet without https', async () => {
+  await assert.rejects(
+    (await start()).knock('http://8.8.8.8', 'Emma'),
+    /encrypted/,
+  );
+  assert.equal(calls.length, 0);
 });

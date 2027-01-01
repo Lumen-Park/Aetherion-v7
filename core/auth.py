@@ -33,6 +33,9 @@ class AuthManager:
         self.auth_enabled = (
             os.getenv("ASCH_REQUIRE_AUTH", "false").lower() == "true"
         )
+        # run.py sets this if other devices can reach Asch and login is off:
+        # this computer goes right in, the others have to knock
+        self.knocking = os.getenv("ASCH_KNOCK", "false").lower() == "true"
         self.api_keys = self._load_api_keys()
         self.jwt_secret = os.getenv("ASCH_JWT_SECRET", "")
 

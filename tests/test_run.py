@@ -20,21 +20,21 @@ def options(**changes):
 
 
 @pytest.mark.parametrize(
-    "changes, login, fine",
+    "changes, login, knock",
     [
-        ({}, False, True),
-        ({"host": "localhost"}, False, True),
-        ({"host": "0.0.0.0"}, False, False),
-        ({"host": "192.168.1.5"}, False, False),
-        ({"host": "0.0.0.0"}, True, True),
-        ({"host": "0.0.0.0", "without_login": True}, False, True),
-        ({"anywhere": True}, False, False),
-        ({"anywhere": True, "without_login": True}, False, False),
-        ({"anywhere": True}, True, True),
+        ({}, False, False),
+        ({"host": "localhost"}, False, False),
+        ({"host": "0.0.0.0"}, False, True),
+        ({"host": "192.168.1.5"}, False, True),
+        ({"host": "0.0.0.0"}, True, False),
+        ({"host": "0.0.0.0", "without_login": True}, False, False),
+        ({"anywhere": True}, False, True),
+        ({"anywhere": True, "without_login": True}, False, True),
+        ({"anywhere": True}, True, False),
     ],
 )
-def test_other_devices_need_login(changes, login, fine):
-    assert (run.login_problem(options(**changes), login) == "") is fine
+def test_other_devices_have_to_knock(changes, login, knock):
+    assert run.has_to_knock(options(**changes), login) is knock
 
 
 @pytest.fixture
@@ -44,6 +44,7 @@ def clean_env(monkeypatch):
         "ASCH_JWT_SECRET",
         "ASCH_API_KEYS",
         "ASCH_OWNER_KEYS",
+        "ASCH_KNOCK",
     ):
         monkeypatch.setenv(name, "")  # so it's put back afterwards
 
@@ -77,6 +78,20 @@ def test_settings_with_the_old_name_keep_working(tmp_path, clean_env):
     login_setup.turn_login_on(env)
     assert AuthManager().verify_api_key("old")["role"] == "viewer"
     assert AuthManager().jwt_secret == secret
+
+
+def test_devices_stay_in_after_a_restart(tmp_path, clean_env, monkeypatch):
+    env = tmp_path / ".env"
+    login_setup.let_devices_knock(env)
+    first = AuthManager()
+    assert first.auth_enabled and first.knocking and first.server_key()
+    # only the secret is saved: without other devices nothing changes
+    assert list(dotenv_values(env)) == ["ASCH_JWT_SECRET"]
+    monkeypatch.setenv(
+        "ASCH_JWT_SECRET", dotenv_values(env)["ASCH_JWT_SECRET"]
+    )
+    login_setup.let_devices_knock(env)
+    assert AuthManager().server_key() == first.server_key()
 
 
 def test_the_example_settings_fit_this_computer():

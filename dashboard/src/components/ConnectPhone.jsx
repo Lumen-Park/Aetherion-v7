@@ -23,8 +23,10 @@ function Code() {
       const { address } = phone.data;
       const found = { address, key: server.data.server };
       // without an account the phone asks for the access key
-      if (server.data.auth_required && (await me()).person)
-        Object.assign(found, await pairingCode());
+      if (server.data.server) {
+        const { person, here } = await me();
+        if (person || here) Object.assign(found, await pairingCode());
+      }
       setAnswer(found);
     };
     load().catch((problem) => setError(errorText(problem)));
@@ -42,11 +44,9 @@ function Code() {
     return (
       <>
         <p>
-          Your phone can't reach Asch yet. Stop it, turn login on once, and keep
-          the key it shows you:
+          Your phone can't reach Asch yet. Stop it, start it like this, and open
+          this window again:
         </p>
-        <Command>python run.py --login</Command>
-        <p>Then start Asch like this, and open this window again:</p>
         <Command>python run.py --anywhere</Command>
         <p className="text-muted">
           That one is encrypted and works everywhere. You need the free{" "}

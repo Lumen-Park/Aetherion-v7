@@ -6,16 +6,12 @@ three ways to reach Asch from another device.
 | | Where it works | Encrypted | Who can open it |
 |---|---|---|---|
 | `python run.py --anywhere` | everywhere | yes | only your own devices |
-| `python run.py --host 0.0.0.0` | on your wifi | no | everyone on that wifi who has a key |
+| `python run.py --host 0.0.0.0` | on your wifi | no | everyone you let in |
 | your own domain | everywhere | yes | everyone who has a key |
 
-All of them need login. Turn it on once and keep the key it shows you:
-
-```bash
-python run.py --login
-```
-
-Your chats, tasks and profile stay yours with this key.
+Nobody just walks in. Your own computer doesn't need a login, other devices have
+to knock and you let them in, see [identity.md](identity.md#knock). Your own
+domain needs a login for everyone: run `python run.py --login` once.
 
 ## Your own devices: `--anywhere`
 

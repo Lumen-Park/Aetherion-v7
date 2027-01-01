@@ -44,3 +44,29 @@ test("recovery codes forgive typing mistakes, but not wrong codes", async () => 
 test("a message says what it's for", () => {
   assert.equal(message("a", "b", "c", "d"), "asch\nv1\na\nb\nc\nd\n");
 });
+
+test("a browser on plain http can have a key too", async (t) => {
+  t.mock.method(crypto.subtle, "generateKey", async () => {
+    throw new TypeError("only on https");
+  });
+  const device = await newDevice();
+  assert.match(device.key, /^[\w-]{43}$/);
+  assert.notEqual(device.key, (await newDevice()).key);
+  const parts = ["login", "server", "question", device.key];
+  const signature = await sign(device, ...parts);
+  const publicKey = await crypto.subtle.importKey(
+    "raw",
+    Buffer.from(device.key, "base64url"),
+    "Ed25519",
+    false,
+    ["verify"],
+  );
+  assert.ok(
+    await crypto.subtle.verify(
+      "Ed25519",
+      publicKey,
+      Buffer.from(signature, "base64url"),
+      new TextEncoder().encode(message(...parts)),
+    ),
+  );
+});

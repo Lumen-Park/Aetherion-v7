@@ -1,5 +1,7 @@
 // The secret key of this browser. It's made here and the browser doesn't give it
 // out again, not even to our own code: we can only ask it to sign something.
+// On plain http browsers refuse to do that. Then lib/softKeys.js makes the key,
+// it also stays here, but it isn't locked away as well.
 // The same signatures as core/identity.py on the server.
 
 const ED25519 = { name: "Ed25519" };
@@ -15,30 +17,29 @@ export const encode = (bytes) =>
 export const message = (purpose, server, question, key, extra = "") =>
   ["asch", "v1", purpose, server, question, key, extra].join("\n");
 
-export const sign = async (device, ...parts) =>
-  encode(
-    await crypto.subtle.sign(ED25519, device.secret, text(message(...parts))),
-  );
+const soft = () => import("./softKeys.js");
+const isSoft = (device) => device.secret instanceof Uint8Array;
 
-/** Browsers only allow keys on https or on the computer itself. */
-export async function canUseKeys() {
+export const sign = async (device, ...parts) => {
+  const data = text(message(...parts));
+  return encode(
+    isSoft(device)
+      ? (await soft()).sign(device.secret, data)
+      : await crypto.subtle.sign(ED25519, device.secret, data),
+  );
+};
+
+async function browserKey() {
   try {
-    await crypto.subtle.generateKey(ED25519, false, ["sign", "verify"]);
-    return true;
+    return await crypto.subtle.generateKey(ED25519, false, ["sign", "verify"]);
   } catch {
-    return false;
+    return null; // plain http, or an old browser
   }
 }
 
 export async function newDevice() {
-  if (!crypto.subtle)
-    throw Error(
-      "This connection isn't encrypted, so your browser can't keep a key here. Use https, or open Asch on the computer itself.",
-    );
-  const pair = await crypto.subtle.generateKey(ED25519, false, [
-    "sign",
-    "verify",
-  ]);
+  const pair = await browserKey();
+  if (!pair) return deviceFromSeed(crypto.getRandomValues(new Uint8Array(32)));
   const key = encode(await crypto.subtle.exportKey("raw", pair.publicKey));
   return { key, secret: pair.privateKey };
 }
@@ -71,30 +72,15 @@ export function cleanRecoveryCode(typed) {
     : "";
 }
 
-// how browsers want a secret Ed25519 key: this, then the 32 bytes (RFC 8410)
-const PKCS8 = [
-  0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04,
-  0x22, 0x04, 0x20,
-];
-
 export async function deviceFromSeed(seed) {
-  const secret = await crypto.subtle.importKey(
-    "pkcs8",
-    new Uint8Array([...PKCS8, ...new Uint8Array(seed)]),
-    ED25519,
-    true,
-    ["sign"],
-  );
-  const { x } = await crypto.subtle.exportKey("jwk", secret);
-  return { key: x, secret };
+  const secret = new Uint8Array(seed);
+  return { key: encode((await soft()).publicKey(secret)), secret };
 }
 
 export async function deviceFromCode(typed) {
   const code = cleanRecoveryCode(typed);
   if (!code) throw Error("A recovery code has 32 letters and numbers.");
-  if (!crypto.subtle)
-    throw Error("Recovery codes only work on https or on the computer itself.");
   return deviceFromSeed(
-    await crypto.subtle.digest("SHA-256", text(`asch-recovery-v1\n${code}`)),
+    (await soft()).sha256(text(`asch-recovery-v1\n${code}`)),
   );
 }

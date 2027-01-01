@@ -28,8 +28,9 @@ the same as your device. On a small screen it's under **More**, and in Chat it's
 New tasks follow the Agents and Rules pages. Tasks that are already running
 keep the old settings.
 
-With login off, click "Continue on this computer". With login on, your device
-signs you in with its own key. **Account** has your devices, your recovery code and,
+On the computer Asch runs on, click "Continue on this computer". Another device
+knocks: type the number it shows, in the window that pops up. With login on, your
+device signs you in with its own key. **Account** has your devices, your recovery code and,
 for admins, the people you invited. See [identity.md](identity.md).
 
 ## Terminal

@@ -69,6 +69,21 @@ export async function firstDevice(name, token) {
   return { ...answer, code: answer.new ? code : "" };
 }
 
+/** Ask to come in. Someone who's in types the number this browser shows. */
+export async function knock(name) {
+  const device = await newDevice();
+  const { number, minutes } = await post("knock", {
+    key: device.key,
+    device: deviceName(),
+    name,
+    ...(await signed(device, "knock", name)),
+  });
+  return { device, number, minutes };
+}
+export const stillWaiting = async (device) =>
+  (await post("knock/waiting", { key: device.key })).waiting;
+export const comeIn = async (device) => keep(device, await keyLogin(device));
+
 export const lookAtCode = (code) => post("code", { code });
 
 /** With an invite (give a name) or a code from another device of yours. */
@@ -118,6 +133,23 @@ const confirmed = async (purpose, extra) => {
 export const me = async (token) =>
   (await apiClient.get("/identity/me", as(token))).data;
 export const pairingCode = async () => post("pair", await confirmed("pair"));
+/** Who's at the door, or null if that's not for you to decide. */
+export const atTheDoor = async () => {
+  try {
+    const { data } = await apiClient.get("/identity/knocks");
+    return data.open ? data.waiting : null;
+  } catch (error) {
+    if ([403, 404, 409].includes(error.response?.status)) return null;
+    throw error;
+  }
+};
+export const letIn = async (number, mine) =>
+  post("knocks/let-in", {
+    number,
+    mine,
+    ...(await confirmed("let-in", `${number} ${mine ? "mine" : "viewer"}`)),
+  });
+export const sendAway = (key) => post("knocks/send-away", { key });
 export const invite = async (role) =>
   post("invites", { role, ...(await confirmed("invite", role)) });
 export async function renewRecoveryCode() {

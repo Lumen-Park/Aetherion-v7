@@ -3,12 +3,12 @@
 import os
 from typing import Annotated, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, StringConstraints
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import AfterValidator, BaseModel, StringConstraints
 
 from api.dependencies import get_current_user, require_role
-from core import identity
-from core.auth import AuthManager
+from core import identity, knock
+from core.auth import LOCAL_ADMIN, AuthManager
 from utils.tamper_log import TamperProofLogger
 
 router = APIRouter(prefix="/identity")
@@ -19,8 +19,18 @@ Question = Annotated[str, StringConstraints(max_length=200)]
 Code = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=8, max_length=64)
 ]
+
+
+def one_line(text: str) -> str:
+    if not text.isprintable():
+        raise ValueError("Only normal letters, please.")
+    return text
+
+
 Name = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=80),
+    AfterValidator(one_line),
 ]
 Role = Literal[identity.ROLES]
 
@@ -55,6 +65,16 @@ class Recover(Login):
     device: Name
 
 
+class Knock(Login):
+    device: Name
+    name: Name
+
+
+class LetIn(Signed):
+    number: Annotated[str, StringConstraints(pattern=r"^\d{4}$")]
+    mine: bool
+
+
 class Invite(Signed):
     role: Role = "viewer"
 
@@ -72,6 +92,10 @@ class Nonce(BaseModel):
     nonce: Key
 
 
+class OneKey(BaseModel):
+    key: Key
+
+
 class OneCode(BaseModel):
     code: Code
 
@@ -85,6 +109,11 @@ def accounts() -> identity.Identity:
             409,
         )
     return identity.Identity(auth.jwt_secret)
+
+
+def knocking() -> None:
+    if not AuthManager().knocking:
+        raise identity.Refused("You need an invite or a key here.", 409)
 
 
 def note(event: str, by: str, **about) -> None:
@@ -162,6 +191,27 @@ def recover(body: Recover, ids: Accounts):
     return token_for(person)
 
 
+@router.post("/knock", dependencies=[Depends(knocking)])
+def knock_on_the_door(body: Knock, request: Request, ids: Accounts):
+    number = knock.knock(
+        ids,
+        body.key,
+        body.question,
+        body.signature,
+        body.device,
+        body.name,
+        request.client.host if request.client else "",
+    )
+    print(f"🚪 {body.name} ({body.device}) wants to come in. Let them in on")
+    print("   this computer, in the browser or the desktop app.", flush=True)
+    return {"number": number, "minutes": knock.WAIT_SECONDS // 60}
+
+
+@router.post("/knock/waiting", dependencies=[Depends(knocking)])
+def still_waiting(body: OneKey):
+    return {"waiting": knock.is_waiting(body.key)}
+
+
 # --- your account -----------------------------------------------------------
 @router.get("/me")
 def me(user: User, ids: Accounts):
@@ -169,6 +219,10 @@ def me(user: User, ids: Accounts):
         "person": identity.account(user["sub"]),
         "device": user.get("device"),
         "role": user["role"],
+        # the computer Asch runs on doesn't need a key
+        "here": AuthManager().knocking
+        and user["sub"] == LOCAL_ADMIN
+        and not user.get("device"),
     }
 
 
@@ -199,6 +253,8 @@ def remove_device(key: Key, user: User, ids: Accounts):
 
 @router.post("/pair")
 def pair(body: Signed, user: User, ids: Accounts):
+    if AuthManager().knocking and user["sub"] == LOCAL_ADMIN:
+        ids.add_owner(LOCAL_ADMIN)
     return {
         "code": ids.pairing_code(user, body.question, body.signature),
         "minutes": identity.PAIR_SECONDS // 60,
@@ -215,6 +271,25 @@ def new_recovery(body: NewRecovery, user: User, ids: Accounts):
 @router.get("/people")
 def people(user: Admin, ids: Accounts):
     return {"people": identity.everyone()}
+
+
+@router.get("/knocks")
+def who_is_there(user: Admin, ids: Accounts):
+    return {"open": AuthManager().knocking, "waiting": knock.waiting()}
+
+
+@router.post("/knocks/let-in")
+def let_in(body: LetIn, user: Admin, ids: Accounts):
+    new = knock.let_in(
+        ids, user, body.number, body.mine, body.question, body.signature
+    )
+    note("device_added", new["sub"], key=new["key"], let_in_by=user["sub"])
+    return {"name": new["name"]}
+
+
+@router.post("/knocks/send-away", status_code=204)
+def send_away(body: OneKey, user: Admin, ids: Accounts):
+    knock.send_away(body.key)
 
 
 @router.post("/invites")

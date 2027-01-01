@@ -4,8 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { cleanAddress, readCode, safety } from '../api/address';
 import {
   getServer,
+  howToEnter,
   joinWithCode,
-  needsKey,
+  knock,
   NOT_SAFE,
   recover,
   signIn,
@@ -15,16 +16,90 @@ import Scanner from '../ui/Scanner';
 import { BrandMark } from '../ui/SeatArc';
 import { useTheme } from '../useTheme';
 
-/** First the address of your server, then a key if the server wants one. */
+const WAYS = {
+  knock: {
+    label: 'Your name',
+    button: 'Knock',
+    other: 'Use my recovery code',
+    next: 'paper',
+  },
+  key: {
+    label: 'Access key',
+    button: 'Sign in',
+    other: 'Use my recovery code',
+    next: 'paper',
+  },
+  paper: {
+    label: 'Recovery code',
+    button: 'Sign in',
+    other: 'Use an access key',
+    next: 'key',
+  },
+};
+
+/** Shows the number until someone lets this phone in. */
+function Waiting({ visit, onIn, onNo }) {
+  useEffect(() => {
+    let timer;
+    let stopped = false;
+    const look = async () => {
+      try {
+        if (await visit.enter()) {
+          onIn();
+          return;
+        }
+      } catch (problem) {
+        // no status: the wifi was gone for a moment
+        if (problem.status && !stopped) {
+          onNo(
+            problem.status === 410
+              ? 'Nobody let you in. Ask them, and try again.'
+              : problem.message,
+          );
+          return;
+        }
+      }
+      if (!stopped) timer = setTimeout(look, 2000);
+    };
+    look();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [visit]);
+  return (
+    <>
+      <Text kind="title">Type this number on your computer</Text>
+      <Text
+        style={{ fontSize: 68, lineHeight: 84, letterSpacing: 6 }}
+        accessibilityLabel={visit.number.split('').join(' ')}
+      >
+        {visit.number}
+      </Text>
+      <Text kind="muted" style={{ marginTop: 12 }}>
+        Asch asks for it there, in the browser or the desktop app. This screen
+        goes on by itself. It waits {visit.minutes} minutes.
+      </Text>
+      <Button
+        title="Cancel"
+        kind="secondary"
+        onPress={() => onNo('')}
+        style={{ marginTop: 28 }}
+      />
+    </>
+  );
+}
+
+/** First the address of your server, then how you want to come in. */
 export default function Connect({ onDone }) {
   const { styles } = useTheme();
   const [address, setAddress] = useState(getServer());
   const [key, setKey] = useState('');
-  const [askKey, setAskKey] = useState(false);
+  const [way, setWay] = useState(''); // one of WAYS, after we found the server
+  const [visit, setVisit] = useState(null); // we knocked and wait
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const [paper, setPaper] = useState(false); // a recovery code instead
   const [found, setFound] = useState(null); // from a code
   const [scanning, setScanning] = useState(false);
 
@@ -36,7 +111,7 @@ export default function Connect({ onDone }) {
       if (!code) return;
       setFound(code);
       setAddress(code.server);
-      setAskKey(false);
+      setWay('');
     };
     Linking.getInitialURL().then(fill);
     const listener = Linking.addEventListener('url', ({ url }) => fill(url));
@@ -61,9 +136,11 @@ export default function Connect({ onDone }) {
         onDone();
         return;
       }
-      if (!askKey && (await needsKey(server))) setAskKey(true);
+      const found = way || (await howToEnter(server));
+      if (!way && found !== 'open') setWay(found);
+      else if (way === 'knock') setVisit(await knock(server, key.trim()));
       else {
-        if (paper) await recover(server, key);
+        if (way === 'paper') await recover(server, key);
         else await signIn(server, key.trim());
         onDone();
         return;
@@ -74,6 +151,25 @@ export default function Connect({ onDone }) {
     }
     setBusy(false);
   };
+
+  if (visit)
+    return (
+      <SafeAreaView style={styles.screen}>
+        <Screen>
+          <View style={{ marginTop: 44, marginBottom: 34 }}>
+            <BrandMark size={170} />
+          </View>
+          <Waiting
+            visit={visit}
+            onIn={onDone}
+            onNo={(why) => {
+              setVisit(null);
+              setError(why);
+            }}
+          />
+        </Screen>
+      </SafeAreaView>
+    );
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -104,7 +200,7 @@ export default function Connect({ onDone }) {
           onChangeText={(text) => {
             setAddress(text);
             setFound(null);
-            setAskKey(false);
+            setWay('');
           }}
           accessibilityLabel="Server address"
           placeholder="192.168.1.5:8000"
@@ -113,30 +209,31 @@ export default function Connect({ onDone }) {
           keyboardType="url"
           onSubmitEditing={() => connect()}
         />
-        {askKey && (
+        {way !== '' && (
           <>
             <Text style={{ marginTop: 16, marginBottom: 6 }}>
-              {paper ? 'Recovery code' : 'Access key'}
+              {WAYS[way].label}
             </Text>
             <Field
               value={key}
               onChangeText={setKey}
-              accessibilityLabel={paper ? 'Recovery code' : 'Access key'}
-              secureTextEntry={!paper}
-              autoCapitalize="none"
+              accessibilityLabel={WAYS[way].label}
+              secureTextEntry={way === 'key'}
+              maxLength={80}
+              autoCapitalize={way === 'knock' ? 'words' : 'none'}
               autoFocus
               onSubmitEditing={() => connect()}
             />
             <Pressable
               accessibilityRole="button"
               onPress={() => {
-                setPaper(!paper);
+                setWay(WAYS[way].next);
                 setKey('');
               }}
               style={{ minHeight: 44, justifyContent: 'center' }}
             >
               <Text kind="small" style={{ textDecorationLine: 'underline' }}>
-                {paper ? 'Use an access key' : 'Use my recovery code'}
+                {WAYS[way].other}
               </Text>
             </Pressable>
             {safety(cleanAddress(address)) === 'wifi' && (
@@ -157,9 +254,9 @@ export default function Connect({ onDone }) {
           </Text>
         ) : null}
         <Button
-          title={busy ? 'Connecting' : askKey ? 'Sign in' : 'Connect'}
+          title={busy ? 'Connecting' : WAYS[way]?.button || 'Connect'}
           onPress={() => connect()}
-          disabled={busy || !address.trim() || (askKey && !key.trim())}
+          disabled={busy || !address.trim() || (way !== '' && !key.trim())}
           kind={Platform.OS === 'web' || address ? 'primary' : 'secondary'}
           style={{ marginTop: 20 }}
         />

@@ -27,10 +27,13 @@ export default function RecoveryCode({ code, name, onDone }) {
         <button className="btn-secondary" onClick={() => window.print()}>
           <Printer size={17} aria-hidden="true" /> Print
         </button>
-        <button className="btn-secondary" onClick={copy}>
-          {copied ? <Check size={17} /> : <Copy size={17} />}
-          {copied ? "Copied" : "Copy"}
-        </button>
+        {/* browsers have no clipboard on plain http */}
+        {navigator.clipboard && (
+          <button className="btn-secondary" onClick={copy}>
+            {copied ? <Check size={17} /> : <Copy size={17} />}
+            {copied ? "Copied" : "Copy"}
+          </button>
+        )}
       </div>
       <label className="mt-6 flex items-center gap-3">
         <input

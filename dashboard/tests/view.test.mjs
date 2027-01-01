@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  canHaveKeys,
   inviteLink,
   phoneLink,
   phoneNeeds,
@@ -103,11 +102,4 @@ test("the code has an address the phone can reach", () => {
     inviteLink(at("localhost"), "", "abc"),
     "http://localhost:8000/#join=abc",
   );
-  // browsers only make keys on https or on the computer itself
-  for (const [link, fine] of [
-    ["https://pc.tail1.ts.net/#join=abc", true],
-    ["http://localhost:8000/#join=abc", true],
-    ["http://192.168.1.5:8000/#join=abc", false],
-  ])
-    assert.equal(canHaveKeys(link), fine, link);
 });

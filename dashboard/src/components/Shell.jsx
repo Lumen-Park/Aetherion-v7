@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import useAlerts from "../hooks/useAlerts";
 import { BrandLockup } from "./BrandMark";
+import Door from "./Door";
 import ThemePicker from "./ThemePicker";
 
 const pages = [
@@ -93,6 +94,7 @@ export default function Shell({ onLogout }) {
       <main className={inChat ? "" : "page"}>
         <Outlet />
       </main>
+      <Door />
     </div>
   );
 }

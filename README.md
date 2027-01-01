@@ -148,8 +148,7 @@ want, but the audit log says so.
 ![Overview, a task and its votes on a phone](doc/images/phone.png)
 
 ```bash
-python run.py --login            # once: turns login on and gives you a key
-python run.py --anywhere         # encrypted, works at home and everywhere else
+python run.py --host 0.0.0.0     # at home, or --anywhere with Tailscale
 
 cd asch-mobile
 npm install
@@ -158,7 +157,11 @@ npx expo start
 
 Scan the code in the terminal with [Expo Go](https://expo.dev/go). Then press
 **Connect phone** on the Overview page of the dashboard and scan that code in
-the app. That's all, there is nothing to type.
+the app. No camera? Type the address and knock: the phone shows a number, and
+you type it on your computer to let it in.
+
+You don't have to build it: the newest APK is under **Artifacts** in the last
+[Build Android APK](../../actions/workflows/release-android.yml) run.
 
 `--anywhere` needs the free [Tailscale](https://tailscale.com/download) app on
 your computer and your phone, with the same account. Only your own devices can
@@ -216,9 +219,8 @@ Copy `.env.example` to `.env` and change what you need. The main ones:
 | `ASCH_TEST_MODE` | `false` | `true` gives fake answers, keep it off |
 
 **Careful:** with login off, everyone who can reach the port is an admin.
-That's fine on your own computer. For other devices `run.py` wants login on:
-`python run.py --login` does it and gives you a key. After that every device gets
-its own, and you invite people with a link. No outside service and no passwords,
+That's fine on your own computer. Start it with `run.py` and other devices have to
+knock first, then each one gets its own key. No outside service and no passwords,
 see [doc/identity.md](doc/identity.md). Never commit your `.env`.
 
 ## How a task goes

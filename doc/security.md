@@ -50,14 +50,16 @@ Three role levels are enforced:
 | `viewer` | Read‑only access |
 
 When `ASCH_REQUIRE_AUTH=false` (default for local use), the API is open.
-For anything else run `python run.py --login`.
+Other devices have to knock (`run.py` takes care of that), or turn login on for
+everyone with `python run.py --login`.
 
 Each workspace has its own rules and agents. Admins can run tasks in all of
 them, everyone else only in `default` and `personal` (the apps use that one). To give an API key more workspaces, add
 them at the end: `ASCH_API_KEYS=my-key:operator:lab+art`. People you
 invite can only use those two for now.
 
-`run.py` refuses to open Asch to other devices while login is off. For an
+With login off, `run.py` only lets other devices in after you typed the number they
+show, see [identity.md](identity.md#knock). For an
 encrypted address see [away-from-home.md](away-from-home.md).
 
 If you put Asch behind a proxy with https, the proxy has to send

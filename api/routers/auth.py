@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 from typing import Optional
-from core.auth import AuthManager
+from api.origins import from_this_computer
+from core.auth import LOCAL_ADMIN, AuthManager
 
 router = APIRouter()
 
@@ -18,7 +19,7 @@ class TokenResponse(BaseModel):
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(request: LoginRequest):
+async def login(request: LoginRequest, connection: Request):
     """With an access key. Devices sign in through /identity/login."""
     auth = AuthManager()
 
@@ -27,6 +28,17 @@ async def login(request: LoginRequest):
     if not auth.auth_enabled:
         return TokenResponse(
             access_token="local", role="admin", user={"role": "admin"}
+        )
+
+    # other devices have to knock, this computer doesn't
+    if (
+        not request.api_key
+        and auth.knocking
+        and from_this_computer(connection)
+    ):
+        token = AuthManager.generate_jwt(LOCAL_ADMIN, "admin", auth.jwt_secret)
+        return TokenResponse(
+            access_token=token, role="admin", user={"role": "admin"}
         )
 
     if not request.api_key:
@@ -45,9 +57,11 @@ async def login(request: LoginRequest):
 
 
 @router.get("/providers")
-async def how_to_sign_in():
+async def how_to_sign_in(connection: Request):
     auth = AuthManager()
+    here = auth.knocking and from_this_computer(connection)
     return {
-        "auth_required": auth.auth_enabled,
+        "auth_required": auth.auth_enabled and not here,
         "server": auth.server_key(),
+        "knock": auth.knocking,
     }

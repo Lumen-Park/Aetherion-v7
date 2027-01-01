@@ -163,9 +163,12 @@ async function request(path, options = {}) {
   throw error;
 }
 
-/** Does this server want a key? Also tells us if it's there at all. */
-export const needsKey = async (base) =>
-  (await request('/auth/providers', { base })).auth_required !== false;
+/** "open", "knock" or "key". Also tells us if the server is there at all. */
+export async function howToEnter(base) {
+  const answer = await request('/auth/providers', { base });
+  if (answer.auth_required === false) return 'open';
+  return answer.knock ? 'knock' : 'key';
+}
 
 /** With an access key, or without one if login is off. */
 export async function signIn(base, newKey) {
@@ -195,19 +198,23 @@ const phoneName = () =>
     default: 'Phone',
   });
 
-async function signInWithPhone() {
-  const { question } = await ask(server);
-  const mine = publicKey(secret);
-  // serverKey and not what the answer says: this is the server we joined
-  const data = await request('/identity/login', {
-    base: server,
+/** `id` and not what the answer says: this is the server we joined. */
+async function phoneLogin(base, id, mine) {
+  const { question } = await ask(base);
+  const key = publicKey(mine);
+  return request('/identity/login', {
+    base,
     method: 'POST',
     body: {
-      key: mine,
+      key,
       question,
-      signature: sign(secret, 'login', serverKey, question, mine),
+      signature: sign(mine, 'login', id, question, key),
     },
   });
+}
+
+async function signInWithPhone() {
+  const data = await phoneLogin(server, serverKey, secret);
   token = data.access_token;
   await save('asch_token', token);
 }
@@ -255,6 +262,44 @@ export async function joinWithCode({ server: base, key: expected, code }) {
     token: data.access_token,
     secret: mine,
   });
+}
+
+/**
+ * Without any key or code: someone who's in types the number that this phone
+ * shows. Gives back { number, minutes, enter }, and `enter` is true once we're in.
+ */
+export async function knock(base, name) {
+  const id = await meet(base);
+  const mine = random();
+  const { question } = await ask(base);
+  const { number, minutes } = await request('/identity/knock', {
+    base,
+    method: 'POST',
+    body: {
+      key: publicKey(mine),
+      device: phoneName(),
+      name,
+      question,
+      signature: sign(mine, 'knock', id, question, publicKey(mine), name),
+    },
+  });
+  const enter = async () => {
+    const { waiting } = await request('/identity/knock/waiting', {
+      base,
+      method: 'POST',
+      body: { key: publicKey(mine) },
+    });
+    if (waiting) return false;
+    const data = await phoneLogin(base, id, mine);
+    await keep({
+      server: base,
+      serverKey: id,
+      token: data.access_token,
+      secret: mine,
+    });
+    return true;
+  };
+  return { number, minutes, enter };
 }
 
 /** With the recovery code from paper. */

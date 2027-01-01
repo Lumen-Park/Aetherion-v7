@@ -11,7 +11,7 @@ import {
 } from "../api/account";
 import { phoneAPI } from "../api/client";
 import useLoad from "../hooks/useLoad";
-import { canHaveKeys, inviteLink } from "../lib/phone";
+import { inviteLink } from "../lib/phone";
 import { ErrorState, LoadingState } from "./AsyncState";
 import ConnectPhone from "./ConnectPhone";
 import { Problem, Time, useAction } from "./network/parts";
@@ -169,13 +169,6 @@ function Invite() {
             Send it to one person. It works once, for 7 days. Their computer has
             to be able to reach this address.
           </p>
-          {!canHaveKeys(link) && (
-            <p className="mt-2 text-sm text-no">
-              This address isn't encrypted, so browsers can't make a key there
-              and the link won't work. Use an https address, see
-              doc/away-from-home.md.
-            </p>
-          )}
         </div>
       )}
       <Problem text={error} />
@@ -314,14 +307,26 @@ export default function Account({ onLogin }) {
   const { data, error, reload } = useLoad(async () => ({ data: await me() }));
   if (error && !data) return <ErrorState message={error} onRetry={reload} />;
   if (!data) return <LoadingState label="Loading your account" />;
-  const { person, device, role } = data;
+  const { person, device, role, here } = data;
   return (
     <>
       <h1 className="page-title">Account</h1>
       <p className="page-subtitle">
         {person ? `${person.name}, ${ROLE_NAMES[role]}` : ROLE_NAMES[role]}
       </p>
-      {!device && <MakeKey person={person} onLogin={onLogin} reload={reload} />}
+      {here ? (
+        <p className="mt-6 max-w-3xl text-muted">
+          You're on the computer Asch runs on, so you don't need a key here.
+          Other devices have to ask, and you let them in.
+        </p>
+      ) : (
+        !device && <MakeKey person={person} onLogin={onLogin} reload={reload} />
+      )}
+      {here && !person && (
+        <div className="mt-4">
+          <ConnectPhone />
+        </div>
+      )}
       {person && (
         <>
           <Part title="Your devices">

@@ -84,11 +84,11 @@ reviews start in the browser or the desktop app.
 
 ## Invite people
 
-Turn login on with `python run.py --login`, sign in, and make a link for each
-person under **Account > People**. Viewers can use the network but can't start
+Start Asch with `python run.py --host 0.0.0.0` or `--anywhere`. People can knock,
+or you make a link for each person under **Account > People**. Viewers can use the network but can't start
 tasks. They need to be able to reach your server, see
-[away-from-home.md](away-from-home.md). With login off, everyone is the same
-person.
+[away-from-home.md](away-from-home.md). If you only
+use your own computer, you're the only person.
 
 An access key from `scripts/generate_api_key.py` is an account too: if you replace
 someone's key, they start with an empty profile.

@@ -48,6 +48,11 @@ CREATE TABLE IF NOT EXISTS codes (
     hash TEXT PRIMARY KEY, person TEXT REFERENCES people(id),
     role TEXT NOT NULL, made_by TEXT NOT NULL, expires REAL NOT NULL
 );
+-- new devices that wait until someone lets them in, see core/knock.py
+CREATE TABLE IF NOT EXISTS knocks (
+    key TEXT PRIMARY KEY, number TEXT NOT NULL UNIQUE, device TEXT NOT NULL,
+    name TEXT NOT NULL, address TEXT NOT NULL, expires REAL NOT NULL
+);
 -- questions that were answered, so an answer never works twice
 CREATE TABLE IF NOT EXISTS answered (
     question TEXT PRIMARY KEY, expires REAL NOT NULL
@@ -151,7 +156,7 @@ class Identity:
         start = f"{int(time.time())}.{secrets.token_urlsafe(24)}"
         return f"{start}.{encode(self._derive('question ' + start))}"
 
-    def _check(
+    def check(
         self,
         db,
         purpose: str,
@@ -181,7 +186,7 @@ class Identity:
     # --- signing in ---------------------------------------------------------
     def sign_in(self, key: str, question: str, signature: str) -> dict:
         with connect() as db:
-            self._check(db, "login", key, question, signature)
+            self.check(db, "login", key, question, signature)
             row = db.execute(
                 "SELECT person FROM devices WHERE key = ? AND recovery = 0",
                 (key,),
@@ -249,7 +254,7 @@ class Identity:
         """Use an invite (a new person) or a pairing code (one more device)."""
         with connect() as db:
             db.execute("BEGIN IMMEDIATE")  # two people can't use one code
-            self._check(db, "join", key, question, signature, recovery)
+            self.check(db, "join", key, question, signature, recovery)
             found = self._code(db, code)
             db.execute("DELETE FROM codes WHERE hash = ?", (found["hash"],))
             person = found["person"]
@@ -257,9 +262,9 @@ class Identity:
                 if not name or not recovery:
                     raise Refused("Your name is missing.", 400)
                 person = "person:" + secrets.token_hex(12)
-                self._add_person(db, person, name, found["role"])
+                self.add_person(db, person, name, found["role"])
                 self._set_recovery(db, person, recovery)
-            self._add_device(db, person, key, device)
+            self.add_device(db, person, key, device)
             return self._enter(db, person, key)
 
     def first_device(
@@ -276,14 +281,14 @@ class Identity:
         person, and from now on this device is enough."""
         person = user["sub"]
         with connect() as db:
-            self._check(db, "join", key, question, signature, recovery)
+            self.check(db, "join", key, question, signature, recovery)
             new = not db.execute(
                 "SELECT 1 FROM people WHERE id = ?", (person,)
             ).fetchone()
             if new:
-                self._add_person(db, person, name, user["role"])
+                self.add_person(db, person, name, user["role"])
                 self._set_recovery(db, person, recovery)
-            self._add_device(db, person, key, device)
+            self.add_device(db, person, key, device)
             # not new: the recovery code they already have stays the right one
             return {**self._enter(db, person, key), "new": new}
 
@@ -302,25 +307,27 @@ class Identity:
             text = message("recover", self.server, question, key, recovery)
             if not signed(key, proof, text):
                 raise Refused("That didn't work. Please try again.")
-            self._check(db, "recover", recovery, question, signature, key)
+            self.check(db, "recover", recovery, question, signature, key)
             row = db.execute(
                 "SELECT person FROM devices WHERE key = ? AND recovery = 1",
                 (recovery,),
             ).fetchone()
             if not row:
                 raise Refused("That recovery code doesn't belong to anyone.")
-            self._add_device(db, row["person"], key, device)
+            self.add_device(db, row["person"], key, device)
             return self._enter(db, row["person"], key)
 
     @staticmethod
-    def _add_person(db, person: str, name: str, role: str) -> None:
+    def add_person(db, person: str, name: str, role: str) -> None:
+        """Nothing happens if they're already here."""
         db.execute(
-            "INSERT INTO people (id, name, role, joined_at) VALUES (?,?,?,?)",
+            "INSERT OR IGNORE INTO people (id, name, role, joined_at)"
+            " VALUES (?,?,?,?)",
             (person, name, role, time.time()),
         )
 
     @staticmethod
-    def _add_device(
+    def add_device(
         db, person: str, key: str, name: str, recovery: bool = False
     ) -> None:
         decode(key, 32)
@@ -342,23 +349,21 @@ class Identity:
         db.execute(
             "DELETE FROM devices WHERE person = ? AND recovery = 1", (person,)
         )
-        self._add_device(db, person, key, "Recovery code", recovery=True)
+        self.add_device(db, person, key, "Recovery code", recovery=True)
 
     # --- your account -------------------------------------------------------
-    def _confirm(
+    def confirm(
         self, db, user: dict, purpose: str, question, signature, extra=""
     ) -> None:
         """A stolen login token must not be enough to add a device for good.
         So a device signs again. An access key is a secret of its own."""
         if user.get("device"):
-            self._check(
-                db, purpose, user["device"], question, signature, extra
-            )
+            self.check(db, purpose, user["device"], question, signature, extra)
 
     def pairing_code(self, user: dict, question: str, signature: str) -> str:
         code = secrets.token_urlsafe(18)
         with connect() as db:
-            self._confirm(db, user, "pair", question, signature)
+            self.confirm(db, user, "pair", question, signature)
             if not db.execute(
                 "SELECT 1 FROM people WHERE id = ?", (user["sub"],)
             ).fetchone():
@@ -368,6 +373,11 @@ class Identity:
             )
         return code
 
+    def add_owner(self, person: str) -> None:
+        """On the computer Asch runs on you never had to make an account."""
+        with connect() as db:
+            self.add_person(db, person, "Owner", "admin")
+
     def invite(
         self, user: dict, role: str, question: str, signature: str
     ) -> str:
@@ -375,7 +385,7 @@ class Identity:
             raise Refused("That role doesn't exist.", 400)
         code = secrets.token_urlsafe(18)
         with connect() as db:
-            self._confirm(db, user, "invite", question, signature, role)
+            self.confirm(db, user, "invite", question, signature, role)
             self._save_code(db, code, None, role, user["sub"], INVITE_SECONDS)
         return code
 
@@ -392,7 +402,7 @@ class Identity:
         self, user: dict, key: str, question: str, signature: str
     ) -> None:
         with connect() as db:
-            self._confirm(db, user, "recovery", question, signature, key)
+            self.confirm(db, user, "recovery", question, signature, key)
             self._set_recovery(db, user["sub"], key)
 
     def remove_device(self, user: dict, key: str) -> None:

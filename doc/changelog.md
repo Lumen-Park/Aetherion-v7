@@ -44,8 +44,11 @@
 ### Changed
 - Removed sign-in through Supabase, Google, GitHub, email and SMS. If you used it,
   invite those people again under Account.
-- `run.py` doesn't open Asch to other devices while login is off. If you really
-  want that, add `--without-login`.
+- With login off, `run.py --host 0.0.0.0` doesn't make everyone on your wifi an admin
+  any more. Other devices have to knock: they show a number, and you type it on
+  your computer. `--without-login` turns that off. Scripts on your own computer
+  also need a token then.
+- GitHub builds the Android app by itself, without an Expo account.
 - You can look at the votes while the judges are still voting, with **Show me the
   votes first**.
 - `.env.example` had the Docker address for Ollama in it, so a copy of it couldn't

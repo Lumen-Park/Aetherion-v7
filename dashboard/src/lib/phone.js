@@ -25,12 +25,6 @@ export const phoneLink = (server, { key, code } = {}) =>
 export const inviteLink = (location, address, code) =>
   `${serverForPhone(location, address) || location.origin}/#join=${code}`;
 
-/** Browsers only make keys on https or on the computer itself. */
-export const canHaveKeys = (link) => {
-  const { protocol, hostname } = new URL(link);
-  return protocol === "https:" || LOCAL.test(hostname);
-};
-
 /** What the phone needs to reach this address. */
 export function phoneNeeds(server) {
   if (/\.ts\.net(:\d+)?$/.test(server))

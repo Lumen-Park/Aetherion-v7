@@ -6,6 +6,7 @@ website open in your browser. CORS only hides the answers from them: it doesn't
 stop a POST, and it doesn't cover WebSockets at all. So check the Origin here.
 """
 
+import ipaddress
 from urllib.parse import urlsplit
 
 from starlette.requests import HTTPConnection
@@ -27,6 +28,32 @@ def is_https(connection: HTTPConnection) -> bool:
     return connection.scope.get("scheme") in ("https", "wss") or (
         sent.split(",")[0].strip() in ("https", "wss")
     )
+
+
+def from_this_computer(connection: HTTPConnection) -> bool:
+    """Is it someone who sits at the computer Asch runs on?
+
+    The address alone isn't enough. Tailscale and other proxies also connect
+    from here, but they add a header. And a website can point its own name to
+    127.0.0.1, but then that name is in the Host header."""
+    headers = connection.headers
+    if any(name.startswith("x-forwarded-") for name in headers.keys()):
+        return False
+    if "forwarded" in headers or "tailscale-user-login" in headers:
+        return False
+    try:
+        host = urlsplit("//" + headers.get("host", "")).hostname or ""
+        asked = ipaddress.ip_address(
+            "127.0.0.1" if host == "localhost" else host
+        )
+        address = ipaddress.ip_address(connection.client.host)
+        ours, _ = connection.scope["server"]
+    except (ValueError, AttributeError, KeyError, TypeError):
+        return False
+    if address.is_loopback:
+        return asked.is_loopback
+    # you opened http://192.168.1.5:8000 on 192.168.1.5 itself
+    return str(address) == str(asked) == ours
 
 
 def allowed(connection: HTTPConnection) -> bool:
