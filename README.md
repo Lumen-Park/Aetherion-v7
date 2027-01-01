@@ -17,7 +17,13 @@
   </picture>
 </p>
 
-[![CI](https://github.com/Lumen-Park/Asch/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/Lumen-Park/Asch/actions/workflows/main.yml)
+<p align="center">
+  <a href="https://github.com/Lumen-Park/Asch/actions/workflows/main.yml"><img src="https://github.com/Lumen-Park/Asch/actions/workflows/main.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://www.python.org"><img src="https://img.shields.io/badge/Python-3.10%2B-143368" alt="Python 3.10 or newer"></a>
+  <a href="https://nodejs.org"><img src="https://img.shields.io/badge/Node.js-22%2B-143368" alt="Node.js 22 or newer"></a>
+  <a href="https://ollama.com"><img src="https://img.shields.io/badge/runs_locally-Ollama-143368" alt="Runs locally with Ollama"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-academic%2C_non--commercial-A87A30" alt="License: academic, non-commercial"></a>
+</p>
 
 A bunch of AI agents that work together on your own computer, using
 [Ollama](https://ollama.com). You give it a goal, it picks some of its 74
@@ -73,6 +79,29 @@ docker run -d -p 6379:6379 redis:alpine
 **Docker** is used to run the code the agents write, in a container without
 internet. No Docker? Then the code only gets a syntax check, it is never run
 directly on your machine.
+
+## Pick your model
+
+`llama3` is only the default. Asch works with the open models in the
+[Ollama library](https://ollama.com/library), so use the biggest one your
+computer can handle. For example:
+
+| Your computer | Try | Download |
+|---|---|---|
+| Normal laptop, 8 GB | `qwen3.5:4b` or `nemotron-3-nano:4b` | about 3-4 GB |
+| Good laptop, 16 GB | `gemma4:12b` | about 8 GB |
+| Strong graphics card, 32 GB | `nemotron-3-nano:30b` | about 24 GB |
+| AI workstation, 128 GB | `nemotron-3-super` | about 87 GB |
+
+```bash
+ollama pull gemma4:12b
+```
+
+Then set `OLLAMA_MODEL=gemma4:12b` in your `.env` and restart.
+
+These are examples to start with (January 2027), not models we have tested as
+judges. A bigger model isn't always a better judge, and right now all seven
+judges use the same one, so they can share its mistakes.
 
 ## Or use Docker for everything
 
@@ -161,7 +190,7 @@ Copy `.env.example` to `.env` and change what you need. The main ones:
 
 | Setting | Default | What it does |
 |---|---|---|
-| `OLLAMA_MODEL` | `llama3` | which model to use |
+| `OLLAMA_MODEL` | `llama3` | which model to use, see [Pick your model](#pick-your-model) |
 | `OLLAMA_HOST` | `http://localhost:11434` | where Ollama runs |
 | `ASCH_REQUIRE_AUTH` | `false` | turn login on |
 | `ASCH_TEST_MODE` | `false` | `true` gives fake answers, keep it off |
@@ -213,6 +242,10 @@ canned answers.
 
 ## Not finished yet
 
+- All agents and judges use one model. A different model for each judge is
+  planned.
+- Only Ollama works for now. Other ways to run models (vLLM, LM Studio, a
+  university's own server) are planned.
 - The network runs on one server. See the "planned" list in
   [doc/network.md](doc/network.md).
 - Chat, changing the rules and most of the network only work on the website and in
