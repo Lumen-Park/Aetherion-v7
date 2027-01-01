@@ -133,7 +133,7 @@ def test_queued_task_uses_the_workspace(monkeypatch, tmp_path):
 def client(monkeypatch, store):
     monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
     monkeypatch.setenv(
-        "ASCH_API_KEYS", "sam-key:operator,alex-key:operator,boss:admin"
+        "ASCH_API_KEYS", "sam-key:operator:team,alex-key:operator,boss:admin"
     )
     monkeypatch.setattr(overview, "worker_is_online", lambda: True)
     return TestClient(main.app)
@@ -216,6 +216,36 @@ def test_you_have_the_last_word(
     assert (
         client.post(url, headers=key("boss")).status_code == 404
     )  # only once
+
+
+@pytest.mark.parametrize("kind", ["pipeline", "lab"])
+def test_you_need_access_to_a_workspace(client, store, monkeypatch, kind):
+    monkeypatch.setenv("ASCH_JWT_SECRET", "x" * 40)
+    sent = []
+    for task in (tasks.run_pipeline_task, tasks.run_lab_task):
+        monkeypatch.setattr(
+            task, "apply_async", lambda args, task_id: sent.append(args)
+        )
+
+    def launch(name, workspace):
+        body = {"goal": "x", "workspace_id": workspace}
+        url = f"/api/tasks/{kind}"
+        return client.post(url, json=body, headers=key(name)).status_code
+
+    assert launch("alex-key", "team") == 403
+    assert launch("sam-key", "other") == 403
+    assert sent == [] and history.visible_to(ADMIN) == []
+    assert launch("alex-key", "default") == 200
+    assert launch("sam-key", "team") == 200
+    assert launch("boss", "other") == 200
+
+    # the dashboard swaps the key for a login token first
+    def login(name):
+        answer = client.post("/api/auth/login", json={"api_key": name})
+        return answer.json()["access_token"]
+
+    assert launch(login("sam-key"), "team") == 200
+    assert launch(login("alex-key"), "team") == 403
 
 
 def test_bad_workspace_in_a_task(client):

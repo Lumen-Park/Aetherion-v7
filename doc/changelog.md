@@ -31,6 +31,9 @@
   old `AETHERION_` settings, saved rules and chats still work.
 
 ### Fixed
+- Only admins can run tasks in every workspace. Other people need access, see
+  `doc/security.md`.
+- A fake http page can't change things on a server that uses https.
 - You get a notification for every task that needs you, not only the newest six.
 - People who signed in with a provider that gave no email all shared one
   account. Now everyone gets their own.

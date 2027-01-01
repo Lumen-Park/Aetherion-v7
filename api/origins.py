@@ -20,6 +20,15 @@ DEV_ORIGINS = [
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 
+def is_https(connection: HTTPConnection) -> bool:
+    """Does the browser see this server on https? A proxy in front tells us in
+    a header. Other websites can't send that header, so it's safe to trust."""
+    sent = connection.headers.get("x-forwarded-proto", "").lower()
+    return connection.scope.get("scheme") in ("https", "wss") or (
+        sent.split(",")[0].strip() in ("https", "wss")
+    )
+
+
 def allowed(connection: HTTPConnection) -> bool:
     origins = connection.headers.getlist("origin")
     if not origins:
@@ -35,6 +44,9 @@ def allowed(connection: HTTPConnection) -> bool:
     # our own page, whatever name or address you use for this server
     port = {"http": ":80", "https": ":443"}.get(origin.scheme)
     if not port:
+        return False
+    # anyone on the same wifi can fake an http page with our name on it
+    if origin.scheme == "http" and is_https(connection):
         return False
     host = connection.headers.get("host", "").lower()
     return origin.netloc.lower().removesuffix(port) == host.removesuffix(port)

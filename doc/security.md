@@ -51,6 +51,15 @@ When `ASCH_REQUIRE_AUTH=false` (default for local use), the API is open.
 For production, set `ASCH_REQUIRE_AUTH=true` and configure at least one
 authentication provider.
 
+Each workspace has its own rules and agents. Admins can run tasks in all of
+them, everyone else only in `default`. To give an API key more workspaces, add
+them at the end: `ASCH_API_KEYS=my-key:operator:lab+art`. People who sign in
+with a provider can only use `default` for now.
+
+If you put Asch behind a proxy with https, the proxy has to send
+`X-Forwarded-Proto: https` (most do). Asch uses it to block fake http pages with
+your server's name.
+
 ## Tamper‑Proof Audit Logging
 
 Every human override and judge panel verdict is recorded in a cryptographically

@@ -15,6 +15,7 @@ from api.tasks import history
 from api.tasks.celery_tasks import run_pipeline_task, run_lab_task
 from api.dependencies import get_current_user, require_role
 from api.idempotency import get_cached_response, store_response
+from core.auth import AuthManager
 from core.workspace import WORKSPACE_ID
 
 router = APIRouter()
@@ -71,6 +72,12 @@ def enqueue(
     user: dict,
 ) -> TaskResponse:
     """Queue a task once. Sending the same key again returns the first one."""
+    if not AuthManager().can_use_workspace(user, request.workspace_id):
+        raise HTTPException(
+            status_code=403,
+            detail=f"You can't use the workspace {request.workspace_id}. "
+            "Ask an admin, or sign in with the workspace default.",
+        )
     try:
         redis_client.ping()
         cached = idempotency_key and get_cached_response(idempotency_key)

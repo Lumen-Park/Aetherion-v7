@@ -39,6 +39,28 @@ def test_which_origins_are_allowed(host, origin, ok):
     assert allowed(connection) is ok
 
 
+@pytest.mark.parametrize(
+    "scheme, sent, origin, ok",
+    [
+        ("https", None, "http://ai.example.com", False),
+        ("wss", None, "http://ai.example.com", False),
+        ("http", "https", "http://ai.example.com", False),
+        ("http", "https, http", "http://ai.example.com", False),
+        ("https", None, "https://ai.example.com", True),
+        ("http", "https", "https://ai.example.com", True),
+        ("http", "http", "http://ai.example.com", True),
+        # a proxy that forgets to say it uses https must still work
+        ("http", None, "https://ai.example.com", True),
+    ],
+)
+def test_http_pages_cant_use_an_https_server(scheme, sent, origin, ok):
+    headers = [(b"host", b"ai.example.com"), (b"origin", origin.encode())]
+    if sent:
+        headers.append((b"x-forwarded-proto", sent.encode()))
+    scope = {"type": "http", "scheme": scheme, "headers": headers}
+    assert allowed(HTTPConnection(scope)) is ok
+
+
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.setenv("ASCH_REQUIRE_AUTH", "false")
@@ -66,3 +88,13 @@ def test_other_websites_cant_change_anything(client):
         "/api/auth/login", json={}, headers={"Origin": "http://testserver"}
     )
     assert login.status_code == 200
+
+
+def test_http_page_is_blocked_behind_an_https_proxy(client):
+    url = "/api/tasks/override/1?reason=x&decision=approve"
+    fake = {"Origin": "http://testserver", "X-Forwarded-Proto": "https"}
+    assert client.post(url, headers=fake).status_code == 403
+    with pytest.raises(WebSocketDisconnect) as closed:
+        with client.websocket_connect(LIVE, headers=fake):
+            pass
+    assert closed.value.code == 1008
