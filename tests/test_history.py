@@ -1,6 +1,8 @@
 """Task history, live judge panel votes and workspace rules in queued tasks."""
 
 import json
+import re
+from pathlib import Path
 
 import pytest
 from fake_redis import FakeRedis
@@ -15,6 +17,7 @@ from api import main
 from api.routers import overview, tasks
 from api.routers.tasks import TaskResponse
 from api.tasks import celery_tasks, history, redis_state
+from core.auth import SHARED_WORKSPACES
 from core.task_state import TaskContext, TaskState
 from core.workspace import DEFAULT_CONSTITUTION, WorkspaceManager
 
@@ -236,6 +239,7 @@ def test_you_need_access_to_a_workspace(client, store, monkeypatch, kind):
     assert launch("sam-key", "other") == 403
     assert sent == [] and history.visible_to(ADMIN) == []
     assert launch("alex-key", "default") == 200
+    assert launch("alex-key", "personal") == 200  # what the apps send
     assert launch("sam-key", "team") == 200
     assert launch("boss", "other") == 200
 
@@ -246,6 +250,17 @@ def test_you_need_access_to_a_workspace(client, store, monkeypatch, kind):
 
     assert launch(login("sam-key"), "team") == 200
     assert launch(login("alex-key"), "team") == 403
+    assert launch(login("alex-key"), "personal") == 200
+
+
+def test_everyone_can_use_the_workspace_the_apps_use():
+    root = Path(__file__).parents[1]
+    login = (root / "dashboard/src/components/Login.jsx").read_text("utf-8")
+    phone = (root / "asch-mobile/src/api/client.js").read_text("utf-8")
+    used = re.findall(
+        r"""(?:workspace: |WORKSPACE = )["']([\w-]+)["']""", login + phone
+    )
+    assert used and set(used) <= {*SHARED_WORKSPACES, "asch-prime"}
 
 
 def test_bad_workspace_in_a_task(client):

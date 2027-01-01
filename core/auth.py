@@ -17,6 +17,11 @@ except ImportError:
     JWT_AVAILABLE = False
 
 
+# everyone may use these: the dashboard and the phone app use "personal",
+# the API uses "default" when you don't send one
+SHARED_WORKSPACES = ("default", "personal")
+
+
 class AuthManager:
     """Handles authentication and authorization for Asch operations."""
 
@@ -31,7 +36,7 @@ class AuthManager:
         """Load API keys from environment or config file."""
         keys = {}
         # Format: ASCH_API_KEYS="key1:admin,key2:operator,key3:operator:lab+art"
-        # The last part is which workspaces the key can use besides "default"
+        # The last part is which workspaces the key can use besides the shared ones
         key_string = os.getenv("ASCH_API_KEYS", "")
         if key_string:
             for item in key_string.split(","):
@@ -145,7 +150,7 @@ class AuthManager:
 
     def can_use_workspace(self, user: Dict[str, Any], workspace: str) -> bool:
         """Admins can use all of them, other people the ones they were given."""
-        if workspace == "default" or self.authorize(user, "admin"):
+        if workspace in SHARED_WORKSPACES or self.authorize(user, "admin"):
             return True
         # look the key up again: a login token only has its hash
         key = str(user.get("sub", "")).removeprefix("api-key:")

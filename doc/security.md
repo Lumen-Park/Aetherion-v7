@@ -52,9 +52,9 @@ For production, set `ASCH_REQUIRE_AUTH=true` and configure at least one
 authentication provider.
 
 Each workspace has its own rules and agents. Admins can run tasks in all of
-them, everyone else only in `default`. To give an API key more workspaces, add
+them, everyone else only in `default` and `personal` (the apps use that one). To give an API key more workspaces, add
 them at the end: `ASCH_API_KEYS=my-key:operator:lab+art`. People who sign in
-with a provider can only use `default` for now.
+with a provider can only use those two for now.
 
 If you put Asch behind a proxy with https, the proxy has to send
 `X-Forwarded-Proto: https` (most do). Asch uses it to block fake http pages with
