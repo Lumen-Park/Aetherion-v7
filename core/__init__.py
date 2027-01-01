@@ -20,8 +20,6 @@ _EXPORTS = {
     "Archivist": "core.memory",
     "KnowledgeGraph": "core.memory",
     "MemoryEntry": "core.memory",
-    "OAuthManager": "core.oauth",
-    "OIDCProvider": "core.oauth",
     "AgentMessage": "core.protocol",
     "LLMWrapper": "core.protocol",
     "Priority": "core.protocol",

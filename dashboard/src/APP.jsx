@@ -1,8 +1,8 @@
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { identity } from "./api/identity";
 import { clearToken, getToken, PUBLIC_DEMO, saveToken } from "./api/session";
 import { LoadingState } from "./components/AsyncState";
+import Account from "./components/Account";
 import Agents from "./components/Agents";
 import BootScreen from "./components/BootScreen";
 import Constitution from "./components/Constitution";
@@ -21,7 +21,6 @@ const Workspace = lazy(() => import("./components/Workspace"));
 
 export default function App() {
   const [token, setToken] = useState(getToken);
-  const [logoutError, setLogoutError] = useState("");
   const preferences = useWorkspacePreferences();
 
   useEffect(() => {
@@ -43,20 +42,11 @@ export default function App() {
     setToken(newToken);
   };
 
-  const logout = async () => {
-    if (identity && token !== PUBLIC_DEMO) {
-      const { error } = await identity.auth.signOut({ scope: "local" });
-      if (error) throw error;
-    }
+  const logout = () => {
     clearToken();
     window.speechSynthesis?.cancel();
     setToken(null);
   };
-
-  const logoutFromMenu = () =>
-    logout().catch((error) =>
-      setLogoutError(`Couldn't sign out. ${error.message}`),
-    );
 
   if (!token) return <Login onLogin={login} />;
 
@@ -73,9 +63,7 @@ export default function App() {
           // the demo on GitHub Pages has no server, only the chat works there
           <Route path="*" element={chat} />
         ) : (
-          <Route
-            element={<Shell onLogout={logoutFromMenu} error={logoutError} />}
-          >
+          <Route element={<Shell onLogout={logout} />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/workspace" element={chat} />
             <Route
@@ -91,6 +79,7 @@ export default function App() {
             <Route path="/judge-panel" element={<Council />} />
             <Route path="/agents" element={<Agents />} />
             <Route path="/rules" element={<Constitution />} />
+            <Route path="/account" element={<Account onLogin={login} />} />
             {/* old links */}
             <Route path="/council" element={<Navigate to="/judge-panel" />} />
             <Route path="/override" element={<Navigate to="/tasks" />} />

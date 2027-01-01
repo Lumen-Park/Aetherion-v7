@@ -67,7 +67,7 @@ retention policies externally.
 
 ## Third‑Party Integrations
 
-When deploying with OAuth2/OIDC, SMTP email, or external APIs (Alpha Vantage,
+When deploying with SMTP email, or external APIs (Alpha Vantage,
 weather APIs), those services operate under their own privacy policies.
 Asch itself does not send data to these services unless explicitly
 configured by the administrator.

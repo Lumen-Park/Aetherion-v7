@@ -4,7 +4,9 @@ COPY deploy/workspace/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt && useradd --uid 10001 --create-home asch
 COPY api /app/api
 COPY core /app/core
+COPY domains /app/domains
 COPY institution /app/institution
+COPY utils/tamper_log.py /app/utils/tamper_log.py
 RUN mkdir /data && chown asch:asch /data
 USER asch
 EXPOSE 8000

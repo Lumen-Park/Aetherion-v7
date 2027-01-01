@@ -389,6 +389,48 @@
   background: rgb(0 0 0 / 55%);
 }
 
+/* --- recovery code ----------------------------------------------------- */
+.recovery-code {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 10px 12px;
+  margin: 20px 0;
+  padding: 18px 20px;
+  font:
+    600 19px/1.3 ui-monospace,
+    monospace;
+  background: var(--deep);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.recovery-title {
+  display: none;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .recovery-code,
+  .recovery-code * {
+    visibility: visible;
+    color: #000;
+    background: none;
+  }
+  .recovery-code {
+    position: fixed;
+    inset: 40px auto auto 40px;
+  }
+  .recovery-title {
+    display: block;
+    grid-column: 1 / -1;
+  }
+}
+
 /* --- on/off switch ---------------------------------------------------- */
 .switch {
   position: relative;

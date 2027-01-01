@@ -1,8 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Linking, Platform, View } from 'react-native';
+import { Linking, Platform, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { cleanAddress, serverFromCode } from '../api/address';
-import { getServer, needsKey, signIn } from '../api/client';
+import { cleanAddress, readCode, safety } from '../api/address';
+import {
+  getServer,
+  joinWithCode,
+  needsKey,
+  NOT_SAFE,
+  recover,
+  signIn,
+} from '../api/client';
 import { Button, Field, Screen, Text } from '../ui';
 import Scanner from '../ui/Scanner';
 import { BrandMark } from '../ui/SeatArc';
@@ -17,15 +24,18 @@ export default function Connect({ onDone }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  const [paper, setPaper] = useState(false); // a recovery code instead
+  const [found, setFound] = useState(null); // from a code
   const [scanning, setScanning] = useState(false);
 
   // the phone's own camera opens the app with the code. Only fill it in: any
   // website could open such a link, so you press Connect yourself.
   useEffect(() => {
     const fill = (url) => {
-      const server = serverFromCode(url);
-      if (!server) return;
-      setAddress(server);
+      const code = readCode(url);
+      if (!code) return;
+      setFound(code);
+      setAddress(code.server);
       setAskKey(false);
     };
     Linking.getInitialURL().then(fill);
@@ -33,23 +43,34 @@ export default function Connect({ onDone }) {
     return () => listener.remove();
   }, []);
 
-  const connect = async (scanned) => {
-    const server = scanned || cleanAddress(address);
+  const connect = async (scanned = found) => {
+    const server = scanned?.server || cleanAddress(address);
     if (!server) {
       setError("That doesn't look like an address. Try 192.168.1.5:8000");
+      return;
+    }
+    if (safety(server) === 'open') {
+      setError(NOT_SAFE);
       return;
     }
     setBusy(true);
     setError('');
     try {
-      if ((scanned || !askKey) && (await needsKey(server))) setAskKey(true);
+      if (scanned?.code) {
+        await joinWithCode(scanned);
+        onDone();
+        return;
+      }
+      if (!askKey && (await needsKey(server))) setAskKey(true);
       else {
-        await signIn(server, key.trim());
+        if (paper) await recover(server, key);
+        else await signIn(server, key.trim());
         onDone();
         return;
       }
     } catch (problem) {
       setError(problem.message);
+      setFound(null); // it only works once
     }
     setBusy(false);
   };
@@ -64,8 +85,8 @@ export default function Connect({ onDone }) {
           Seven judges check the work. You have the last word.
         </Text>
         <Text kind="muted" style={{ marginTop: 12, marginBottom: 28 }}>
-          On your computer, start Asch with "python run.py --host 0.0.0.0". Then
-          press Connect phone on its Overview page.
+          On your computer, open Asch and press Connect phone on the Overview
+          page.
         </Text>
         {Platform.OS !== 'web' && (
           <Button
@@ -82,6 +103,7 @@ export default function Connect({ onDone }) {
           value={address}
           onChangeText={(text) => {
             setAddress(text);
+            setFound(null);
             setAskKey(false);
           }}
           accessibilityLabel="Server address"
@@ -93,16 +115,37 @@ export default function Connect({ onDone }) {
         />
         {askKey && (
           <>
-            <Text style={{ marginTop: 16, marginBottom: 6 }}>Access key</Text>
+            <Text style={{ marginTop: 16, marginBottom: 6 }}>
+              {paper ? 'Recovery code' : 'Access key'}
+            </Text>
             <Field
               value={key}
               onChangeText={setKey}
-              accessibilityLabel="Access key"
-              secureTextEntry
+              accessibilityLabel={paper ? 'Recovery code' : 'Access key'}
+              secureTextEntry={!paper}
               autoCapitalize="none"
               autoFocus
               onSubmitEditing={() => connect()}
             />
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setPaper(!paper);
+                setKey('');
+              }}
+              style={{ minHeight: 44, justifyContent: 'center' }}
+            >
+              <Text kind="small" style={{ textDecorationLine: 'underline' }}>
+                {paper ? 'Use an access key' : 'Use my recovery code'}
+              </Text>
+            </Pressable>
+            {safety(cleanAddress(address)) === 'wifi' && (
+              <Text kind="small" style={{ marginTop: 8 }}>
+                This connection isn't encrypted, so someone on the same wifi
+                could read what you send. That's all right at home, but not on a
+                shared wifi.
+              </Text>
+            )}
           </>
         )}
         {error ? (
@@ -124,10 +167,11 @@ export default function Connect({ onDone }) {
       {scanning && (
         <Scanner
           onClose={() => setScanning(false)}
-          onServer={(server) => {
+          onCode={(code) => {
             setScanning(false);
-            setAddress(server);
-            connect(server);
+            setFound(code);
+            setAddress(code.server);
+            connect(code);
           }}
         />
       )}

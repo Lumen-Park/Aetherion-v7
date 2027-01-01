@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { alertsOn, canAlert, switchAlerts } from '../alerts';
+import { safety } from '../api/address';
 import { getServer, signOut } from '../api/client';
 import { Button, OnOff, Screen, Text, ThemePicker } from '../ui';
 import { useTheme } from '../useTheme';
@@ -87,6 +88,11 @@ export default function Settings({ navigation }) {
       <Part title="Server">
         <Text kind="muted" selectable>
           Connected to {getServer()}
+        </Text>
+        <Text kind="small" style={{ marginTop: 6 }}>
+          {safety(getServer()) === 'encrypted'
+            ? 'Encrypted, so it also works safely away from home.'
+            : 'Not encrypted. Only use it on your own wifi. For everywhere else, start Asch with: python run.py --anywhere'}
         </Text>
         <Button
           title="Sign out"

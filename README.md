@@ -148,7 +148,8 @@ want, but the audit log says so.
 ![Overview, a task and its votes on a phone](doc/images/phone.png)
 
 ```bash
-python run.py --host 0.0.0.0     # so your phone can reach it
+python run.py --login            # once: turns login on and gives you a key
+python run.py --anywhere         # encrypted, works at home and everywhere else
 
 cd asch-mobile
 npm install
@@ -157,15 +158,17 @@ npx expo start
 
 Scan the code in the terminal with [Expo Go](https://expo.dev/go). Then press
 **Connect phone** on the Overview page of the dashboard and scan that code in
-the app, or type in the address, like `192.168.1.5:8000`. Your phone has to be
-on the same wifi.
+the app. That's all, there is nothing to type.
+
+`--anywhere` needs the free [Tailscale](https://tailscale.com/download) app on
+your computer and your phone, with the same account. Only your own devices can
+open the address. Without it, `python run.py --host 0.0.0.0` works on your own
+wifi, but that connection isn't encrypted. More in
+[doc/away-from-home.md](doc/away-from-home.md).
 
 The app can tell you when a task needs you (Settings > Notifications). It asks
 your own server about every 15 minutes, so nothing goes through another company.
 This needs the installed app, it doesn't work in Expo Go.
-
-`0.0.0.0` opens the server to everyone on that wifi, so turn login on first
-(see Settings).
 
 ## The Asch Network
 
@@ -208,13 +211,15 @@ Copy `.env.example` to `.env` and change what you need. The main ones:
 |---|---|---|
 | `OLLAMA_MODEL` | `llama3` | which model to use, see [Pick your model](#pick-your-model) |
 | `OLLAMA_HOST` | `http://localhost:11434` | where Ollama runs |
-| `ASCH_REQUIRE_AUTH` | `false` | turn login on |
+| `ASCH_REQUIRE_AUTH` | `false` | turn login on, `python run.py --login` does it for you |
+| `ASCH_PUBLIC_URL` | | the https address of your server, if it has one |
 | `ASCH_TEST_MODE` | `false` | `true` gives fake answers, keep it off |
 
 **Careful:** with login off, everyone who can reach the port is an admin.
-That's fine on your own computer. Before you put it on a network, turn login
-on, set `ASCH_JWT_SECRET` (32+ random characters) and make a key with
-`python scripts/generate_api_key.py`. Never commit your `.env`.
+That's fine on your own computer. For other devices `run.py` wants login on:
+`python run.py --login` does it and gives you a key. After that every device gets
+its own, and you invite people with a link. No outside service and no passwords,
+see [doc/identity.md](doc/identity.md). Never commit your `.env`.
 
 ## How a task goes
 

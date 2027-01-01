@@ -36,7 +36,7 @@ Project Structure
 See the Architecture document for the logical structure. Key source directories:
 
 · agents/ – all agent classes, judge panel, orchestrator, curator, pipeline agents, interfaces, and microservice support
-· core/ – protocol, state machine, memory, auth, OAuth, workspace
+· core/ – protocol, state machine, memory, login, accounts, workspace
 · api/ – FastAPI backend, routers, middleware, Celery tasks
 · dashboard/ – React frontend
 · utils/ – sandbox, logging, secrets, audit, egress proxy

@@ -8,7 +8,6 @@ import useView from "../hooks/useView";
 import { countVotes } from "../lib/council";
 import { hidesSession } from "../lib/view";
 import AlertSwitch from "./AlertSwitch";
-import ThemePicker from "./ThemePicker";
 import { ErrorState, LoadingState } from "./AsyncState";
 import DayChart from "./DayChart";
 import ConnectPhone from "./ConnectPhone";
@@ -165,9 +164,6 @@ export default function Dashboard() {
           </dl>
         </section>
       )}
-
-      {/* big screens have this in the menu */}
-      <ThemePicker className="mt-12 min-[900px]:hidden" />
     </>
   );
 }

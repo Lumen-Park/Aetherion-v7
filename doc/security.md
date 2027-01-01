@@ -33,11 +33,13 @@ Three modes are available:
 
 ## Authentication & Authorization
 
-Three authentication methods are supported:
+There are three parts:
 
-1. **API Keys** – hashed and stored in memory; configured via environment.
-2. **JWT** – signed with a configurable secret; supports role assignment.
-3. **OAuth2 / OIDC** – enterprise SSO with Google, GitHub, or custom providers.
+1. **Device keys** – every device signs in with a secret key that never leaves
+   it. No outside service and no passwords, see [identity.md](identity.md).
+2. **Access keys** – hashed and stored in memory; configured via environment.
+3. **Login tokens** – what you get after signing in, for a day. For a device they
+   stop working as soon as you remove it.
 
 Three role levels are enforced:
 
@@ -48,13 +50,15 @@ Three role levels are enforced:
 | `viewer` | Read‑only access |
 
 When `ASCH_REQUIRE_AUTH=false` (default for local use), the API is open.
-For production, set `ASCH_REQUIRE_AUTH=true` and configure at least one
-authentication provider.
+For anything else run `python run.py --login`.
 
 Each workspace has its own rules and agents. Admins can run tasks in all of
 them, everyone else only in `default` and `personal` (the apps use that one). To give an API key more workspaces, add
-them at the end: `ASCH_API_KEYS=my-key:operator:lab+art`. People who sign in
-with a provider can only use those two for now.
+them at the end: `ASCH_API_KEYS=my-key:operator:lab+art`. People you
+invite can only use those two for now.
+
+`run.py` refuses to open Asch to other devices while login is off. For an
+encrypted address see [away-from-home.md](away-from-home.md).
 
 If you put Asch behind a proxy with https, the proxy has to send
 `X-Forwarded-Proto: https` (most do). Asch uses it to block fake http pages with

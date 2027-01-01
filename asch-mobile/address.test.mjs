@@ -16,19 +16,55 @@ test('server addresses', async () => {
     assert.equal(cleanAddress(bad), '', bad);
 });
 
+test('only encrypted addresses leave your wifi', async () => {
+  const { cleanAddress, safety } = await load('./src/api/address.js');
+  const cases = {
+    'http://192.168.1.5:8000': 'wifi',
+    'http://10.0.0.7': 'wifi',
+    'http://172.20.1.1:8000': 'wifi',
+    'http://my-pc:8000': 'wifi',
+    'http://pc.local:8000': 'wifi',
+    'http://[fd00::1]:8000': 'wifi',
+    'https://asch.example': 'encrypted',
+    'https://pc.tail1.ts.net': 'encrypted',
+    'http://100.101.1.2:8000': 'encrypted',
+    'http://asch.example': 'open',
+    'http://172.32.0.1': 'open',
+    'http://100.128.0.1': 'open',
+    'http://8.8.8.8:8000': 'open',
+    'http://134744072': 'open',
+    'http://0x08080808': 'open',
+    'http://localhost:8000': 'wifi',
+    'http://192.168.1.5.evil.example': 'open',
+    'http://ts.net.evil.example': 'open',
+    'http://[2001:db8::1]:8000': 'open',
+  };
+  for (const [server, answer] of Object.entries(cases))
+    assert.equal(safety(server), answer, server);
+  assert.equal(cleanAddress('pc.tail1.ts.net'), 'https://pc.tail1.ts.net');
+  assert.equal(cleanAddress('asch.example'), 'https://asch.example');
+  assert.equal(cleanAddress('my-pc:8000'), 'http://my-pc:8000');
+});
+
 test('the code from the dashboard', async () => {
-  const { serverFromCode } = await load('./src/api/address.js');
+  const { readCode } = await load('./src/api/address.js');
   const { phoneLink } = await load('../dashboard/src/lib/phone.js');
   const server = 'http://192.168.1.5:8000';
-  assert.equal(serverFromCode(phoneLink(server)), server);
+  assert.deepEqual(readCode(phoneLink(server)), { server, key: '', code: '' });
+  assert.deepEqual(readCode(phoneLink(server, { key: 'K-_', code: 'C' })), {
+    server,
+    key: 'K-_',
+    code: 'C',
+  });
   for (const other of [
     null,
     '',
     'https://evil.example',
+    'asch://connect?code=C',
     'asch://connect?server=javascript%3Aalert(1)',
     'asch://connect?server=%',
   ])
-    assert.equal(serverFromCode(other), '', other);
+    assert.equal(readCode(other), null, other);
 });
 
 test('votes are hidden the same way as on the dashboard', async () => {

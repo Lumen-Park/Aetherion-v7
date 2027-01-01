@@ -1,51 +1,25 @@
-import React, { useEffect, useRef, useState } from "react";
-import { ChevronLeft } from "lucide-react";
-import { authAPI, apiClient } from "../api/client";
-import { identity } from "../api/identity";
-import { PUBLIC_DEMO } from "../api/session";
+import React, { useEffect, useState } from "react";
+import { KeyRound } from "lucide-react";
 import {
-  countries,
-  normalizePhone,
-  regionName,
-  suggestedCountry,
-} from "../lib/experience";
+  firstDevice,
+  join,
+  keyLogin,
+  lookAtCode,
+  me,
+  recover,
+} from "../api/account";
+import { authAPI, errorText } from "../api/client";
+import { PUBLIC_DEMO } from "../api/session";
 import crest from "../brand/crest.webp";
 import crestLight from "../brand/crest-light.webp";
 import useTheme from "../hooks/useTheme";
+import { canUseKeys } from "../lib/keys";
+import { forgetDevice, loadDevice } from "../lib/keyStore";
 import { BrandLockup } from "./BrandMark";
-import CountryPicker from "./CountryPicker";
+import RecoveryCode from "./RecoveryCode";
 import "./login.css";
 
 const DEMO = import.meta.env.VITE_PUBLIC_DEMO === "true";
-
-const FIELDS = {
-  email: {
-    tab: "Email",
-    label: "Email address",
-    type: "email",
-    autoComplete: "email",
-    placeholder: "you@example.com",
-    note: "We send you a code, so there is no password to remember.",
-    button: "Send me a code",
-  },
-  phone: {
-    tab: "Phone",
-    label: "Phone number",
-    type: "tel",
-    inputMode: "tel",
-    autoComplete: "tel-national",
-    placeholder: "Your mobile number",
-    button: "Text me a code",
-  },
-  key: {
-    tab: "Access key",
-    label: "Access key",
-    type: "password",
-    autoComplete: "current-password",
-    note: "One of the keys in ASCH_API_KEYS on the server.",
-    button: "Sign in",
-  },
-};
 
 /** The crest: seven stars for seven judges, and one feather that disagrees. */
 function Opening() {
@@ -69,318 +43,325 @@ function Opening() {
   );
 }
 
-export default function Login({ onLogin }) {
-  const [method, setMethod] = useState(identity ? "email" : "key"),
-    [intent, setIntent] = useState("signin");
-  const [value, setValue] = useState(""),
-    [code, setCode] = useState(""),
-    [sent, setSent] = useState(null);
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [cooldown, setCooldown] = useState(0);
-  const [country, setCountry] = useState(() => {
-    try {
-      const saved = localStorage.getItem("asch_phone_country");
-      if (countries.some((c) => c.code === saved)) return saved;
-    } catch {}
-    return suggestedCountry(navigator.languages);
-  });
-  const [regionSource, setRegionSource] = useState("device");
-  const callback = useRef(onLogin),
-    countryTouched = useRef(false),
-    lock = useRef(false),
-    input = useRef(null);
-  callback.current = onLogin;
-  useEffect(() => {
-    const controller = new AbortController();
-    let saved;
-    try {
-      saved = localStorage.getItem("asch_phone_country");
-    } catch {}
-    if (countries.some((item) => item.code === saved)) {
-      setRegionSource("saved");
-      return;
-    }
-    fetch(
-      (import.meta.env.VITE_API_ORIGIN || "").replace(/\/$/, "") +
-        "/api/experience/context",
-      { signal: controller.signal, credentials: "same-origin" },
-    )
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (
-          !countryTouched.current &&
-          countries.some((item) => item.code === data?.country)
-        ) {
-          setCountry(data.country);
-          setRegionSource("network");
-        }
-      })
-      .catch(() => {});
-    const timeout = setTimeout(() => controller.abort(), 3500);
-    return () => {
-      clearTimeout(timeout);
-      controller.abort();
-    };
-  }, []);
-  useEffect(() => {
-    if (!cooldown) return;
-    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(t);
-  }, [cooldown]);
-  useEffect(() => {
-    if (sent) input.current?.focus({ preventScroll: true });
-  }, [sent]);
-  const setRegion = (next) => {
-    countryTouched.current = true;
-    setCountry(next);
-    setRegionSource("chosen");
-    setError("");
-    try {
-      localStorage.setItem("asch_phone_country", next);
-    } catch {}
-  };
-  const accept = async (session) => {
-    const { data } = await apiClient.post("/auth/identity/exchange", {
-      access_token: session.access_token,
-    });
-    callback.current({
-      token: data.access_token,
-      workspace: "personal",
-      remember: false,
-    });
-  };
-  useEffect(() => {
-    if (!identity) return;
-    let alive = true;
-    identity.auth
-      .getSession()
-      .then(async ({ data, error }) => {
-        if (!alive) return;
-        if (error) setError(error.message);
-        else if (data.session) {
-          try {
-            await accept(data.session);
-          } catch {
-            if (alive)
-              setError("Account verification failed. Please sign in again.");
-          }
-        }
-      })
-      .catch(() => {
-        if (alive)
-          setError("Unable to restore your session. Please sign in again.");
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-  // null until the server answered
-  const [localMode, setLocalMode] = useState(DEMO ? false : null);
-  useEffect(() => {
-    if (DEMO) return;
-    // the server says if it runs without accounts (just you, on your machine)
-    authAPI
-      .providers()
-      .then(({ data }) => setLocalMode(data.auth_required === false))
-      .catch(() => setLocalMode(false));
-  }, []);
-  const openLocal = async () => {
-    try {
-      const { data } = await authAPI.login({});
-      callback.current({
-        token: data.access_token,
-        workspace: "personal",
-        remember: false,
-      });
-    } catch (e) {
-      setError(
-        e.response?.data?.detail ||
-          "The server isn't answering. Check that run.py is still running.",
-      );
-    }
-  };
-  const requestCode = async (target) => {
-    const { error } = await identity.auth.signInWithOtp({
-      ...target,
-      options: { shouldCreateUser: intent === "signup" },
-    });
-    if (error) throw error;
-    setCode("");
-    setCooldown(60);
-  };
-  const submit = async (event) => {
-    event.preventDefault();
-    if (lock.current) return;
-    lock.current = true;
-    setError("");
-    setBusy(true);
-    try {
-      if (method === "key") {
-        const { data } = await authAPI.login({ api_key: value.trim() });
-        callback.current({
-          token: data.access_token,
-          workspace: "personal",
-          remember: false,
-        });
-        return;
-      }
-      const phone =
-        method === "phone" && !sent ? normalizePhone(value, country) : null;
-      if (!identity)
-        throw Error(
-          "Account access is not connected yet. Your administrator needs to enable email, SMS and social sign-in.",
-        );
-      if (sent) {
-        const { data, error } = await identity.auth.verifyOtp({
-          ...sent.target,
-          token: code.trim(),
-          type: sent.method === "phone" ? "sms" : "email",
-        });
-        if (error) throw error;
-        if (!data.session)
-          throw Error("Verification did not create a session. Please retry.");
-        await accept(data.session);
-      } else {
-        if (cooldown)
-          throw Error(
-            `Please wait ${cooldown} seconds before requesting another code.`,
-          );
-        const target = phone
-          ? { phone: phone.number }
-          : { email: value.trim() };
-        await requestCode(target);
-        if (phone) setRegion(phone.country);
-        setSent({
-          target,
-          method,
-          display: phone ? phone.display : value.trim(),
-        });
-      }
-    } catch (e) {
-      setError(
-        e.response?.data?.detail ||
-          e.message ||
-          "Unable to sign in. Please retry.",
-      );
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
-  };
-  const resend = async () => {
-    if (cooldown || lock.current || !sent) return;
-    lock.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      await requestCode(sent.target);
-      input.current?.focus();
-    } catch (e) {
-      setError(e.message || "Unable to resend. Please retry.");
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
-  };
-  const social = async (provider) => {
-    if (lock.current) return;
-    setError("");
-    if (!identity) {
-      setError("Google and GitHub access are awaiting administrator setup.");
-      return;
-    }
-    lock.current = true;
-    setBusy(true);
-    try {
-      const { error } = await identity.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo:
-            window.location.origin + import.meta.env.BASE_URL + "workspace",
-        },
-      });
-      if (error) throw error;
-    } catch (e) {
-      setError(e.message || "Unable to connect. Please retry.");
-    } finally {
-      lock.current = false;
-      setBusy(false);
-    }
-  };
-  const choose = (next) => {
-    if (busy) return;
-    setMethod(next);
-    setValue("");
-    setCode("");
-    setSent(null);
-    setError("");
-  };
-  const field = sent
-    ? {
-        label: "Code",
-        type: "text",
-        inputMode: "numeric",
-        autoComplete: "one-time-code",
-        pattern: "[0-9]{6,8}",
-        minLength: 6,
-        maxLength: 8,
-        note: "Keep this page open while you look for it.",
-        button: "Sign in",
-      }
-    : FIELDS[method];
-  const { label, note, button, tab, ...inputProps } = field;
-  const hint =
-    method === "phone" && !sent
-      ? `${regionName(country)}${regionSource === "chosen" || regionSource === "saved" ? "" : ", guessed from your settings"}.`
-      : note;
-  const signup = intent === "signup";
-
-  const form = (
-    <form onSubmit={submit}>
+/** One field and one button. */
+function Ask({ label, hint, button, busy, onSubmit, ...input }) {
+  const [value, setValue] = useState("");
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit(value.trim());
+      }}
+    >
       <label htmlFor="login-field">{label}</label>
-      <div className={method === "phone" && !sent ? "login-phone" : ""}>
-        {method === "phone" && !sent && (
-          <CountryPicker value={country} onChange={setRegion} disabled={busy} />
-        )}
-        <input
-          ref={input}
-          id="login-field"
-          className="field"
-          {...inputProps}
-          disabled={busy}
-          aria-invalid={Boolean(error)}
-          aria-describedby="login-hint"
-          value={sent ? code : value}
-          onChange={(event) => {
-            if (sent) setCode(event.target.value.replace(/\D/g, ""));
-            else {
-              if (method === "phone") countryTouched.current = true;
-              setValue(event.target.value);
-            }
-            setError("");
-          }}
-          required
-        />
-      </div>
+      <input
+        id="login-field"
+        className="field"
+        value={value}
+        disabled={busy}
+        aria-describedby="login-hint"
+        onChange={(event) => setValue(event.target.value)}
+        required
+        {...input}
+      />
       <p id="login-hint" className="login-hint">
         {hint}
       </p>
-      <button
-        className="btn-primary w-full"
-        disabled={busy || (!sent && cooldown > 0 && method !== "key")}
-      >
-        {busy
-          ? "One moment"
-          : cooldown && !sent && method !== "key"
-            ? `Send again in ${cooldown}s`
-            : button}
+      <button className="btn-primary w-full" disabled={busy || !value.trim()}>
+        {busy ? "One moment" : button}
       </button>
     </form>
   );
+}
+
+const inviteInLink = () =>
+  /^#join=([\w-]{8,64})$/.exec(window.location.hash)?.[1];
+
+export default function Login({ onLogin }) {
+  // "key", "recovery", "code", "invited", "yours", "name" or "paper"
+  const [step, setStep] = useState("");
+  const [device, setDevice] = useState(null);
+  const [keys, setKeys] = useState(false);
+  const [login, setLogin] = useState(null); // null until the server answered
+  const [invite, setInvite] = useState(null);
+  const [session, setSession] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [gone, setGone] = useState(false); // this device was removed
+
+  const run = async (action) => {
+    setBusy(true);
+    setError("");
+    try {
+      await action();
+    } catch (problem) {
+      setError(errorText(problem));
+      setGone(problem.response?.status === 410);
+    }
+    setBusy(false);
+  };
+  const go = (next) => {
+    setError("");
+    setStep(next);
+  };
+  const enter = ({ access_token }) =>
+    onLogin({ token: access_token, workspace: "personal", remember: false });
+
+  // a code can come in a link from anyone, so it never signs you in by itself
+  const openInvite = (code) =>
+    run(async () => {
+      const found = await lookAtCode(code);
+      setInvite({ ...found, code });
+      setStep(found.new ? "invited" : "yours");
+    });
+
+  useEffect(() => {
+    if (DEMO) return;
+    canUseKeys().then(async (can) => {
+      setKeys(can);
+      if (can) setDevice(await loadDevice());
+      const code = inviteInLink();
+      if (can && code) {
+        // it works once, so it shouldn't stay in the history
+        window.history.replaceState(null, "", window.location.pathname);
+        openInvite(code);
+      }
+    });
+    authAPI
+      .providers()
+      .then(({ data }) => setLogin(data.auth_required !== false))
+      .catch(() => setLogin(true));
+  }, []);
+
+  const withAccessKey = (api_key) =>
+    run(async () => {
+      const { data } = await authAPI.login({ api_key });
+      if (!keys) return enter(data);
+      const { person } = await me(data.access_token);
+      setSession({ ...data, name: person?.name });
+      setStep("name");
+    });
+  const withNewDevice = (request) =>
+    run(async () => {
+      const answer = await request();
+      setSession(answer);
+      if (answer.code) setStep("paper");
+      else enter(answer);
+    });
+  const makeKey = (name) =>
+    withNewDevice(() => firstDevice(name, session.access_token));
+
+  const choose = (next, label) => (
+    <button key={next} disabled={busy} onClick={() => go(next)}>
+      {label}
+    </button>
+  );
+  const links = (
+    <div className="login-links">
+      {step && choose("", "Back")}
+      {keys && !step && choose("code", "I have a code")}
+      {keys && !step && choose("recovery", "Use my recovery code")}
+      {device && !step && choose("key", "Use an access key")}
+    </div>
+  );
+
+  const replaces = device && (
+    <p className="login-hint mb-4">
+      This browser already has a key{device.name && ` for ${device.name}`}. The
+      new one replaces it.
+    </p>
+  );
+
+  const accessKey = (
+    <>
+      <h2>Sign in</h2>
+      <Ask
+        key="key"
+        label="Access key"
+        type="password"
+        autoComplete="current-password"
+        hint="python run.py --login gives you one."
+        button="Sign in"
+        busy={busy}
+        onSubmit={withAccessKey}
+      />
+      {!keys && (
+        <p className="login-hint mt-5">
+          This connection isn't encrypted, so your browser can't keep a key of
+          its own here.
+          {inviteInLink() &&
+            " That's why your invite doesn't work yet. Ask for a link that starts with https://"}
+        </p>
+      )}
+      {links}
+    </>
+  );
+
+  const screens = {
+    "": device ? (
+      <>
+        <h2>Welcome back{device.name && `, ${device.name}`}</h2>
+        <p className="login-hint">This browser has your key. No password.</p>
+        <button
+          className="btn-primary w-full"
+          disabled={busy}
+          onClick={() => run(async () => enter(await keyLogin(device)))}
+        >
+          <KeyRound size={18} aria-hidden="true" />
+          {busy ? "One moment" : "Sign in with this device"}
+        </button>
+        {gone && (
+          <button
+            className="btn-secondary mt-3 w-full"
+            onClick={async () => {
+              await forgetDevice();
+              setDevice(null);
+              setError("");
+            }}
+          >
+            Forget this key
+          </button>
+        )}
+        {links}
+      </>
+    ) : (
+      accessKey
+    ),
+    key: accessKey,
+    recovery: (
+      <>
+        <h2>Get back in</h2>
+        <Ask
+          key="recovery"
+          label="Recovery code"
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck="false"
+          placeholder="7K3M-..."
+          hint="It's on the paper you kept. This browser gets a new key. Your old devices keep theirs until you remove them under Account."
+          button="Get back in"
+          busy={busy}
+          onSubmit={(code) => withNewDevice(() => recover(code))}
+        />
+        {links}
+      </>
+    ),
+    code: (
+      <>
+        <h2>Use a code</h2>
+        <Ask
+          key="code"
+          label="Code"
+          autoComplete="off"
+          spellCheck="false"
+          hint="From an invite, or from Account on another device of yours."
+          button="Continue"
+          busy={busy}
+          onSubmit={(text) => openInvite(text.split("#join=").pop())}
+        />
+        {links}
+      </>
+    ),
+    invited: (
+      <>
+        <h2>You're invited</h2>
+        <p className="login-hint">
+          {invite?.by || "Someone"} invited you to Asch. You don't need a
+          password or an email address.
+        </p>
+        {replaces}
+        <Ask
+          key="invited"
+          label="Your name"
+          autoComplete="name"
+          maxLength={80}
+          hint="Others can see it. Your secret key stays in this browser."
+          button="Join"
+          busy={busy}
+          onSubmit={(name) => withNewDevice(() => join(invite.code, name))}
+        />
+      </>
+    ),
+    yours: (
+      <>
+        <h2>Sign in as {invite?.by}</h2>
+        <p className="login-hint">
+          This code adds this browser to {invite?.by}'s account. Is that you? If
+          someone else sent you this link, don't use it.
+        </p>
+        {replaces}
+        <button
+          className="btn-primary w-full"
+          disabled={busy}
+          onClick={() => withNewDevice(() => join(invite.code))}
+        >
+          {busy ? "One moment" : `Yes, I'm ${invite?.by}`}
+        </button>
+        {links}
+      </>
+    ),
+    name: (
+      <>
+        <h2>Make this device your key</h2>
+        <p className="login-hint">
+          Next time you sign in without the access key. This browser makes a
+          secret key that never leaves it.
+        </p>
+        {session?.name ? (
+          <button
+            className="btn-primary w-full"
+            disabled={busy}
+            onClick={() => makeKey(session.name)}
+          >
+            {busy ? "One moment" : "Make my key"}
+          </button>
+        ) : (
+          <Ask
+            key="name"
+            label="Your name"
+            autoComplete="name"
+            maxLength={80}
+            hint="Your chats, tasks and profile stay the same."
+            button="Make my key"
+            busy={busy}
+            onSubmit={makeKey}
+          />
+        )}
+        <div className="login-links">
+          <button onClick={() => enter(session)}>Not now</button>
+        </div>
+      </>
+    ),
+    paper: (
+      <RecoveryCode
+        code={session?.code || ""}
+        name={session?.name}
+        onDone={() => enter(session)}
+      />
+    ),
+  };
+
+  const open = DEMO
+    ? {
+        title: "Try the demo",
+        hint: "The answers are examples. Install Asch to get real ones.",
+        button: "Open the demo",
+        start: () =>
+          onLogin({
+            token: PUBLIC_DEMO,
+            workspace: "asch-prime",
+            remember: false,
+          }),
+      }
+    : login === false && {
+        title: "Welcome",
+        hint: "This copy runs without accounts, so you can go right in.",
+        button: "Continue on this computer",
+        start: () => run(async () => enter((await authAPI.login({})).data)),
+      };
 
   return (
-    <main className="login">
+    <main className={step ? "login login-step" : "login"}>
       <header>
         <BrandLockup />
       </header>
@@ -391,119 +372,20 @@ export default function Login({ onLogin }) {
             {error}
           </p>
         )}
-        {DEMO ? (
+        {open ? (
           <>
-            <h2>Try the demo</h2>
-            <p className="login-hint">
-              The answers are examples. Install Asch to get real ones.
-            </p>
+            <h2>{open.title}</h2>
+            <p className="login-hint">{open.hint}</p>
             <button
               className="btn-primary w-full"
-              onClick={() =>
-                callback.current({
-                  token: PUBLIC_DEMO,
-                  workspace: "asch-prime",
-                  remember: false,
-                })
-              }
+              disabled={busy}
+              onClick={open.start}
             >
-              Open the demo
+              {open.button}
             </button>
-          </>
-        ) : localMode ? (
-          <>
-            <h2>Welcome</h2>
-            <p className="login-hint">
-              This copy runs without accounts, so you can go right in.
-            </p>
-            <button className="btn-primary w-full" onClick={openLocal}>
-              Continue on this computer
-            </button>
-          </>
-        ) : sent ? (
-          <>
-            <h2>
-              {sent.method === "phone"
-                ? "Check your messages"
-                : "Check your inbox"}
-            </h2>
-            <p className="login-hint">The code went to {sent.display}.</p>
-            {form}
-            <div className="login-links">
-              <button
-                disabled={busy}
-                onClick={() => {
-                  setSent(null);
-                  setCode("");
-                  setError("");
-                }}
-              >
-                <ChevronLeft size={16} aria-hidden="true" /> Change{" "}
-                {sent.method}
-              </button>
-              <button disabled={cooldown > 0 || busy} onClick={resend}>
-                {cooldown ? `Resend in ${cooldown}s` : "Resend code"}
-              </button>
-            </div>
           </>
         ) : (
-          <>
-            <h2>{signup ? "Create an account" : "Sign in"}</h2>
-            {identity && (
-              <>
-                <div className="login-social">
-                  <button
-                    className="btn-secondary"
-                    onClick={() => social("google")}
-                    disabled={busy}
-                  >
-                    Use Google
-                  </button>
-                  <button
-                    className="btn-secondary"
-                    onClick={() => social("github")}
-                    disabled={busy}
-                  >
-                    Use GitHub
-                  </button>
-                </div>
-                <div
-                  className="login-tabs"
-                  role="group"
-                  aria-label="Sign in with"
-                >
-                  {Object.entries(FIELDS)
-                    .filter(([id]) => id !== "key" || !signup)
-                    .map(([id, item]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        disabled={busy}
-                        aria-pressed={method === id}
-                        onClick={() => choose(id)}
-                      >
-                        {item.tab}
-                      </button>
-                    ))}
-                </div>
-              </>
-            )}
-            {form}
-            {identity && (
-              <div className="login-links">
-                <button
-                  disabled={busy}
-                  onClick={() => {
-                    setIntent(signup ? "signin" : "signup");
-                    if (!signup && method === "key") choose("email");
-                    setError("");
-                  }}
-                >
-                  {signup ? "I already have an account" : "Create an account"}
-                </button>
-              </div>
-            )}
-          </>
+          screens[step]
         )}
       </section>
     </main>

@@ -2,5 +2,5 @@ fastapi==0.141.1
 httpx==0.28.1
 uvicorn==0.52.4
 PyJWT==2.15.0
-maxminddb>=2.6,<4
 python-dotenv>=1.0.0
+cryptography>=41.0.0

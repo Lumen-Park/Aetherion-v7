@@ -41,8 +41,9 @@ Asch is designed with defence‑in‑depth security, but proper configuration is
 1. **Always enable gVisor** (`SANDBOX_RUNTIME=runsc`) for maximum container isolation.
 2. **Set up network egress controls** (`SANDBOX_NETWORK_MODE=allow_list`) if agents need external access.
 3. **Use encrypted secrets** via the included `SecretsManager` — never store plain‑text credentials in `.env`.
-4. **Enable authentication** (`ASCH_REQUIRE_AUTH=true`) and assign the principle of least privilege (viewer → operator → admin).
-5. **Deploy behind a reverse proxy** (nginx, Traefik) with HTTPS in production.
+4. **Enable authentication** (`python run.py --login`) and assign the principle of least privilege (viewer → operator → admin).
+5. **Encrypt the connection**: `python run.py --anywhere` for your own devices, or a
+   reverse proxy with HTTPS for everyone else. See `doc/away-from-home.md`.
 6. **Keep your deployment up to date** with the latest patches.
 
 ## Built‑in Security Features
@@ -55,7 +56,8 @@ Asch is designed with defence‑in‑depth security, but proper configuration is
 | **No root in the sandbox**        | Generated code runs as an unprivileged user                |
 | **Tamper‑proof audit logging**    | Cryptographically chained and signed logs                  |
 | **Encrypted secrets manager**     | Fernet‑encrypted environment variables                     |
-| **RBAC (API keys, JWT, OAuth2)**  | Fine‑grained role‑based access control                     |
+| **Own accounts, no outside service** | A secret key on every device, see `doc/identity.md`        |
+| **Roles**                         | Viewer, operator and admin, checked on every request       |
 | **Idempotency keys**              | Safe‑retry for API calls                                   |
 | **Rate limiting**                 | Per‑IP throttling                                          |
 | **Security judge veto**         | Absolute rejection of unsafe outputs                       |

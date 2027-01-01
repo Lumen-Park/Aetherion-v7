@@ -11,10 +11,8 @@ httpx>=0.27.0
 pydantic>=2.0.0
 prometheus_client>=0.18.0
 python-dotenv>=1.0.0
-maxminddb>=2.6,<4
 
 # login + secrets
-authlib>=1.3.0
 cryptography>=41.0.0
 PyJWT>=2.8.0
 
