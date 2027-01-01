@@ -7,7 +7,6 @@ Usage: python scripts/restore.py <backup_file>
 import os
 import tarfile
 import sys
-import shutil
 
 def main():
     if len(sys.argv) < 2:
@@ -22,8 +21,8 @@ def main():
     print(f"Restoring from: {backup_file}")
     with tarfile.open(backup_file, "r:gz") as tar:
         for member in tar.getmembers():
-            # Extract to current directory
-            tar.extract(member, ".")
+            # "data" refuses files that try to land outside this folder
+            tar.extract(member, ".", filter="data")
             print(f"  ✅ Restored: {member.name}")
 
     print("\n✅ Restore complete.")

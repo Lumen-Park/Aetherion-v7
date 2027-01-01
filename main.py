@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-⚡ AETHERION v3.2 — Autonomous AI Research Institution
+⚡ AETHERION – command line version. For the dashboard use run.py
 """
 
 import argparse
@@ -8,7 +8,11 @@ import sys
 import time
 import os
 import random
-import json
+
+from core.config import load_env
+
+load_env()  # before the other imports, they read settings from it
+
 from agents.governance.meta_orchestrator import MetaOrchestrator
 from agents.interfaces.interfaces import VoiceInterface, CronScheduler
 from mission.invention_pipeline import InventionPipeline
@@ -17,6 +21,7 @@ from agents.pipeline.pipeline_agents import Researcher, Developer, Tester, Repor
 from agents.council.council import AetherionCouncil
 from utils.logger import AetherionLogger
 from core.task_state import TaskState
+from core.version import __version__
 
 logger = AetherionLogger()
 
@@ -24,8 +29,18 @@ logger = AetherionLogger()
 def chat_mode():
     print("💬 Aetherion Chat Mode — talk to Aetherion Prime")
     orchestrator = MetaOrchestrator()
+    if not orchestrator.llm.available:
+        print(f"❌ Ollama is not running at {orchestrator.llm.host}")
+        print("   Start it with `ollama serve` and try again.")
+        sys.exit(1)
     while True:
-        user_input = input("\nYou: ")
+        try:
+            user_input = input("\nYou: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nBye!")
+            break
+        if not user_input:
+            continue
         if user_input.lower() in ["exit", "quit"]:
             break
         response = orchestrator.llm.generate(
@@ -58,7 +73,11 @@ def pipeline_mode(goal: str, auth_token: str = None):
         print(f"❌ Access denied: {e}")
         sys.exit(1)
     logger.info("Pipeline complete", state=ctx.state.name, task_id=ctx.task_id)
+    if ctx.state == TaskState.FAILED:
+        print(f"\n❌ Task failed: {ctx.error}")
+        sys.exit(1)
     print(f"\n✅ Task completed: {ctx.state.name}")
+    print(f"\n{ctx.code_output or ctx.research_findings}\n")
     if ctx.council_verdict:
         print(f"Council: {ctx.council_verdict.get('verdict')} "
               f"(score: {ctx.council_verdict.get('score', 0):.2f})")
@@ -116,14 +135,14 @@ def preflight_check():
     def record(name, status, message):
         nonlocal critical_fail
         symbol = {"PASS": "✅", "DEGRADED": "🟡", "FAIL": "❌", "MISSING": "❓"}.get(status, "?")
-        print(f"  {symbol} {status}: {message}")
+        print(f"  {symbol} {name}: {message}")
         if status in ("FAIL", "MISSING"):
             critical_fail = True
 
     print("=== AETHERION PREFLIGHT CHECK ===\n")
     wrapper = LLMWrapper()
     if not wrapper.available:
-        record("Ollama", "FAIL", "Ollama not available")
+        record("Ollama", "FAIL", f"Not running at {wrapper.host}")
     else:
         start = time.time()
         wrapper.generate("Hello", system="Respond with 'OK' only")
@@ -135,7 +154,9 @@ def preflight_check():
 
         try:
             available = [m.model for m in wrapper.client.list().models]
-            required = [os.getenv("OLLAMA_MODEL", "llama3"), os.getenv("OLLAMA_VISION_MODEL", "llava")]
+            required = [wrapper.model]
+            if os.getenv("VISION_ENABLED", "false").lower() == "true":
+                required.append(os.getenv("OLLAMA_VISION_MODEL", "llava"))
             missing = [m for m in required if not any(m in a for a in available)]
             if missing:
                 record("Ollama Models", "FAIL", f"Missing: {missing}")
@@ -149,7 +170,7 @@ def preflight_check():
         subprocess.run(["docker", "ps"], capture_output=True, check=True)
         record("Docker", "PASS", "Docker installed and running")
     except Exception:
-        record("Docker", "FAIL", "Docker not available")
+        record("Docker", "DEGRADED", "Not running. Generated code gets reviewed but not executed.")
 
     try:
         import chromadb
@@ -236,17 +257,23 @@ def lab_mode(research_question: str = None):
 
     print("3️⃣ Running data analysis...")
     analyst = PythonDataAnalystAgent(name="PythonDataAnalyst")
-    analysis_code = f"""
-import numpy as np
-import scipy.stats as stats
+    analysis_code = """
+# Made-up sample data, only shows that the analysis step works.
+# Standard library only, because the sandbox image has no numpy/scipy.
+import random
+from statistics import NormalDist, mean, variance
 
-control = np.random.normal(100, 15, 30)
-treatment = np.random.normal(110, 15, 30)
+control = [random.gauss(100, 15) for _ in range(30)]
+treatment = [random.gauss(110, 15) for _ in range(30)]
 
-t_stat, p_value = stats.ttest_ind(control, treatment)
-print(f"T-statistic: {{t_stat:.4f}}")
-print(f"P-value: {{p_value:.4f}}")
-print(f"Mean difference: {{np.mean(treatment) - np.mean(control):.2f}}")
+difference = mean(treatment) - mean(control)
+error = (variance(control) / 30 + variance(treatment) / 30) ** 0.5
+z = difference / error
+p_value = 2 * (1 - NormalDist().cdf(abs(z)))
+print("NOTE: synthetic demo data")
+print(f"Z-statistic: {z:.4f}")
+print(f"P-value: {p_value:.4f}")
+print(f"Mean difference: {difference:.2f}")
 """
     analysis_result = analyst.run_analysis(analysis_code, data=external_data)
 
@@ -266,6 +293,10 @@ print(f"Mean difference: {{np.mean(treatment) - np.mean(control):.2f}}")
         "Produce a final research conclusion.",
         mode="pipeline"
     )
+
+    if ctx.state == TaskState.FAILED:
+        print(f"\n❌ Experiment failed: {ctx.error}")
+        sys.exit(1)
 
     report = reporter.generate(ctx)
     os.makedirs("./reports", exist_ok=True)
@@ -289,7 +320,7 @@ def override_mode(task_id: str, operator: str, reason: str, auth_token: str = No
 
 
 def main():
-    parser = argparse.ArgumentParser(description="⚡ AETHERION v3.2 – Autonomous AI Research Institution")
+    parser = argparse.ArgumentParser(description=f"⚡ AETHERION v{__version__} – Autonomous AI Research Institution")
     parser.add_argument("--mode", choices=["chat", "voice", "pipeline", "invent", "mission", "lab"], default="chat")
     parser.add_argument("--check", action="store_true", help="Run preflight dependency checks")
     parser.add_argument("--autonomous", action="store_true", help="Run as autonomous research lab")
@@ -310,10 +341,10 @@ def main():
         override_mode(*args.override, auth_token=args.auth_token)
         return
 
-    print("""
-    ⚡ AETHERION v3.2
+    print(f"""
+    ⚡ AETHERION v{__version__}
     The Autonomous AI Research Institution
-    70+ agents · 13 colleges · 7-judge Council
+    74 agents · 14 colleges · 7-judge Council
     """)
 
     if args.mode == "chat":

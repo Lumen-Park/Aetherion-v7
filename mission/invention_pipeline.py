@@ -69,7 +69,7 @@ class InventionPipeline:
         for name in experts:
             agent = get_agent(name)
             if agent:
-                reviews[name] = agent.analyze(self.state["refined_idea"])
+                reviews[name] = agent.try_analyze(self.state["refined_idea"])
         return reviews
 
     def _generate_latex(self) -> str:

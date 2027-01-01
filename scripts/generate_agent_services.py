@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
 """
-Generate Docker Compose service entries for all registered Aetherion agents.
-Each agent becomes a separate microservice using the generic agent server.
+Makes a compose file where every agent is its own container.
+
+    python scripts/generate_agent_services.py > docker-compose.agents.yml
+    docker compose -f docker-compose.yml -f docker-compose.agents.yml up -d
 """
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from agents.colleges.all_colleges import AGENT_REGISTRY
 
-print("# Auto-generated agent microservices")
-print("# Run: python scripts/generate_agent_services.py >> docker-compose.yml")
-print()
+print("# Made by scripts/generate_agent_services.py, don't edit by hand")
+print("services:")
 
 for agent_name in sorted(AGENT_REGISTRY.keys()):
     service_name = agent_name.lower()
     print(f"  {service_name}:")
-    print(f"    build:")
-    print(f"      context: .")
-    print(f"      dockerfile: agents/services/Dockerfile.agent")
+    print("    build:")
+    print("      context: .")
+    print("      dockerfile: agents/services/Dockerfile.agent")
     print(f"    container_name: aetherion-{service_name}")
-    print(f"    environment:")
+    print("    environment:")
     print(f"      - AETHERION_AGENT={agent_name}")
-    print(f"      - OLLAMA_HOST=ollama:11434")
-    print(f"    restart: unless-stopped")
+    print("      - OLLAMA_HOST=http://ollama:11434")
+    print("    restart: unless-stopped")
     print()

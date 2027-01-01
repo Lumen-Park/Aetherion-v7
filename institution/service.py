@@ -29,8 +29,11 @@ class Mission(BaseModel):
 @app.post('/agents/{agent_id}/analyze')
 async def analyze(agent_id:str, body:Mission,user=Depends(require_role('operator'))):
     if agent_id not in ACTIVE:raise HTTPException(404,'Unknown agent')
+    async def run():
+        async with capacity:
+            return await run_specialist(agent_id,[{'role':'user','content':body.goal}],tokens)
     try:
-        async with asyncio.timeout(120), capacity:
-            result=await run_specialist(agent_id,[{'role':'user','content':body.goal}],tokens)
-    except (RuntimeError,TimeoutError,httpx.HTTPError):raise HTTPException(503,'Specialist could not complete. Check the model service.')
+        # asyncio.timeout() would be nicer but needs Python 3.11
+        result=await asyncio.wait_for(run(),120)
+    except (RuntimeError,asyncio.TimeoutError,httpx.HTTPError):raise HTTPException(503,'Specialist could not complete. Check the model service.')
     return {'agent_id':agent_id,'content':result,'advisory':True}

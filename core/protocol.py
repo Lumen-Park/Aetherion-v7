@@ -16,6 +16,8 @@ from dataclasses import asdict, dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
+import httpx
+
 try:
     import ollama  # noqa: F401
 
@@ -123,12 +125,15 @@ def _extract_json_array(text: str) -> str:
 class LLMWrapper:
     """Unified interface to Ollama with confidence scoring and source comparison."""
 
+    PING_CACHE_SECONDS = 5
+
     def __init__(self, model: str = None, temperature: float = 0.7):
         self.model = model or os.getenv("OLLAMA_MODEL", "llama3")
         self.temperature = temperature
         self.host = os.getenv("OLLAMA_HOST", "http://localhost:11434")
         self._client = None
-        self._available = None
+        self._checked_at = 0.0
+        self._online = False
         self._lock = threading.Lock()
         self._logger = None
 
@@ -141,30 +146,39 @@ class LLMWrapper:
 
     @property
     def client(self):
+        """Ollama client, or None when we are in test mode / not installed."""
+        if os.getenv("AETHERION_TEST_MODE") == "true" or not OLLAMA_AVAILABLE:
+            return None
         with self._lock:
             if self._client is None:
-                if os.getenv("AETHERION_TEST_MODE") == "true":
-                    self._available = True  # Pretend available in test mode
-                    return None
-                if not OLLAMA_AVAILABLE:
-                    self._available = False
-                    return None
-                try:
-                    import ollama as ollama_module
-
-                    self._client = ollama_module
-                    # Don't call list() here as it might fail due to host issues
-                    self._available = True
-                except Exception as e:
-                    self._available = False
-                    self._get_logger().warning(f"Ollama not accessible: {e}")
+                self._client = ollama.Client(host=self.host)
             return self._client
 
     @property
-    def available(self):
-        if self._available is None:
-            _ = self.client
-        return self._available
+    def available(self) -> bool:
+        """
+        True if we can really talk to Ollama (test mode counts as yes).
+        The answer is cached for a few seconds so we don't spam the server.
+        """
+        if os.getenv("AETHERION_TEST_MODE") == "true":
+            return True
+        if self.client is None:
+            return False
+        if time.time() - self._checked_at > self.PING_CACHE_SECONDS:
+            try:
+                httpx.get(
+                    self._base_url() + "/api/tags", timeout=3
+                ).raise_for_status()
+                self._online = True
+            except Exception as e:
+                self._online = False
+                self._get_logger().warning(f"Ollama not reachable: {e}")
+            self._checked_at = time.time()
+        return self._online
+
+    def _base_url(self) -> str:
+        host = self.host if "://" in self.host else f"http://{self.host}"
+        return host.rstrip("/")
 
     def generate(
         self,
@@ -173,7 +187,7 @@ class LLMWrapper:
         model: Optional[str] = None,
         temperature: Optional[float] = None,
     ) -> Dict[str, Any]:
-        if not self.available:
+        if not self.available or self.client is None:
             return self._mock_response(prompt)
 
         model_name = model or self.model
@@ -265,7 +279,7 @@ class LLMWrapper:
     def chat(
         self, messages: List[Dict[str, str]], model: Optional[str] = None
     ) -> Dict[str, Any]:
-        if not self.available:
+        if not self.available or self.client is None:
             return self._mock_response(messages[-1]["content"])
         model_name = model or self.model
         try:
@@ -296,45 +310,37 @@ class LLMWrapper:
 
 
 class StrictLLMWrapper(LLMWrapper):
-    """LLM wrapper that enforces structured output via Ollama tool-calling."""
+    """LLM wrapper that makes Ollama answer with JSON matching a schema."""
 
     def generate_structured(
         self, prompt: str, schema: Dict, system: str = None
     ) -> Dict:
-        tool = {
-            "type": "function",
-            "function": {
-                "name": "respond_with_structured_output",
-                "description": "Provide response in the exact required format",
-                "parameters": schema,
-            },
-        }
+        if not self.available or self.client is None:
+            raise RuntimeError(f"Ollama is not running at {self.host}")
 
         messages = []
         if system:
             messages.append({"role": "system", "content": system})
         messages.append({"role": "user", "content": prompt})
 
+        # format=schema works on every model, tool calling does not (llama3!)
         response = self.client.chat(
-            model=self.model,
-            messages=messages,
-            tools=[tool],
-            tool_choice={
-                "type": "function",
-                "function": {"name": "respond_with_structured_output"},
-            },
+            model=self.model, messages=messages, format=schema
         )
+        content = response["message"]["content"]
+        try:
+            data = json.loads(_extract_json_object(content))
+        except ValueError as e:
+            raise ValueError("LLM did not produce structured output") from e
 
-        if response["message"].get("tool_calls"):
-            tool_call = response["message"]["tool_calls"][0]
-            return {
-                "data": tool_call["function"]["arguments"],
-                "confidence": self._estimate_confidence(
-                    response["message"].get("content", "")
-                ),
-                "model": self.model,
-            }
-        raise ValueError("LLM did not produce structured output")
+        missing = [k for k in schema.get("required", []) if k not in data]
+        if missing:
+            raise ValueError(f"LLM answer is missing fields: {missing}")
+        return {
+            "data": data,
+            "confidence": self._estimate_confidence(content),
+            "model": self.model,
+        }
 
 
 class ToolEnabledLLMWrapper(StrictLLMWrapper):
@@ -377,14 +383,15 @@ class ToolEnabledLLMWrapper(StrictLLMWrapper):
             model=self.model,
             messages=messages,
             tools=tools_schema,
-            tool_choice="auto",
         )
 
         if response["message"].get("tool_calls"):
             tool_results = []
             for tool_call in response["message"]["tool_calls"]:
                 func_name = tool_call["function"]["name"]
-                args = json.loads(tool_call["function"]["arguments"])
+                args = tool_call["function"]["arguments"]
+                if isinstance(args, str):
+                    args = json.loads(args)
                 if func_name in self.tools:
                     result = self.tools[func_name]["func"](**args)
                     tool_results.append({"name": func_name, "result": result})

@@ -3,7 +3,6 @@ Aetherion Academic Colleges – 70+ domain experts.
 Lazy-loaded and selected by the Curator.
 """
 
-import inspect
 from typing import Dict, List, Optional, Type
 
 from agents.colleges.base import CollegeAgent
@@ -674,8 +673,9 @@ class PythonDataAnalystAgent(CollegeAgent):
         sandbox = SandboxExecutor()
 
         if data:
+            # repr() handles quotes inside the data for us
             code = (
-                f"import json\ndata = json.loads('{json.dumps(data)}')\n"
+                f"import json\ndata = json.loads({json.dumps(data)!r})\n"
                 + code
             )
 
@@ -880,11 +880,11 @@ AGENT_REGISTRY: Dict[str, Type[CollegeAgent]] = {}
 
 def _register_agents():
     """Automatically register all CollegeAgent subclasses."""
-    for name, obj in inspect.getmembers(inspect.currentframe().f_globals):
+    for obj in list(globals().values()):
         if (
-            inspect.isclass(obj)
+            isinstance(obj, type)
             and issubclass(obj, CollegeAgent)
-            and obj != CollegeAgent
+            and obj is not CollegeAgent
         ):
             AGENT_REGISTRY[obj.__name__] = obj
 
