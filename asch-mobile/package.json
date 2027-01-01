@@ -32,5 +32,10 @@
     "react-native-screens": "~4.26.0",
     "react-native-svg": "15.15.4",
     "react-native-web": "~0.21.0"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "glob": "^15.0.21",
+    "minimatch": "^11.0.33"
   }
 }
