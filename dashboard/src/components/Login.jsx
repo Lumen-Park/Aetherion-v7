@@ -202,6 +202,26 @@ export default function Login({ onLogin }) {
       alive = false;
     };
   }, []);
+  const [localMode, setLocalMode] = useState(false);
+  useEffect(() => {
+    // the server says if it runs without accounts (just you, on your machine)
+    authAPI
+      .providers()
+      .then(({ data }) => setLocalMode(data.auth_required === false))
+      .catch(() => {});
+  }, []);
+  const openLocal = async () => {
+    try {
+      const { data } = await authAPI.login({});
+      callback.current({
+        token: data.access_token,
+        workspace: "personal",
+        remember: false,
+      });
+    } catch (e) {
+      setError(e.response?.data?.detail || "Unable to reach the server.");
+    }
+  };
   const requestCode = async (target) => {
     const { error } = await identity.auth.signInWithOtp({
       ...target,
@@ -633,7 +653,12 @@ export default function Login({ onLogin }) {
                 </button>
               </div>
             )}
-            {!identity && (
+            {localMode && (
+              <button type="button" className="gl-demo" onClick={openLocal}>
+                Continue on this computer <ArrowUpRight size={14} />
+              </button>
+            )}
+            {!identity && !localMode && (
               <p className="gl-setup">
                 <i /> Account access awaits provider setup.
               </p>

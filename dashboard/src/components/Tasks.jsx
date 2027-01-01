@@ -20,7 +20,7 @@ function Tasks() {
       setProgress(null);
       pollStatus(res.data.task_id);
     } catch (err) {
-      alert('Failed to submit task');
+      setStatus({ status: 'not started', result: err.response?.data?.detail || 'Could not reach the server.' });
       setLoading(false);
     }
   };
@@ -86,7 +86,7 @@ function Tasks() {
             ></div>
           </div>
           <p className="text-sm text-slate-300">
-            Estimated remaining: {Math.round(progress.estimated_remaining)} seconds
+            {loading ? `Estimated remaining: ${Math.round(progress.estimated_remaining)} seconds` : 'Finished.'}
           </p>
         </div>
       )}
