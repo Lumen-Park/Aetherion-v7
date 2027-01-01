@@ -69,6 +69,22 @@ export const networkAPI = {
   delete: (path) => apiClient.delete(`/network${path}`),
 };
 
+// tests between groups, see api/routers/blind.py
+export const blindAPI = {
+  overview: () => apiClient.get("/blind"),
+  rename: (name) => apiClient.put("/blind/name", { name }),
+  addGroup: (card) => apiClient.post("/blind/groups", { card }),
+  removeGroup: (key) => apiClient.delete(`/blind/groups/${key}`),
+  newClaim: (claim) => apiClient.post("/blind/claims", claim),
+  one: (id) => apiClient.get(`/blind/claims/${id}`),
+  lock: (id, answer) => apiClient.post(`/blind/claims/${id}/lock`, answer),
+  close: (id) => apiClient.post(`/blind/claims/${id}/close`),
+  share: (id, what) => apiClient.post(`/blind/claims/${id}/share`, what),
+  file: (id) => apiClient.get(`/blind/claims/${id}/file`),
+  takeFile: (data) => apiClient.post("/blind/file", data),
+  exchange: () => apiClient.post("/blind/exchange"),
+};
+
 // where the phone app can reach this server
 export const phoneAPI = { address: () => apiClient.get("/phone") };
 

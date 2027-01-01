@@ -46,6 +46,24 @@
   color: var(--ink);
   background: var(--raised);
 }
+.blind-meter {
+  display: flex;
+  gap: 4px;
+  max-width: 420px;
+}
+.blind-meter i {
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--empty) 35%, transparent);
+  border-radius: 5px;
+}
+.blind-meter b {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.6s;
+}
 @media (max-width: 899px) {
   .net-tabs {
     gap: 17px;

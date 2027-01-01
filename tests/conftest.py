@@ -13,6 +13,9 @@ os.environ["ASCH_AUDIT_LOG_PATH"] = os.path.join(
 os.environ["ASCH_IDENTITY_DB"] = os.path.join(
     tempfile.mkdtemp(prefix="asch_identity_"), "identity.sqlite3"
 )
+os.environ["ASCH_BLIND_DB"] = os.path.join(
+    tempfile.mkdtemp(prefix="asch_blind_"), "blind.sqlite3"
+)
 for name in (
     "OLLAMA_MODEL",
     "OLLAMA_HOST",

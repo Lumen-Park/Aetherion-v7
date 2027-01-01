@@ -22,6 +22,7 @@ from api.routers import (
     agent_catalog,
     agents,
     auth,
+    blind,
     compliance,
     constitution,
     conversations,
@@ -153,6 +154,7 @@ app.include_router(compliance.router, prefix="/api", tags=["Compliance"])
 app.include_router(conversations.router, prefix="/api", tags=["Conversations"])
 app.include_router(institution.router, prefix="/api", tags=["Institution"])
 app.include_router(network.router, prefix="/api", tags=["Network"])
+app.include_router(blind.router, prefix="/api", tags=["Blind checks"])
 app.include_router(metrics_router, prefix="/api", tags=["Metrics"])
 
 # the real chat + judge panel review endpoints the workspace page talks to

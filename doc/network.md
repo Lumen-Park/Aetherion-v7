@@ -98,7 +98,8 @@ private rooms. Keep patient data out.
 
 ## Planned, not built
 
-- Two servers that share a room, so it's really federated
+- Two servers that share a room. Two servers can already do
+  [blind checks](blind-checks.md) together
 - Checked identities, and sign-in with ORCID or a university
 - University and partnership rooms
 - Membership levels, moderators, appeals and a council

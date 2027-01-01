@@ -26,6 +26,8 @@ def options(**changes):
         ({"host": "localhost"}, False, False),
         ({"host": "0.0.0.0"}, False, True),
         ({"host": "192.168.1.5"}, False, True),
+        ({"host": "127.0.0.2"}, False, False),
+        ({"host": "127.example.com"}, False, True),
         ({"host": "0.0.0.0"}, True, False),
         ({"host": "0.0.0.0", "without_login": True}, False, False),
         ({"anywhere": True}, False, True),

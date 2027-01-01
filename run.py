@@ -10,6 +10,7 @@ Starts everything: the API, the dashboard and (if Redis is running) a worker.
 """
 
 import argparse
+import ipaddress
 import os
 import shutil
 import subprocess
@@ -49,7 +50,12 @@ def start_worker():
 
 
 def is_local(host: str) -> bool:
-    return host in ("localhost", "::1") or host.startswith("127.")
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False  # a name like 127.example.com can be anywhere
 
 
 def has_to_knock(args, login_is_on: bool) -> bool:

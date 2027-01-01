@@ -1,0 +1,36 @@
+name: Test a claim with us
+description: Be a group in a blind check, or look for one.
+title: "Blind check: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One person is enough for a group. The first open claim is [doc/first-blind-check.md](https://github.com/Lumen-Park/Asch/blob/main/doc/first-blind-check.md).
+
+        This page is public. Don't write your results here before both groups have locked their answers. Don't write your phone number, home address or school. If your Asch server has an address, it's in your group card, so don't post the card here.
+  - type: input
+    id: group
+    attributes:
+      label: Your group's name
+      description: It doesn't have to be your real name.
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: Which claim?
+      value: The first blind check, covered cups.
+    validations:
+      required: true
+  - type: textarea
+    id: known
+    attributes:
+      label: Do you share something with the other group already?
+      description: People, data, code or money. "Nothing I know of" is a fine answer.
+  - type: checkboxes
+    id: ready
+    attributes:
+      label: Before you send
+      options:
+        - label: I won't post my results before both answers are locked.
+          required: true
