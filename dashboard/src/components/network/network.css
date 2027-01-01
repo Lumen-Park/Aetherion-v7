@@ -1,0 +1,101 @@
+.net-tabs {
+  display: flex;
+  gap: 22px;
+  margin: -14px 0 34px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+.net-tabs a {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.net-tabs a:hover,
+.net-tabs a.active {
+  color: var(--ink);
+}
+.net-tabs a.active {
+  border-color: var(--ink);
+}
+.net-tabs b {
+  min-width: 20px;
+  padding: 0 6px;
+  color: var(--deep);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  background: var(--ink);
+  border-radius: 10px;
+}
+.net-choice {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.net-choice button {
+  min-height: 42px;
+  padding: 0 16px;
+  color: var(--muted);
+}
+.net-choice button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--raised);
+}
+@media (max-width: 899px) {
+  .net-tabs {
+    gap: 17px;
+  }
+}
+/* feather blue means somebody disagrees */
+.net-objection {
+  box-shadow: inset 3px 0 var(--feather);
+}
+.net-ai {
+  padding: 1px 7px;
+  color: var(--muted);
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.net-quiet .btn-secondary {
+  min-height: 32px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  border: 0;
+}
+.net-text {
+  max-width: 72ch;
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.net-text > * + * {
+  margin-top: 0.9em;
+}
+.net-text :is(h1, h2, h3) {
+  font: 400 21px/1.3 var(--display);
+}
+.net-text :is(ul, ol) {
+  padding-left: 1.4em;
+  list-style: revert;
+}
+.net-text a {
+  text-decoration: underline;
+}
+.net-text pre {
+  padding: 14px;
+  overflow-x: auto;
+  background: var(--deep);
+  border-radius: 6px;
+}
+.net-text blockquote {
+  padding-left: 1em;
+  color: var(--muted);
+  border-left: 2px solid var(--line);
+}

@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { identity } from "./api/identity";
 import { clearToken, getToken, PUBLIC_DEMO, saveToken } from "./api/session";
+import { LoadingState } from "./components/AsyncState";
 import Agents from "./components/Agents";
 import BootScreen from "./components/BootScreen";
 import Constitution from "./components/Constitution";
@@ -15,6 +16,7 @@ import useWorkspacePreferences from "./hooks/useWorkspacePreferences";
 import "./components/workspace-settings.css";
 
 // the chat is half of the whole app, so only load it when it's opened
+const Network = lazy(() => import("./components/network/Network"));
 const Workspace = lazy(() => import("./components/Workspace"));
 
 export default function App() {
@@ -76,6 +78,14 @@ export default function App() {
           >
             <Route path="/" element={<Dashboard />} />
             <Route path="/workspace" element={chat} />
+            <Route
+              path="/network/*"
+              element={
+                <Suspense fallback={<LoadingState />}>
+                  <Network />
+                </Suspense>
+              }
+            />
             <Route path="/tasks" element={<Tasks />} />
             <Route path="/tasks/:id" element={<TaskDetails />} />
             <Route path="/judge-panel" element={<Council />} />

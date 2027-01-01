@@ -59,6 +59,14 @@ export const agentsAPI = {
     apiClient.put(`/agent-catalog/${getWorkspace()}`, { agents }),
 };
 
+// everything under /network; see api/routers/network.py for the list
+export const networkAPI = {
+  get: (path, params) => apiClient.get(`/network${path}`, { params }),
+  post: (path, body = {}) => apiClient.post(`/network${path}`, body),
+  put: (path, body = {}) => apiClient.put(`/network${path}`, body),
+  delete: (path) => apiClient.delete(`/network${path}`),
+};
+
 export const councilAPI = {
   stats: () => apiClient.get("/council/stats"),
   rules: () => apiClient.get(`/constitution/${getWorkspace()}`),
