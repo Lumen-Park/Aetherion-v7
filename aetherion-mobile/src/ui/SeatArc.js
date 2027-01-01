@@ -1,0 +1,75 @@
+import React, { useEffect, useRef } from 'react';
+import { Animated } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { seatPaths, VIEW_BOX, YOU } from '../seats';
+import { colors } from '../theme';
+import { VERDICTS } from '../words';
+
+const RATIO = 56.5 / 90;
+
+/** The logo. */
+export function BrandMark({ size = 120 }) {
+  return (
+    <Svg viewBox={VIEW_BOX} width={size} height={size * RATIO}>
+      {seatPaths().map((path) => (
+        <Path key={path} d={path} fill={colors.ink} />
+      ))}
+      <Circle {...YOU} fill={colors.brass} />
+    </Svg>
+  );
+}
+
+function NextSeat({ path, size }) {
+  const light = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const step = (toValue) =>
+      Animated.timing(light, { toValue, duration: 700, useNativeDriver: true });
+    const loop = Animated.loop(Animated.sequence([step(1), step(0)]));
+    loop.start();
+    return () => loop.stop();
+  }, [light]);
+  return (
+    <Animated.View style={{ position: 'absolute', opacity: light }}>
+      <Svg viewBox={VIEW_BOX} width={size} height={size * RATIO}>
+        <Path d={path} fill={colors.empty} />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+/** The council around you. Seats get a colour when their judge voted. */
+export default function SeatArc({ session, size = 300 }) {
+  const { judges = [], votes = [], verdict } = session || {};
+  const seats = seatPaths(judges.length || 7);
+  const next = session && !verdict && seats[votes.length];
+  return (
+    <Animated.View
+      accessible
+      accessibilityLabel={`${votes.length} of ${seats.length} judges voted`}
+      style={{ alignSelf: 'center', width: size, height: size * RATIO }}
+    >
+      {next && <NextSeat path={next} size={size} />}
+      <Svg viewBox={VIEW_BOX} width={size} height={size * RATIO}>
+        {seats.map((path, i) => {
+          const vote = votes.find((v) => v.agent === judges[i]);
+          const color = VERDICTS[vote?.verdict]?.color;
+          return (
+            <Path
+              key={path}
+              d={path}
+              fill={color || 'transparent'}
+              stroke={color ? 'none' : colors.empty}
+              strokeWidth={0.5}
+            />
+          );
+        })}
+        <Circle
+          {...YOU}
+          fill={verdict ? colors.brass : 'transparent'}
+          stroke={colors.brass}
+          strokeWidth={0.6}
+        />
+      </Svg>
+    </Animated.View>
+  );
+}

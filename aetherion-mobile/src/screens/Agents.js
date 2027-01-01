@@ -1,34 +1,106 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, ActivityIndicator, Pressable } from 'react-native';
-import { agentsAPI } from '../api/client';
-import { GlassCard, Screen, theme } from '../ui/AetherionUI';
+import React, { useState } from 'react';
+import { SectionList, Switch, View } from 'react-native';
+import { api } from '../api/client';
+import { useLoad } from '../hooks';
+import { colors } from '../theme';
+import { Field, Loading, Screen, styles, Text } from '../ui';
+import { niceName } from '../words';
 
 export default function Agents() {
-  const [agents, setAgents] = useState([]);
-  const [state, setState] = useState('loading');
+  const { data, error, reload, setData } = useLoad(api.agents);
+  const [search, setSearch] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState('');
+  if (!data)
+    return (
+      <Screen error={error} onRefresh={reload}>
+        {!error && <Loading />}
+      </Screen>
+    );
 
-  const loadAgents = () => { setState('loading'); agentsAPI.list().then((res) => { setAgents(res.data.agents); setState('ready'); }).catch(() => setState('error')); };
-  useEffect(loadAgents, []);
-  if (state === 'loading') return <Screen><ActivityIndicator style={styles.loader} color={theme.cyan} /></Screen>;
-  if (state === 'error') return <Screen><View style={styles.message}><Text style={styles.messageTitle}>Roster unavailable</Text><Text style={styles.messageCopy}>Check your connection and try again.</Text><Pressable onPress={loadAgents} style={styles.retry}><Text style={styles.retryText}>RETRY</Text></Pressable></View></Screen>;
+  const { agents, canEdit } = data;
+  const words = search.trim().toLowerCase();
+  const sections = {};
+  for (const agent of agents) {
+    const text = `${agent.name} ${agent.college} ${agent.expertise}`;
+    if (text.toLowerCase().includes(words))
+      (sections[agent.college] ||= []).push(agent);
+  }
+
+  const toggle = async (name, enabled) => {
+    const changed = agents.map((a) =>
+      a.name === name ? { ...a, enabled } : a,
+    );
+    setData({ ...data, agents: changed });
+    setSaving(true);
+    setProblem('');
+    try {
+      await api.saveAgents(
+        Object.fromEntries(changed.map((a) => [a.name, a.enabled])),
+      );
+    } catch (failed) {
+      setData(data);
+      setProblem(`Not saved. ${failed.message}`);
+    }
+    setSaving(false);
+  };
 
   return (
-    <Screen><FlatList contentContainerStyle={styles.list}
-      data={agents}
-      keyExtractor={(item) => item.name}
-      renderItem={({ item }) => (
-        <GlassCard style={styles.item}>
-          <Text style={styles.name}>{item.name}</Text>
-          <Text style={styles.college}>{item.college}</Text>
-          <Text>{item.expertise}</Text>
-        </GlassCard>
+    <SectionList
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      stickySectionHeadersEnabled={false}
+      sections={Object.entries(sections)
+        .sort()
+        .map(([title, members]) => ({ title, data: members }))}
+      keyExtractor={(agent) => agent.name}
+      ListHeaderComponent={
+        <>
+          <Field
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search by name or skill"
+            accessibilityLabel="Search agents"
+            autoCorrect={false}
+          />
+          <Text kind="muted" style={{ marginTop: 12 }}>
+            {canEdit
+              ? 'New tasks only use the agents that are on.'
+              : 'An admin can switch these on and off.'}
+          </Text>
+          {problem ? (
+            <Text style={[styles.error, { marginTop: 12 }]}>{problem}</Text>
+          ) : null}
+        </>
+      }
+      ListEmptyComponent={
+        <Text style={{ marginTop: 24 }}>No agent matches "{search}".</Text>
+      }
+      renderSectionHeader={({ section }) => (
+        <Text kind="heading" style={{ marginTop: 28, marginBottom: 8 }}>
+          {section.title}
+        </Text>
       )}
-    /></Screen>
+      renderItem={({ item }) => (
+        <View style={styles.row}>
+          <View style={{ flex: 1 }}>
+            <Text kind="bold">{niceName(item.name)}</Text>
+            <Text kind="small">{item.expertise}</Text>
+          </View>
+          {canEdit && (
+            <Switch
+              accessibilityLabel={niceName(item.name)}
+              value={item.enabled}
+              disabled={saving}
+              onValueChange={(value) => toggle(item.name, value)}
+              trackColor={{ false: colors.line, true: colors.yes }}
+              thumbColor={colors.ink}
+              activeThumbColor={colors.ink}
+            />
+          )}
+        </View>
+      )}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  list: { paddingVertical: 20 }, item: { marginBottom: 12 },
-  name: { fontWeight: 'bold', fontSize: 16, color: theme.text }, loader: { marginTop: 50 }, message: { margin: 20, marginTop: 40, padding: 22, borderRadius: 22, backgroundColor: 'rgba(20,34,57,.82)', borderWidth: 1, borderColor: theme.line }, messageTitle: { color: theme.text, fontSize: 19, fontWeight: '800' }, messageCopy: { color: theme.muted, marginTop: 8 }, retry: { marginTop: 18, alignSelf: 'flex-start', backgroundColor: theme.indigo, paddingHorizontal: 16, paddingVertical: 11, borderRadius: 12 }, retryText: { color: '#fff', fontSize: 12, fontWeight: '800' },
-  college: { color: theme.cyan, marginVertical: 4 },
-});

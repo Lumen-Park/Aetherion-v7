@@ -1,0 +1,62 @@
+import { colors } from './theme';
+
+// What the server calls things, in words for people.
+export const VERDICTS = {
+  approve: { label: 'Approve', color: colors.yes },
+  revision: { label: 'Needs changes', color: colors.maybe },
+  reject: { label: 'Reject', color: colors.no },
+  abstain: { label: 'No opinion', color: '#6d877e' },
+  APPROVED: { label: 'Approved' },
+  REVISION: { label: 'Needs changes' },
+  REJECTED: { label: 'Rejected' },
+};
+
+export const MODES = {
+  pipeline: 'Build something',
+  lab: 'Research a question',
+  invent: 'Work out an invention',
+};
+
+export const STATUS = {
+  queued: { label: 'Waiting for a worker', color: colors.muted },
+  running: { label: 'Working', color: colors.ink },
+  review: { label: 'Needs your decision', color: colors.brass },
+  approved: { label: 'Accepted', color: colors.yes },
+  rejected: { label: 'Rejected', color: colors.no },
+  failed: { label: 'Failed', color: colors.no },
+};
+
+const STEPS = {
+  REFINING: 'Making the goal clearer',
+  CURATING: 'Picking experts',
+  RESEARCHING: 'Experts are researching',
+  DEVELOPING: 'Writing a first version',
+  REVIEWING: 'A partner reviews it',
+  TESTING: 'Running the tests',
+  SANITIZING: 'Cleaning up',
+  FORENSICS: 'Looking for problems',
+  EDGE_CASES: 'Checking edge cases',
+  EVALUATING: 'Scoring the result',
+  COUNCIL: 'The council is voting',
+};
+
+export const isActive = (task) =>
+  task?.status === 'queued' || task?.status === 'running';
+
+export const stepText = (task) =>
+  (task.status === 'running' && STEPS[task.state]) ||
+  STATUS[task.status]?.label ||
+  task.status;
+
+export const niceName = (name) =>
+  name.replace(/Agent$/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
+
+export function sessionText(session) {
+  if (!session) return "The council hasn't met yet";
+  const { judges, votes, verdict } = session;
+  if (!verdict) return `${votes.length} of ${judges.length} judges voted`;
+  const label = VERDICTS[verdict.verdict]?.label || verdict.verdict;
+  return verdict.score == null
+    ? label
+    : `${label} with ${verdict.score.toFixed(1)} out of 10`;
+}

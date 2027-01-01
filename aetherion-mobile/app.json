@@ -2,29 +2,44 @@
   "expo": {
     "name": "Aetherion",
     "slug": "aetherion-mobile",
-    "version": "1.0.0",
-    "orientation": "portrait",
+    "version": "3.4.0",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "splash": {
-      "image": "./assets/Splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#07111f"
-    },
-    "assetBundlePatterns": ["**/*"],
+    "backgroundColor": "#10231f",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.aetherion.mobile"
+      "bundleIdentifier": "com.aetherion.mobile",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "To reach the Aetherion server on your computer.",
+        "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true }
+      }
     },
     "android": {
+      "package": "com.aetherion.mobile",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#07111f"
-      },
-      "package": "com.aetherion.mobile"
+        "monochromeImage": "./assets/monochrome-icon.png",
+        "backgroundColor": "#10231f"
+      }
     },
-    "extra": {
-      "serverUrl": "http://localhost:8000"
-    }
+    "web": { "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "backgroundColor": "#10231f"
+        }
+      ],
+      [
+        "expo-build-properties",
+        { "android": { "usesCleartextTraffic": true } }
+      ]
+    ]
   }
 }

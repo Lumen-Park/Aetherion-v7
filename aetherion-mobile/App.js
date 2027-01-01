@@ -1,42 +1,126 @@
-import React, { useState, useEffect } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
-import { NavigationContainer } from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
+import { Marcellus_400Regular } from '@expo-google-fonts/marcellus/400Regular';
+import { AlbertSans_400Regular } from '@expo-google-fonts/albert-sans/400Regular';
+import { AlbertSans_600SemiBold } from '@expo-google-fonts/albert-sans/600SemiBold';
+import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import LoginScreen from './src/screens/Login';
-import DashboardScreen from './src/screens/Dashboard';
-import TaskScreen from './src/screens/Task';
-import AgentsScreen from './src/screens/Agents';
-import CouncilScreen from './src/screens/Council';
-import OverrideScreen from './src/screens/Override';
-import { theme } from './src/ui/AetherionUI';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
+import Feather from '@expo/vector-icons/Feather';
+import { restore, whenSignedOut } from './src/api/client';
+import Agents from './src/screens/Agents';
+import Connect from './src/screens/Connect';
+import Council from './src/screens/Council';
+import Overview from './src/screens/Overview';
+import Task from './src/screens/Task';
+import Tasks from './src/screens/Tasks';
+import { colors, fonts } from './src/theme';
 
+SplashScreen.preventAutoHideAsync();
+
+const Tabs = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-export default function App() {
-  const [isAuth, setIsAuth] = useState(false);
-  const [booting, setBooting] = useState(true);
-  useEffect(() => { SecureStore.getItemAsync('aetherion_token').then((token) => setIsAuth(Boolean(token))).finally(() => setBooting(false)); }, []);
+const theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: colors.ink,
+    background: colors.table,
+    card: colors.deep,
+    text: colors.ink,
+    border: colors.line,
+  },
+};
 
-  if (booting) return <View style={{ flex: 1, backgroundColor: theme.bg, alignItems: 'center', justifyContent: 'center', gap: 14 }}><ActivityIndicator color={theme.cyan} /><Text style={{ color: theme.muted, fontWeight: '700' }}>Preparing workspace…</Text></View>;
+const header = {
+  headerStyle: { backgroundColor: colors.table },
+  headerTitleStyle: { fontFamily: fonts.title, fontSize: 22 },
+  headerShadowVisible: false,
+};
 
+const tabs = [
+  ['Overview', Overview, 'home'],
+  ['Tasks', Tasks, 'check-square'],
+  ['Council', Council, 'award'],
+  ['Agents', Agents, 'users'],
+];
+
+function Home() {
+  const insets = useSafeAreaInsets();
   return (
-    <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: theme.bg }, headerTintColor: theme.text, headerTitleStyle: { fontWeight: '800' }, headerShadowVisible: false, contentStyle: { backgroundColor: theme.bg } }}>
-        {!isAuth ? (
-          <Stack.Screen name="Login" options={{ headerShown: false }}>
-            {(props) => <LoginScreen {...props} onLogin={() => setIsAuth(true)} />}
-          </Stack.Screen>
-        ) : (
-          <>
-            <Stack.Screen name="Dashboard" component={DashboardScreen} options={{ title: 'AETHERION' }} />
-            <Stack.Screen name="Task" component={TaskScreen} options={{ title: 'TASK PULSE' }} />
-            <Stack.Screen name="Agents" component={AgentsScreen} options={{ title: 'AGENT ROSTER' }} />
-            <Stack.Screen name="Council" component={CouncilScreen} options={{ title: 'COUNCIL' }} />
-            <Stack.Screen name="Override" component={OverrideScreen} options={{ title: 'OVERRIDE' }} />
-          </>
-        )}
-      </Stack.Navigator>
-    </NavigationContainer>
+    <Tabs.Navigator
+      screenOptions={{
+        ...header,
+        tabBarInactiveTintColor: colors.muted,
+        tabBarLabelStyle: {
+          fontFamily: fonts.body,
+          fontSize: 12,
+          lineHeight: 15,
+        },
+        tabBarStyle: { height: 58 + insets.bottom },
+      }}
+    >
+      {tabs.map(([name, component, icon]) => (
+        <Tabs.Screen
+          key={name}
+          name={name}
+          component={component}
+          options={{
+            tabBarIcon: ({ color }) => (
+              <Feather name={icon} size={21} color={color} />
+            ),
+          }}
+        />
+      ))}
+    </Tabs.Navigator>
+  );
+}
+
+export default function App() {
+  const [signedIn, setSignedIn] = useState(null); // null = still looking
+  const [fontsReady, fontError] = useFonts({
+    Marcellus_400Regular,
+    AlbertSans_400Regular,
+    AlbertSans_600SemiBold,
+  });
+  const ready = signedIn !== null && (fontsReady || fontError);
+
+  useEffect(() => {
+    whenSignedOut(() => setSignedIn(false));
+    restore()
+      .then(setSignedIn)
+      .catch(() => setSignedIn(false));
+  }, []);
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="light" />
+      {signedIn ? (
+        <NavigationContainer theme={theme}>
+          <Stack.Navigator screenOptions={header}>
+            <Stack.Screen
+              name="Home"
+              component={Home}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen name="Task" component={Task} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      ) : (
+        <Connect onDone={() => setSignedIn(true)} />
+      )}
+    </SafeAreaProvider>
   );
 }
