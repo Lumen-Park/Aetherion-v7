@@ -74,9 +74,11 @@ reviews start in the browser or the desktop app.
   everyone sees that the check is missing.
 - What the agents wrote comes straight from your chat. Nobody types it in. The
   judges get the first 1,500 characters of each.
-- An AI can take one place per college, but only if its model passed
-  `evaluation/odd_judge.py solo`. None did yet, so the list in
-  `network/college_judges.py` is empty.
+- An AI can take one place per college, but only with a model that passed
+  `evaluation/odd_judge.py solo`. Those are `qwen3.5:9b` and `llama3.1:8b`, the
+  list is in `core/judge_models.py`. If you have both, it uses `qwen3.5:9b`,
+  because `llama3.1:8b` also objected to 24 of 50 right answers. It's always
+  marked as AI.
 - The judges are small models. They forget parts of long texts, so keep it short
   if you can.
 

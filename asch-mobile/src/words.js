@@ -6,7 +6,7 @@ export const VERDICTS = {
   reject: { label: 'Reject', color: 'no' },
   abstain: { label: 'No opinion', color: 'empty' },
   APPROVED: { label: 'Approved' },
-  REVISION: { label: 'Needs changes' },
+  REVISION_REQUIRED: { label: 'Needs changes' },
   REJECTED: { label: 'Rejected' },
 };
 
@@ -61,6 +61,13 @@ export function sessionText(session) {
   return verdict.score == null
     ? label
     : `${label} with ${verdict.score.toFixed(1)} out of 10`;
+}
+
+/** The one model everybody used, or '' if they didn't all use the same. */
+export function onlyModel(votes, judges) {
+  const [first, ...others] = new Set(votes.map((vote) => vote.model));
+  const everybody = judges.length > 1 && votes.length === judges.length;
+  return first && everybody && !others.length ? first : '';
 }
 
 // College reviews, the same words as dashboard/src/lib/colleges.js.

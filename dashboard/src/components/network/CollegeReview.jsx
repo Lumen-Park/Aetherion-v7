@@ -289,7 +289,8 @@ function FindPeople({ review, path, done }) {
         Fill the empty places in the list below.{" "}
         {review.ai_reviewer
           ? "An AI can take one place per college. It's always marked as AI."
-          : "AI can't help here yet, because no model passed our test."}
+          : "For an AI reviewer, install qwen3.5:9b in Ollama. It passed our test."}{" "}
+        {review.ai_note}
       </p>
       {review.ai_reviewer && (
         <button
@@ -365,6 +366,7 @@ function Place({ place, canFill, path, done }) {
           )}
         </span>
       </div>
+      {place.note && <p className="mt-1 text-sm text-muted">{place.note}</p>}
       {place.text && <Words className="mt-1">{place.text}</Words>}
       {open && (
         <div className="mt-3">
@@ -453,7 +455,7 @@ const Objection = ({ item }) => (
             <li key={answer.judge} className="border-t border-line py-3">
               <b className="font-semibold">{niceName(answer.judge)}</b>{" "}
               <span className="text-muted">
-                says it's {answer.holds ? "right" : "wrong"}
+                says it's {answer.holds ? "right" : "wrong"} ({answer.model})
               </span>
               <Words>{answer.text}</Words>
             </li>

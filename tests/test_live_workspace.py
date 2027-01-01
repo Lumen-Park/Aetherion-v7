@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from api.routers.conversations import get_store, owner_id
 from api.workspace import runtime
 from api.workspace_app import app
+from core import judge_models
 from core.auth import AuthManager
 
 
@@ -724,7 +725,10 @@ def test_response_timeout_preserves_partial_and_cleans_up_provider(
 
 
 def test_council_persists_seven_votes_and_security_veto(client, monkeypatch):
-    async def provider(messages):
+    asked = []
+
+    async def provider(messages, model=None):
+        asked.append(model)
         system = messages[0]["content"]
         if "panel judge" in system:
             judge = system.split("panel judge ", 1)[1].split(".", 1)[0]
@@ -740,6 +744,8 @@ def test_council_persists_seven_votes_and_security_veto(client, monkeypatch):
         yield "The judge panel reviewed the request and recorded its advisory verdict."
 
     monkeypatch.setattr(runtime, "tokens", provider)
+    judge_models.save({"AschPrime": "qwen3.5:9b"}, "boss")
+    monkeypatch.setenv("ASCH_CHAT_MODEL", "llama3:latest")
     cid = create(client)
     response = client.post(
         f"/api/conversations/{cid}/live",
@@ -757,6 +763,9 @@ def test_council_persists_seven_votes_and_security_veto(client, monkeypatch):
     assert council["decision"] == "reject"
     assert council["security_veto"] is True
     assert len(council["votes"]) == 7
+    used = [vote["model"] for vote in council["votes"]]
+    assert used == ["llama3"] * 6 + ["qwen3.5:9b"]
+    assert [model for model in asked if model] == ["qwen3.5:9b"]
     events = get_store().events(cid, 0)
     assert sum(event["event"] == "council.vote" for event in events) == 7
     assert any(event["event"] == "council.verdict" for event in events)

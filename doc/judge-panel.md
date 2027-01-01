@@ -32,6 +32,33 @@ Each judge returns a JSON vote with:
 - `confidence`: 0.0 to 1.0
 - `score`: 0.0 to 10.0
 
+### A model for each judge
+
+Normally all seven judges use `OLLAMA_MODEL`, so they can all miss the same
+mistake. An admin can pick another model for each judge in the chat under
+**Settings > Judges**. It counts for everyone on the server: tasks, chats and
+the network.
+
+- Every vote shows which model it came from, and the app warns you when all
+  judges used the same one.
+- The list shows what you have in Ollama. If a chosen model is gone, the panel
+  stops with an error. It never quietly uses a different model.
+- Chosen models don't get to "think" first, because then one vote can take
+  minutes. That's also how we tested them.
+- Two models passed our test so far, in January 2027 with 100 school science
+  questions, half of them answered wrong:
+
+| Model | Objected to wrong answers | Objected to right answers |
+|---|---|---|
+| `qwen3.5:9b` | 45 of 50 | 0 of 50 |
+| `llama3.1:8b` | 46 of 50 | 24 of 50 |
+
+That only says something about questions like these. We don't know yet if a
+mixed panel finds more mistakes than seven times the same model.
+
+The choice is saved in `workspaces/judge_models.json`, and every change in
+`workspaces/judge_models_audit.jsonl`.
+
 ### Security Veto
 
 If **Security** votes `REJECT` or `REVISION`, the entire output is **REJECTED** with score 0.0, regardless of other votes. This is an absolute, non‑negotiable safety boundary.

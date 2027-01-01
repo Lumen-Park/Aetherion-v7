@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional
 
 import psutil
 
+from core import judge_models
 from core.auth import AuthManager
 from core.memory import KnowledgeGraph
 from core.protocol import LLMWrapper
@@ -134,7 +135,8 @@ class MetaOrchestrator:
         if self._council is None:
             from agents.council.council import JudgePanel
 
-            self._council = JudgePanel(llm=self.llm)
+            rules = (self.workspace_constitution or {}).get("judges")
+            self._council = JudgePanel(self.llm, judge_models.ready(rules))
         return self._council
 
     def _get_curator(self):

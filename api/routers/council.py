@@ -6,8 +6,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, model_validator
 from typing import Dict, Any, List, Optional
 from core.workspace import InvalidWorkspaceId, WorkspaceManager, DEFAULT_CONSTITUTION
+from core.auth import AuthManager
 from api.dependencies import get_current_user, require_role
 from agents.council.council import JudgePanel
+from core import judge_models
 from core.protocol import LLMWrapper
 
 router = APIRouter(tags=["Judge panel"])
@@ -39,6 +41,10 @@ class PreviewRequest(BaseModel):
     constitution: Optional[Dict[str, Any]] = None
 
 
+class JudgeModels(BaseModel):
+    judges: Dict[str, str]
+
+
 class AuditEntry(BaseModel):
     timestamp: float
     operator: str
@@ -46,7 +52,7 @@ class AuditEntry(BaseModel):
     new: Dict[str, Any]
 
 
-# These two must stay above /{workspace_id}, or it swallows them
+# These must stay above /{workspace_id}, or it swallows them
 @router.get("/stats")
 def council_stats(user: dict = Depends(get_current_user)):
     """Totals over the latest judge panel verdicts."""
@@ -58,6 +64,38 @@ def council_stats(user: dict = Depends(get_current_user)):
 @router.get("/judges")
 def council_judges(user: dict = Depends(get_current_user)):
     return {"judges": list(DEFAULT_CONSTITUTION["judges"])}
+
+
+@router.get("/models")
+def get_judge_models(user: dict = Depends(get_current_user)):
+    """Which model each judge uses, and what else you could pick."""
+    chosen = judge_models.chosen()
+    return {
+        "default": judge_models.default_model(),
+        "judges": {name: chosen.get(name, "") for name in judge_models.JUDGES},
+        "installed": judge_models.installed(),
+        "passed": judge_models.PASSED,
+        "can_edit": AuthManager().authorize(user, "admin"),
+    }
+
+
+@router.put("/models")
+def save_judge_models(
+    update: JudgeModels, user: dict = Depends(require_role("admin"))
+):
+    """An empty name means the judge uses the normal model again."""
+    unknown = set(update.judges) - set(judge_models.JUDGES)
+    if unknown:
+        raise HTTPException(422, f"There is no judge {min(unknown)}")
+    models = {judge: name for judge, name in update.judges.items() if name}
+    here = judge_models.installed()
+    if models and here is None:
+        raise HTTPException(503, "Ollama isn't running, so I can't check it.")
+    gone = set(models.values()) - set(here or [])
+    if gone:
+        raise HTTPException(409, f"{min(gone)} isn't installed in Ollama.")
+    judge_models.save(models, user.get("sub", "unknown"))
+    return get_judge_models(user)
 
 
 @router.get("/{workspace_id}")
@@ -115,12 +153,16 @@ def preview_constitution(
     Returns the judge panel's verdict using the provided (or default) constitution.
     """
     constitution = request.constitution or DEFAULT_CONSTITUTION
+    try:
+        models = judge_models.ready(constitution["judges"])
+    except judge_models.ModelMissing as error:
+        raise HTTPException(status_code=409, detail=str(error))
     llm = LLMWrapper()
     if not llm.available:
         raise HTTPException(
             status_code=503, detail=f"Ollama is not running at {llm.host}"
         )
-    council = JudgePanel(llm=llm)
+    council = JudgePanel(llm, models)
 
     # Build weights from constitution
     weights = {

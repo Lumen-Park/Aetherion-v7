@@ -8,6 +8,13 @@ model. You can also run it yourself to click around the dashboard:
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+# the last one can't answer questions, so the app should never offer it
+MODELS = {
+    "llama3:latest": "llama",
+    "llama3.1:8b": "llama",
+    "qwen3.5:9b": "qwen35",
+    "nomic-embed-text:latest": "nomic-bert",
+}
 CODE = "```python\ndef add(a, b):\n    return a + b\n\nprint(add(2, 3))\n```"
 
 
@@ -23,6 +30,9 @@ def answer(prompt: str, wants_schema: bool, system: str = "") -> str:
     if "on the Asch judge panel" in prompt:
         vote = {"verdict": "approve", "confidence": 0.9, "score": 9}
         return json.dumps({**vote, "reasoning": "Simple and correct."})
+    if "You check other people's work" in prompt:
+        review = {"holds_up": "yes", "text": "I checked it, it adds up."}
+        return json.dumps(review)
     if "You are the Curator" in prompt:
         return '["MathematicianAgent", "StatisticianAgent"]'
     if "Refine this vague goal" in prompt:
@@ -50,7 +60,11 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        self._send({"models": [{"name": "llama3", "model": "llama3"}]})
+        models = [
+            {"name": name, "model": name, "details": {"family": family}}
+            for name, family in MODELS.items()
+        ]
+        self._send({"models": models})
 
     def do_POST(self):
         size = int(self.headers["Content-Length"])

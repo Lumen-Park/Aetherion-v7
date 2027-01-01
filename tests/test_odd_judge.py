@@ -14,7 +14,7 @@ class FakeLLM:
     def __init__(self):
         self.calls = []
 
-    def generate(self, prompt, model=None):
+    def generate(self, prompt, model=None, **_):
         self.calls.append(model)
         verdict = "reject" if model == "qwen" else "approve"
         return {"content": json.dumps({"verdict": verdict, "score": 3})}

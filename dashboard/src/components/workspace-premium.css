@@ -2560,6 +2560,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.aw-live-vote-list i {
+  margin-left: 4px;
+  color: var(--muted);
+  font-style: normal;
+  font-weight: 400;
+}
 .aw-live-vote-list span {
   font-size: 12px;
   letter-spacing: normal;

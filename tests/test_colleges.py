@@ -7,6 +7,7 @@ import pytest
 from test_network import Person, server  # noqa: F401
 
 from api.routers.conversations import get_store
+from core import judge_models
 from core.protocol import LLMWrapper
 from network import college_judges, colleges, store
 
@@ -111,9 +112,14 @@ def test_from_start_to_decision(people, monkeypatch):
     assert steps(ana, review) == ["judges"]
 
     with_judges(monkeypatch)
+    judge_models.save({"Evaluator": "qwen3.5:9b"}, "boss")
     college_judges.ask_judges(ana.id, review).join(20)
     seen = see(ana, review)
     assert seen["stage"] == "decision"
+    for given in (seen["votes"], seen["objections"][0]["answers"]):
+        used = {line["judge"]: line["model"] for line in given}
+        assert used.pop("Evaluator") == "qwen3.5:9b"
+        assert set(used.values()) == {"llama3"}
     assert seen["judges_error"] == ""
     assert len(seen["votes"]) == 7
     (objection,) = seen["objections"]
@@ -365,27 +371,33 @@ def test_read_answer(text, expected):
     assert college_judges.read_answer(text) == expected
 
 
-def test_ai_reviewers_need_to_pass_the_test_first(people, monkeypatch):
+def test_only_models_that_passed_review(people, monkeypatch):
     ana, ben, *_ = people
     review = start(ana, {SCIENCE: [ben], ENGINEERING: []})
     url = f"/colleges/{review}"
-    assert college_judges.PASSED == ()  # update the docs when this changes
+    # update the docs when this changes
+    assert list(judge_models.PASSED) == ["qwen3.5:9b", "llama3.1:8b"]
+    here = ["a-huge-new-model:900b"]
+    monkeypatch.setattr(judge_models, "installed", lambda: here)
     assert see(ana, review)["ai_reviewer"] == ""
     ana.do("post", f"{url}/ai", 409)
 
-    def answer(prompt, **_):
+    def answer(prompt, model, **_):
+        assert model == "llama3.1:8b"
         said = {"text": "I checked the slope.", "holds_up": "yes"}
         return {"content": json.dumps(said)}
 
     with_judges(monkeypatch, answer)
-    monkeypatch.setattr(college_judges, "PASSED", (LLMWrapper().model,))
+    here.append("llama3.1:8b")
+    assert "24 of 50" in see(ana, review)["ai_note"]
+    assert see(ben, review)["ai_reviewer"] == ""  # it's not Ben's review
     for _ in range(2):  # the second time changes nothing
         college_judges.fill_places(ana.id, review).join(20)
         places = [
             [place["model"] for place in college["places"]]
             for college in see(ana, review)["colleges"]
         ]
-        model = LLMWrapper().model
+        model = "llama3.1:8b"
         assert places == [[None, model, None], [model, None, None]]
 
 

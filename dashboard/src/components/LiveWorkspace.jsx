@@ -156,7 +156,10 @@ const replayWorkspaceEvents = (events = []) => {
 };
 export default function LiveWorkspace({ onLogout }) {
   const navigate = useNavigate();
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  // the Rules page links here with ?settings=judges
+  const [settingsOpen, setSettingsOpen] = useState(() =>
+    new URLSearchParams(location.search).get("settings"),
+  );
   const [reviewOpen, setReviewOpen] = useState(() =>
     new URLSearchParams(location.search).has("review"),
   );
@@ -1443,6 +1446,7 @@ export default function LiveWorkspace({ onLogout }) {
                       <div key={vote.judge}>
                         <strong>
                           {profile.council[voteIndex] || vote.judge}
+                          {vote.model && <i> {vote.model}</i>}
                         </strong>
                         <span className={`aw-vote-${vote.verdict}`}>
                           {vote.verdict}
@@ -1825,6 +1829,7 @@ export default function LiveWorkspace({ onLogout }) {
           profile={profile}
           profileSync={profileSync}
           request={request}
+          start={settingsOpen === "judges" ? "judges" : "profile"}
           onClose={() => setSettingsOpen(false)}
           onEditProfile={() => {
             setSettingsOpen(false);

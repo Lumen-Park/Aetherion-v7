@@ -9,14 +9,11 @@ import re
 import threading
 
 from agents.council.council import JudgePanel
+from core import judge_models
 from core.protocol import LLMWrapper, _extract_json_object
 from network import colleges
-from network.judges import QUESTIONS, RULES
+from network.judges import QUESTIONS, RULES, ready_models
 from network.store import Problem, connect, insert, notify, now
-
-# Models that passed `evaluation/odd_judge.py solo`. None did so far. Add one
-# here only after it passed, it doesn't matter how big or new it is.
-PASSED: tuple = ()
 
 _running = set()
 _lock = threading.Lock()
@@ -94,7 +91,7 @@ def read_answer(content: str):
     return found[1].upper() == "HOLDS", found[2].strip()
 
 
-def answer_objections(llm, review_id: str) -> int:
+def answer_objections(panel, review_id: str) -> int:
     """Every judge answers every objection. Returns how many are missing."""
     with connect() as db:
         review = still_judging(db, review_id)
@@ -110,7 +107,7 @@ def answer_objections(llm, review_id: str) -> int:
     silent = 0
     for judge, place, objection in missing:
         prompt = objection_prompt(judge, review["packet"], objection)
-        answer = read_answer(llm.generate(prompt)["content"])
+        answer = read_answer(panel.ask(judge, prompt)["content"])
         with connect() as db:
             still_judging(db, review_id)
             if not answer:
@@ -123,7 +120,7 @@ def answer_objections(llm, review_id: str) -> int:
                 judge=judge,
                 holds=answer[0],
                 text=answer[1],
-                model=llm.model,
+                model=panel.model_of(judge),
                 at=now(),
             )
     return silent
@@ -132,9 +129,8 @@ def answer_objections(llm, review_id: str) -> int:
 class Saver:
     """Saves each vote when it comes in, so the page can show it."""
 
-    def __init__(self, review, model: str):
+    def __init__(self, review):
         self.review = review
-        self.model = model
         self.silent = 0
 
     def start(self, judges):
@@ -155,12 +151,12 @@ class Saver:
                 score=vote["score"],
                 reasoning=str(vote["reasoning"]),
                 fingerprint=self.review["fingerprint"],
-                model=self.model,
+                model=vote["model"],
                 at=now(),
             )
 
 
-def vote(llm, review_id: str) -> int:
+def vote(panel, review_id: str) -> int:
     with connect() as db:
         review = still_judging(db, review_id)
         voted = {
@@ -170,9 +166,9 @@ def vote(llm, review_id: str) -> int:
                 (review_id,),
             )
         }
-    saver = Saver(review, llm.model)
+    saver = Saver(review)
     if len(voted) < len(QUESTIONS):
-        JudgePanel(llm).question(
+        panel.question(
             review["packet"],
             review["question"],
             {
@@ -186,13 +182,13 @@ def vote(llm, review_id: str) -> int:
 
 def start_judges(review_id: str) -> threading.Thread:
     """Start, or go on with the judges who are still missing."""
-    llm = ready_llm()
+    panel = JudgePanel(ready_llm(), ready_models())
 
     def work():
         # they answer first, so nobody votes without reading the objections
-        silent = answer_objections(llm, review_id)
+        silent = answer_objections(panel, review_id)
         if not silent:
-            silent = vote(llm, review_id)
+            silent = vote(panel, review_id)
         if silent:
             return f"{silent} answers from the judges were no use. Ask again."
         with connect() as db:
@@ -216,12 +212,6 @@ def ask_judges(me: str, review_id: str) -> threading.Thread:
 
 
 # --- AI reviewers ----------------------------------------------------------
-def can_review() -> str:
-    """The model that may review, or an empty text."""
-    llm = LLMWrapper()
-    return llm.model if llm.model in PASSED and llm.available else ""
-
-
 def review_prompt(college: str, review) -> str:
     return f"""
     You check other people's work for the college of {college}. Look at it
@@ -257,9 +247,12 @@ def fill_places(me: str, review_id: str) -> threading.Thread:
     One AI reviewer per college at most. The same model three times would
     just repeat its own mistakes.
     """
-    model = can_review()
+    model = judge_models.reviewer()
     if not model:
-        raise Problem(409, "No AI model passed the test for reviewers yet.")
+        raise Problem(
+            409,
+            "Install qwen3.5:9b first, it passed our test for AI reviewers.",
+        )
     llm = ready_llm()
     with connect() as db:
         review = colleges.owned(db, review_id, me, "checking")
@@ -279,9 +272,12 @@ def fill_places(me: str, review_id: str) -> threading.Thread:
             with connect() as db:
                 if not free(db, college):
                     continue
-            answer = read_review(
-                llm.generate(review_prompt(college, review))["content"]
+            answer = llm.generate(
+                review_prompt(college, review),
+                model=model,
+                think=judge_models.think(model),
             )
+            answer = read_review(answer["content"])
             with connect() as db:
                 if colleges.row(db, review_id)["stage"] != "checking":
                     raise Stopped

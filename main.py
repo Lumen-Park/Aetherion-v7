@@ -20,6 +20,7 @@ from mission.mission_agent import ScoutAgent, FilterAgent, SelectorAgent, GitPay
 from agents.pipeline.pipeline_agents import Researcher, Developer, Tester, Reporter
 from agents.council.council import JudgePanel
 from utils.logger import AschLogger
+from core import judge_models
 from core.task_state import TaskState
 from core.version import __version__
 
@@ -114,7 +115,7 @@ def mission_mode():
     developer = Developer()
     code = developer.write_code(findings['content'], selected['title'])
 
-    council = JudgePanel()
+    council = JudgePanel(judge_models=judge_models.ready())
     verdict = council.deliberate(code['content'], selected['title'])
 
     if verdict['verdict'] == 'APPROVED':

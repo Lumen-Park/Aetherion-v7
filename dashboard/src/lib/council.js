@@ -18,6 +18,17 @@ export const countVotes = (votes = []) =>
     .map(([count, text]) => `${count} ${text}`)
     .join(", ");
 
+/** The different models in a list, without the unknown ones. */
+export const usedModels = (models) => [...new Set(models.filter(Boolean))];
+
+/** The one model everybody used, or "" if they didn't all use the same. */
+export function onlyModel(votes = [], judges = []) {
+  const models = usedModels(votes.map((vote) => vote.model));
+  const everybody = judges.length > 1 && votes.length === judges.length;
+  const known = votes.every((vote) => vote.model);
+  return everybody && known && models.length === 1 ? models[0] : "";
+}
+
 /** One sentence about where a judge panel session is right now. */
 export function sessionText(session) {
   if (!session) return "The judge panel hasn't met yet.";

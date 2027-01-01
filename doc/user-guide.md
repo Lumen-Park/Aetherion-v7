@@ -12,7 +12,8 @@ How to install and start Asch is in the [README](../README.md).
   Redis).
 - **Judge panel** - the votes, live while the judges vote.
 - **Agents** - search all 74 agents and switch them on or off.
-- **Rules** - change the judges, their prompts and the score a result needs.
+- **Rules** - change the judges, their prompts and the score a result needs. Each
+  judge's model is in the chat under **Settings > Judges**.
 
 Click **Notify me** on the Overview to get a notification when a task needs your
 decision, or when something happens in the network. It works while Asch is open

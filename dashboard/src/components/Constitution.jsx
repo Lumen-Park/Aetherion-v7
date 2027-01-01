@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { councilAPI, errorText } from "../api/client";
 import useLoad from "../hooks/useLoad";
 import { niceName } from "../lib/seats";
@@ -134,6 +135,13 @@ export default function Constitution() {
       </section>
 
       <h2 className="section-title mt-10">Judges</h2>
+      <p className="text-muted">
+        You can also give each judge{" "}
+        <Link className="underline" to="/workspace?settings=judges">
+          a different model
+        </Link>
+        .
+      </p>
       <ul>
         {Object.entries(rules.judges).map(([name, judge]) => (
           <Judge
