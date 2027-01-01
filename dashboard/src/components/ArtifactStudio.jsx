@@ -19,6 +19,7 @@ import {
   Laptop,
   RotateCcw,
   AlertCircle,
+  Users,
 } from "lucide-react";
 import {
   compareArtifact,
@@ -47,6 +48,7 @@ export default function ArtifactStudio({
   onSave,
   loadVersion,
   onClose,
+  onReview,
   local = false,
   onNotice = () => {},
 }) {
@@ -599,6 +601,11 @@ export default function ArtifactStudio({
             >
               <Download size={15} /> Export .md
             </button>
+            {onReview && (
+              <button className="ae-studio-export" onClick={onReview}>
+                <Users size={15} /> Ask the colleges
+              </button>
+            )}
           </div>
           <button className="ae-studio-save" disabled={!canSave} onClick={save}>
             <Check size={15} /> Save revision

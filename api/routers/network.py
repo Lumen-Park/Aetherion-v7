@@ -8,7 +8,15 @@ from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
 from api.dependencies import get_current_user
 from api.routers.conversations import owner_id
-from network import judges, people, records, rooms
+from network import (
+    chat_work,
+    college_judges,
+    colleges,
+    judges,
+    people,
+    records,
+    rooms,
+)
 from network.store import Problem, connect
 
 router = APIRouter(prefix="/network")
@@ -112,6 +120,58 @@ class Attempt(BaseModel):
     text: text(8000)
 
 
+class WorkSource(BaseModel):
+    """A document from a chat, one of your records, or neither."""
+
+    chat: Optional[Id] = None
+    document: Optional[Id] = None
+    record: Optional[Id] = None
+
+
+class Topic(WorkSource):
+    text: text(70000)
+
+
+class College(BaseModel):
+    name: Literal[tuple(colleges.COLLEGES)]
+    people: List[Id] = Field(default=[], max_length=colleges.PLACES)
+
+
+class NewCollegeReview(WorkSource):
+    title: text(240)
+    question: text(4000)
+    body: text(60000)
+    colleges: List[College] = Field(
+        min_length=1, max_length=len(colleges.COLLEGES)
+    )
+    president: Optional[Id] = None
+
+
+class Check(BaseModel):
+    college: Literal[tuple(colleges.COLLEGES)]
+    holds_up: Literal["yes", "changes", "no"]
+    text: text(8000, 10)
+    objection: text(4000, 0) = ""
+
+
+class CollegeName(BaseModel):
+    college: Literal[tuple(colleges.COLLEGES)]
+
+
+class Summary(BaseModel):
+    agree: text(8000)
+    disagree: text(8000)
+
+
+class Decision(BaseModel):
+    decision: Literal[colleges.DECISIONS]
+    reason: text(4000, 3)
+
+
+class Why(BaseModel):
+    reason: text(4000, 3)
+
+
 User = Annotated[dict, Depends(get_current_user)]
 
 
@@ -151,6 +211,7 @@ def save_me(user: User, body: Profile):
 @router.delete("/me", status_code=204)
 def leave_network(user: User):
     with member(user) as (db, me):
+        colleges.leave(db, me["id"])
         people.leave(db, me["id"])
 
 
@@ -382,3 +443,179 @@ def save_record(user: User, record_id: str):
 def unsave_record(user: User, record_id: str):
     with member(user) as (db, me):
         records.keep(db, me["id"], record_id, False)
+
+
+# --- college reviews -------------------------------------------------------
+def work_from(db, user: dict, me, source: WorkSource) -> dict:
+    """The text comes from the server, so a part can't be made up."""
+    if source.chat and source.document:
+        return chat_work.document(owner_id(user), source.chat, source.document)
+    if source.record:
+        record = records.written_by(db, source.record, me["id"])
+        work = db.execute(
+            "SELECT body, evidence FROM revisions WHERE record = ? "
+            "ORDER BY number DESC LIMIT 1",
+            (record["id"],),
+        ).fetchone()
+        evidence = work["evidence"]
+        return {
+            "title": record["title"],
+            "question": record["question"],
+            "body": work["body"]
+            + (f"\n\nEvidence:\n{evidence}" if evidence else ""),
+            "record": record["id"],
+        }
+    return {}
+
+
+@router.get("/colleges")
+def college_reviews(user: User):
+    with member(user) as (db, me):
+        return {
+            "reviews": colleges.listing(
+                db, me["id"], college_judges.is_running
+            )
+        }
+
+
+@router.get("/colleges/options")
+def college_options(user: User):
+    """What you can send in."""
+    with member(user) as (db, me):
+        return {
+            "colleges": colleges.COLLEGES,
+            "documents": chat_work.documents(owner_id(user)),
+            "records": [
+                dict(row)
+                for row in db.execute(
+                    "SELECT id, title FROM records WHERE withdrawn_at IS NULL "
+                    "AND id IN (SELECT record FROM authors WHERE person = ?) "
+                    "ORDER BY at DESC",
+                    (me["id"],),
+                )
+            ],
+        }
+
+
+@router.post("/colleges/work")
+def load_work(user: User, body: WorkSource):
+    with member(user) as (db, me):
+        work = work_from(db, user, me, body)
+        if not work:
+            raise Problem(400, "Pick a document or a record.")
+        return work
+
+
+@router.post("/colleges/fit")
+def fitting_colleges(user: User, body: Topic):
+    """The colleges that fit, and people who know those fields."""
+    with member(user) as (db, me):
+        work = work_from(db, user, me, body)
+        without = {me["id"]}
+        if work.get("record"):
+            without |= records.author_ids(db, work["record"])
+        fit = colleges.suggest(body.text, work.get("parts", []))
+        # the fitting ones choose first, each person is only used once
+        order = dict.fromkeys(fit + colleges.COLLEGES)
+        return {
+            "colleges": fit,
+            "people": colleges.suggest_people(db, order, without),
+        }
+
+
+@router.post("/colleges", status_code=201)
+def start_college_review(user: User, body: NewCollegeReview):
+    with member(user) as (db, me):
+        source = work_from(db, user, me, body)
+        work = {
+            "title": body.title,
+            "question": body.question,
+            "body": body.body,
+            "record": source.get("record"),
+            "parts": source.get("parts", []),
+        }
+        return colleges.create(
+            db,
+            me,
+            work,
+            [college.model_dump() for college in body.colleges],
+            body.president,
+        )
+
+
+@router.get("/colleges/{review_id}")
+def college_review(user: User, review_id: str):
+    with member(user) as (db, me):
+        return {
+            **colleges.detail(
+                db, me["id"], review_id, college_judges.is_running(review_id)
+            ),
+            "ai_reviewer": college_judges.can_review(),
+        }
+
+
+@router.post("/colleges/{review_id}/check", status_code=204)
+def save_check(user: User, review_id: str, body: Check):
+    with member(user) as (db, me):
+        colleges.check(db, me["id"], review_id, **body.model_dump())
+
+
+@router.post("/colleges/{review_id}/decline", status_code=204)
+def decline_check(user: User, review_id: str, body: CollegeName):
+    with member(user) as (db, me):
+        colleges.decline(db, me["id"], review_id, body.college)
+
+
+@router.put("/colleges/{review_id}/places/{place_id}", status_code=204)
+def give_place(user: User, review_id: str, place_id: int, body: Person):
+    with member(user) as (db, me):
+        colleges.give_place(db, me["id"], review_id, place_id, body.person)
+
+
+@router.post("/colleges/{review_id}/ai", status_code=202)
+def ai_reviewers(user: User, review_id: str):
+    with member(user) as (_, me):
+        pass
+    college_judges.fill_places(me["id"], review_id)
+
+
+@router.post("/colleges/{review_id}/go-on", status_code=204)
+def go_on(user: User, review_id: str):
+    with member(user) as (db, me):
+        colleges.go_on(db, me["id"], review_id)
+
+
+@router.put("/colleges/{review_id}/president", status_code=204)
+def choose_president(user: User, review_id: str, body: Person):
+    with member(user) as (db, me):
+        colleges.set_president(db, me["id"], review_id, body.person)
+
+
+@router.post("/colleges/{review_id}/summary", status_code=204)
+def sum_up(user: User, review_id: str, body: Summary):
+    with member(user) as (db, me):
+        colleges.sum_up(db, me["id"], review_id, **body.model_dump())
+    try:
+        college_judges.start_judges(review_id)
+    except Problem as problem:  # the summary is saved, the judges come later
+        with connect() as db:
+            colleges.update(db, review_id, judges_error=str(problem))
+
+
+@router.post("/colleges/{review_id}/judges", status_code=202)
+def ask_college_judges(user: User, review_id: str):
+    with member(user) as (_, me):
+        pass
+    college_judges.ask_judges(me["id"], review_id)
+
+
+@router.post("/colleges/{review_id}/decide", status_code=204)
+def decide(user: User, review_id: str, body: Decision):
+    with member(user) as (db, me):
+        colleges.decide(db, me["id"], review_id, **body.model_dump())
+
+
+@router.post("/colleges/{review_id}/stop", status_code=204)
+def stop_college_review(user: User, review_id: str, body: Why):
+    with member(user) as (db, me):
+        colleges.stop(db, me["id"], review_id, body.reason)

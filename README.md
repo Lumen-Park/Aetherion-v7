@@ -104,6 +104,9 @@ everyone answers it **before** they see what the others said. Then you write a
 draft together, the seven judges question it, and you publish it. Anyone can
 object. An objection can be answered, but nobody can delete it.
 
+You can also send your work through the colleges: three people from each field
+check it alone, the judges have to answer every objection, and you decide.
+
 It works for people who log in to the same server. Servers that talk to each
 other, university logins and checked profiles are planned, not built. How it
 works and how to invite people: [doc/network.md](doc/network.md).
@@ -157,7 +160,7 @@ that, and the override gets logged.
 | `api/` | FastAPI backend and the Celery worker |
 | `dashboard/` | React website |
 | `institution/` | the agent catalog |
-| `network/` | people, rooms and research records |
+| `network/` | people, rooms, research records and college reviews |
 | `utils/` | Docker sandbox, logs, secrets |
 | `tests/` | tests |
 | `doc/` | more docs |
@@ -182,8 +185,8 @@ canned answers.
 
 - The network runs on one server. See the "planned" list in
   [doc/network.md](doc/network.md).
-- The network, chat and changing the rules only work on the website and in the desktop app,
-  not in the phone app.
+- Chat, changing the rules and most of the network only work on the website and in
+  the desktop app. The phone app has the college reviews.
 - Task history is kept for 7 days.
 - A task that gets interrupted starts over, it can't continue halfway.
 

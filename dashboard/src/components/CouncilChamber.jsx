@@ -1,6 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import useTheme from "../hooks/useTheme";
 import useWorkspacePreferences from "../hooks/useWorkspacePreferences";
+import "./council-review.css";
+
+const DONE = ["APPROVED", "REJECTED", "WAITLISTED", "ARCHIVED"];
+
+// What the big screen says. A college review brings its own two lines.
+const screenText = (state) =>
+  state.screen || [
+    state.status.replaceAll("_", " "),
+    `${state.votes?.length || 0} / 7 REVIEWS  ·  ${DONE.includes(state.status) ? "Decision recorded" : "Human decision required"}`,
+  ];
 
 // Procedural role sculptures. No remote models, textures, or tracking requests.
 export default function CouncilChamber({ review, selected = 0, onSelect }) {
@@ -141,6 +151,46 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
             tablet.rotation.y = -angle;
             seats.push({ halo, haloMat, body, head, base });
           }
+          // One pillar per college, in a half circle behind the judges. It
+          // lights up when the college is done, blue if somebody objected.
+          const colleges = snapshot.current.review.colleges || [];
+          const pillars = colleges.map((college, i) => {
+            const step = Math.PI / Math.max(colleges.length, 4);
+            const angle = -Math.PI / 2 + (i - (colleges.length - 1) / 2) * step;
+            const x = Math.cos(angle) * 9,
+              z = Math.sin(angle) * 6.2 + 0.6;
+            mesh(
+              new THREE.CylinderGeometry(0.3, 0.36, 1.1, 32),
+              material(0x294571),
+              x,
+              0.5,
+              z,
+            );
+            const light = material(0xa2aec0, 0.4, 0.3);
+            mesh(new THREE.SphereGeometry(0.24, 24, 24), light, x, 1.3, z);
+            const sign = document.createElement("canvas");
+            sign.width = 512;
+            sign.height = 96;
+            const c = sign.getContext("2d");
+            c.textAlign = "center";
+            c.fillStyle = "#f4f6f8";
+            // long names would run into each other, so use numbers for many
+            const many = colleges.length > 6;
+            c.font = `${many ? 64 : 42}px sans-serif`;
+            c.fillText(many ? i + 1 : college.name, 256, 66, 500);
+            const picture = new THREE.CanvasTexture(sign);
+            textures.push(picture);
+            const signMat = new THREE.SpriteMaterial({
+              map: picture,
+              depthTest: false, // the screen would hide the middle ones
+            });
+            materials.push(signMat);
+            const label = new THREE.Sprite(signMat);
+            label.scale.set(3.4, 0.64, 1);
+            label.position.set(x, 1.95, z);
+            scene.add(label);
+            return light;
+          });
           // The physical screen uses the same source-of-truth status as the HTML wall.
           const canvas = document.createElement("canvas");
           canvas.width = 1024;
@@ -225,7 +275,19 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
                   ? Math.sin(performance.now() / 1100) * 0.035
                   : 0);
             });
-            const nextScreenKey = `${state.status}:${state.votes?.length || 0}`;
+            pillars.forEach((light, i) => {
+              const college = state.colleges?.[i];
+              const color = !college?.done
+                ? 0xa2aec0
+                : college.objected
+                  ? 0x7ea6f4
+                  : 0x91d0b0;
+              light.color.setHex(color);
+              light.emissive.setHex(color);
+              light.emissiveIntensity = college?.done ? 0.7 : 0.05;
+            });
+            const [headline, line] = screenText(state);
+            const nextScreenKey = `${headline}:${line}`;
             if (screenKey !== nextScreenKey) {
               screenKey = nextScreenKey;
               const c = canvas.getContext("2d");
@@ -237,14 +299,10 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
               c.fillText("Asch", 512, 60);
               c.fillStyle = "#f4f6f8";
               c.font = "46px sans-serif";
-              c.fillText(state.status.replaceAll("_", " "), 512, 132);
+              c.fillText(headline, 512, 132, 980);
               c.fillStyle = "#b7bfca";
               c.font = "22px sans-serif";
-              c.fillText(
-                `${state.votes?.length || 0} / 7 REVIEWS  ·  ${["APPROVED", "REJECTED", "WAITLISTED", "ARCHIVED"].includes(state.status) ? "Decision recorded" : "Human decision required"}`,
-                512,
-                194,
-              );
+              c.fillText(line, 512, 194, 980);
               texture.needsUpdate = true;
             }
             renderer.render(scene, camera);
@@ -269,7 +327,8 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
             const { width, height } = element.getBoundingClientRect();
             renderer.setSize(width, height);
             camera.aspect = width / Math.max(height, 1);
-            camera.position.set(0, 8.4, Math.max(14.8, 14 / camera.aspect));
+            const wide = colleges.length > 3 ? 27 : 14; // fit the outer pillars
+            camera.position.set(0, 8.4, Math.max(14.8, wide / camera.aspect));
             camera.lookAt(0, 0.4, 0);
             camera.updateProjectionMatrix();
             draw();

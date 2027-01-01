@@ -32,6 +32,8 @@ records get a green wax seal, withdrawn ones a broken black one.
 **Objections.** An author can only accept one ("upheld"). Only the person who
 raised it can say it's answered. Nobody can delete one.
 
+**College reviews.** People from different fields check your work. See below.
+
 **The judges.** Authors can ask the seven judges to read a draft. Their comments
 are marked as AI. A rejection becomes an objection, but it can't change the
 status. They read each version once, so you can't ask until they say yes.
@@ -44,6 +46,38 @@ reward posting a lot.
 
 **Leaving.** You can download everything you made. If you leave, your name and
 profile go away, and your public work stays under "Former member".
+
+## College reviews
+
+Open **Network > College reviews**, or press **Ask the colleges** under a
+document in the chat.
+
+1. **Checks.** You pick 1 to 14 colleges. Asch suggests the ones that fit and
+   people who know the field. Three people per college check the work alone. They
+   see each other's answers when all three are done.
+2. **President.** One person sums up what they agree and disagree on.
+3. **Clerk.** Asch puts the work, the checks and the summary into one text, so
+   every judge reads the same. It keeps a log where each line has a hash of the
+   line before, so you notice if someone changes one.
+4. **Judges.** The seven judges answer every objection, then they vote.
+5. **Owner.** You accept it, ask for changes or reject it, and say why.
+
+Everyone gets a notice when it's their turn, and only sees buttons for their own
+step. You can do your step in the browser, the desktop app or the phone app. New
+reviews start in the browser or the desktop app.
+
+- An objection doesn't block anything, but nobody can take it out. You can't
+  decide before all seven judges answered it.
+- You can't check your own work. The president can't be a reviewer.
+- If someone doesn't answer, you can replace them or go on without them. Then
+  everyone sees that the check is missing.
+- What the agents wrote comes straight from your chat. Nobody types it in. The
+  judges get the first 1,500 characters of each.
+- An AI can take one place per college, but only if its model passed
+  `evaluation/odd_judge.py solo`. None did yet, so the list in
+  `network/college_judges.py` is empty.
+- The judges are small models. They forget parts of long texts, so keep it short
+  if you can.
 
 ## Invite people
 

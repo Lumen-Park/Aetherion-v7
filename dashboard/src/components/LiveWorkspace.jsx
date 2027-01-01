@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { useNavigate } from "react-router-dom";
 import ArtifactStudio from "./ArtifactStudio";
 import WorkspaceSettings from "./WorkspaceSettings";
 import CouncilReview from "./CouncilReview";
@@ -154,6 +155,7 @@ const replayWorkspaceEvents = (events = []) => {
   };
 };
 export default function LiveWorkspace({ onLogout }) {
+  const navigate = useNavigate();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(() =>
     new URLSearchParams(location.search).has("review"),
@@ -1810,6 +1812,11 @@ export default function LiveWorkspace({ onLogout }) {
           onSave={saveArtifact}
           loadVersion={loadArtifactVersion}
           onClose={() => setArtifactPanel(null)}
+          onReview={() =>
+            navigate(
+              `/network/colleges/new?chat=${active}&document=${artifactPanel.id}`,
+            )
+          }
           onNotice={setNotice}
         />
       )}

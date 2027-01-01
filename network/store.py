@@ -128,6 +128,51 @@ CREATE TABLE IF NOT EXISTS saved (
     record TEXT NOT NULL REFERENCES records(id), at REAL NOT NULL,
     PRIMARY KEY (person, record)
 );
+
+-- a college review: colleges check a text, then the judges, then the owner
+CREATE TABLE IF NOT EXISTS college_reviews (
+    id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES people(id),
+    president TEXT NOT NULL REFERENCES people(id), title TEXT NOT NULL,
+    question TEXT NOT NULL, body TEXT NOT NULL, colleges TEXT NOT NULL,
+    record TEXT REFERENCES records(id), stage TEXT NOT NULL, at REAL NOT NULL,
+    agree TEXT NOT NULL DEFAULT '', disagree TEXT NOT NULL DEFAULT '',
+    packet TEXT NOT NULL DEFAULT '', fingerprint TEXT NOT NULL DEFAULT '',
+    judges_error TEXT NOT NULL DEFAULT '', reason TEXT NOT NULL DEFAULT ''
+);
+-- what the agents wrote for it, copied from the chat
+CREATE TABLE IF NOT EXISTS college_parts (
+    review TEXT NOT NULL REFERENCES college_reviews(id),
+    agent TEXT NOT NULL, college TEXT NOT NULL, text TEXT NOT NULL
+);
+-- three places per college. No person and no model means it's empty.
+CREATE TABLE IF NOT EXISTS college_places (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    review TEXT NOT NULL REFERENCES college_reviews(id),
+    college TEXT NOT NULL, person TEXT REFERENCES people(id), model TEXT,
+    holds_up TEXT, text TEXT NOT NULL DEFAULT '',
+    objection TEXT NOT NULL DEFAULT '', done_at REAL,
+    skipped INTEGER NOT NULL DEFAULT 0, UNIQUE (review, college, person)
+);
+CREATE INDEX IF NOT EXISTS college_places_person ON college_places(person);
+CREATE TABLE IF NOT EXISTS college_answers (
+    place INTEGER NOT NULL REFERENCES college_places(id),
+    judge TEXT NOT NULL, holds INTEGER NOT NULL, text TEXT NOT NULL,
+    model TEXT NOT NULL, at REAL NOT NULL, PRIMARY KEY (place, judge)
+);
+CREATE TABLE IF NOT EXISTS college_votes (
+    review TEXT NOT NULL REFERENCES college_reviews(id),
+    judge TEXT NOT NULL, verdict TEXT NOT NULL, score REAL NOT NULL,
+    reasoning TEXT NOT NULL, fingerprint TEXT NOT NULL, model TEXT NOT NULL,
+    at REAL NOT NULL, PRIMARY KEY (review, judge)
+);
+-- the clerk's log. Each line has a hash of the line before it.
+CREATE TABLE IF NOT EXISTS college_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    review TEXT NOT NULL REFERENCES college_reviews(id),
+    person TEXT REFERENCES people(id), text TEXT NOT NULL,
+    at REAL NOT NULL, hash TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS college_log_review ON college_log(review, id);
 """
 
 _ready = set()
