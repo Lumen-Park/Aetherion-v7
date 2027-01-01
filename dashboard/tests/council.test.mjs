@@ -7,7 +7,7 @@ import {
   sessionText,
 } from "../src/lib/council.js";
 import { countObjections, places, SEATS } from "../src/lib/seats.js";
-import { isActive, stepText } from "../src/lib/tasks.js";
+import { isActive, isLoading, stepText } from "../src/lib/tasks.js";
 
 test("every judge gets their own feather of the emblem", () => {
   assert.equal(new Set(SEATS).size, 7);
@@ -73,4 +73,7 @@ test("task steps are normal words, even for unknown steps", () => {
   assert.equal(stepText({ status: "running", state: "NEW_STEP" }), "Working");
   assert.ok(isActive({ status: "queued" }));
   assert.ok(!isActive({ status: "review" }) && !isActive(undefined));
+  assert.ok(isLoading(null) && isLoading({ status: "review", result: null }));
+  assert.ok(!isLoading({ status: "review", result: "done" }));
+  assert.ok(!isLoading({ status: "approved", result: null }));
 });

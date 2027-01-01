@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Pressable } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
@@ -9,6 +10,7 @@ import {
   DarkTheme,
   DefaultTheme,
   NavigationContainer,
+  useNavigationContainerRef,
 } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -17,13 +19,16 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
+import { useOpenedAlert } from './src/alerts';
 import { restore, whenSignedOut } from './src/api/client';
 import Agents from './src/screens/Agents';
 import Connect from './src/screens/Connect';
 import Council from './src/screens/Council';
+import Profile from './src/screens/Profile';
 import Review from './src/screens/Review';
 import Reviews from './src/screens/Reviews';
 import Overview from './src/screens/Overview';
+import Settings from './src/screens/Settings';
 import Task from './src/screens/Task';
 import Tasks from './src/screens/Tasks';
 import { fonts } from './src/theme';
@@ -48,7 +53,7 @@ const tabs = [
   ['Agents', Agents, 'users'],
 ];
 
-function Home() {
+function Home({ navigation }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -70,6 +75,17 @@ function Home() {
           name={name}
           component={component}
           options={{
+            headerRight: () =>
+              name === 'Overview' && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Settings"
+                  onPress={() => navigation.navigate('Settings')}
+                  style={{ padding: 12, marginRight: 8 }}
+                >
+                  <Feather name="settings" size={21} color={colors.ink} />
+                </Pressable>
+              ),
             tabBarIcon: ({ color }) => (
               <Feather name={icon} size={21} color={color} />
             ),
@@ -88,6 +104,15 @@ function Pages() {
     AlbertSans_400Regular,
     AlbertSans_600SemiBold,
   });
+  const navigation = useNavigationContainerRef();
+  const [wanted, setWanted] = useState(null); // a task from a notification
+  useOpenedAlert(setWanted);
+  const openWanted = useCallback(() => {
+    if (!wanted || !navigation.isReady()) return;
+    navigation.navigate('Task', { id: wanted });
+    setWanted(null);
+  }, [wanted, navigation]);
+  useEffect(openWanted, [openWanted]);
   const ready = themeReady && signedIn !== null && (fontsReady || fontError);
 
   useEffect(() => {
@@ -118,7 +143,11 @@ function Pages() {
     <SafeAreaProvider>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       {signedIn ? (
-        <NavigationContainer theme={theme}>
+        <NavigationContainer
+          ref={navigation}
+          theme={theme}
+          onReady={openWanted}
+        >
           <Stack.Navigator screenOptions={headerFor(colors)}>
             <Stack.Screen
               name="Home"
@@ -127,6 +156,8 @@ function Pages() {
             />
             <Stack.Screen name="Task" component={Task} />
             <Stack.Screen name="Review" component={Review} />
+            <Stack.Screen name="Settings" component={Settings} />
+            <Stack.Screen name="Profile" component={Profile} />
           </Stack.Navigator>
         </NavigationContainer>
       ) : (

@@ -4,13 +4,52 @@ import { Check, ChevronLeft, Copy } from "lucide-react";
 import { errorText, tasksAPI } from "../api/client";
 import useCouncil from "../hooks/useCouncil";
 import useLoad from "../hooks/useLoad";
-import { objectionText, sessionText } from "../lib/council";
-import { isActive, MODES, STATUS, stepText, timeAgo } from "../lib/tasks";
+import useView from "../hooks/useView";
+import { hidesVotes, VIEWS, viewText, withView } from "../lib/view";
+import {
+  isActive,
+  isLoading,
+  MODES,
+  STATUS,
+  stepText,
+  timeAgo,
+} from "../lib/tasks";
 import { ErrorState, LoadingState } from "./AsyncState";
+import PanelResult from "./PanelResult";
 import SeatArc from "./SeatArc";
 import VoteList from "./VoteList";
 
-function Decision({ id, onDone }) {
+/** Your own view comes first, because it's easy to follow a group. */
+function YourView({ onChoose }) {
+  return (
+    <section className="rounded-lg border border-brass p-5 sm:p-6">
+      <h2 className="section-title">What do you think?</h2>
+      <p className="mt-1 text-muted">
+        Read the result, then say what you think. After that you see how the
+        judges voted, and you decide.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        {Object.entries(VIEWS).map(([view, label]) => (
+          <button
+            key={view}
+            className="btn-secondary"
+            onClick={() => onChoose(view)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <button
+        className="mt-3 min-h-11 text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink"
+        onClick={() => onChoose("looked")}
+      >
+        Show me the votes first
+      </button>
+    </section>
+  );
+}
+
+function Decision({ id, view, onDone }) {
   const [reason, setReason] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -19,7 +58,7 @@ function Decision({ id, onDone }) {
     setSending(true);
     setError("");
     try {
-      await tasksAPI.decide(id, decision, reason.trim());
+      await tasksAPI.decide(id, decision, withView(view, reason));
       onDone();
     } catch (problem) {
       setError(errorText(problem));
@@ -28,13 +67,13 @@ function Decision({ id, onDone }) {
   };
 
   return (
-    <section className="mb-10 rounded-lg border border-brass p-5 sm:p-6">
+    <section className="rounded-lg border border-brass p-5 sm:p-6">
       <h2 className="section-title">Your decision</h2>
       <p className="mt-1 text-muted">
-        The judges only give advice. You have the last word.
+        {viewText(view)} The judges only give advice. You have the last word.
       </p>
       <label htmlFor="reason" className="mt-4 block text-sm">
-        Why? This is saved in the audit log.
+        Why? This is saved in the audit log, with what you said before.
       </label>
       <input
         id="reason"
@@ -102,10 +141,11 @@ function Details({ id }) {
     reload,
   } = useLoad(
     () => tasksAPI.get(id),
-    (latest) => (!latest || isActive(latest) ? 2000 : 0),
+    (latest) => (isLoading(latest) ? 2000 : 0),
   );
   const { session: live } = useCouncil();
   const session = live?.task_id === id ? live : task?.council;
+  const [view, choose] = useView(id);
   const voting = isActive(task) && Boolean(session && !session.verdict);
 
   // the vote ends a moment before the task does
@@ -116,6 +156,8 @@ function Details({ id }) {
 
   if (error && !task) return <ErrorState message={error} onRetry={reload} />;
   if (!task) return <LoadingState label="Loading the task" />;
+
+  const hidden = hidesVotes(task.status, view);
 
   return (
     <>
@@ -133,31 +175,53 @@ function Details({ id }) {
         <span>{MODES[task.mode]?.label || task.mode}</span>
         <span>Started {timeAgo(task.created_at)}</span>
       </p>
-      <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
         <div className="min-w-0">
-          {task.status === "review" && <Decision id={id} onDone={reload} />}
           {task.result ? (
             <Result text={task.result} />
           ) : (
             <p className="text-muted">
               {isActive(task)
                 ? "The result shows up here. You can leave this page, the task keeps going."
-                : "There is no saved result. Results are kept for a week."}
+                : isLoading(task)
+                  ? "No result yet."
+                  : "There is no saved result. Results are kept for a week."}
             </p>
           )}
         </div>
-        <section>
-          <SeatArc {...session} live={voting} className="mx-auto max-w-60" />
-          <p className="mt-4 text-center text-lg font-semibold">
-            {objectionText(session)}
-          </p>
-          <p className="mb-5 text-center text-muted">
-            {session
-              ? sessionText(session)
-              : "The judge panel votes at the end."}
-          </p>
-          {session && <VoteList {...session} live={voting} />}
+        <section
+          className={`lg:row-span-2 ${hidden ? "max-lg:order-last" : ""}`}
+        >
+          {session ? (
+            <PanelResult
+              session={session}
+              live={voting}
+              hidden={hidden}
+              size="max-w-60"
+            />
+          ) : (
+            <>
+              <SeatArc className="mx-auto max-w-60" />
+              <p className="mt-5 text-center text-muted">
+                The judge panel votes at the end.
+              </p>
+            </>
+          )}
+          {session && !hidden && (
+            <div className="mt-6">
+              <VoteList {...session} live={voting} />
+            </div>
+          )}
         </section>
+        {task.status === "review" && (
+          <div className="min-w-0">
+            {hidden ? (
+              <YourView onChoose={choose} />
+            ) : (
+              <Decision id={id} view={view} onDone={reload} />
+            )}
+          </div>
+        )}
       </div>
     </>
   );

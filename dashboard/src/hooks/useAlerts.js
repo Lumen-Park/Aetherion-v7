@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { networkAPI, tasksAPI } from "../api/client";
-import { newlyWaiting, voteAlert } from "../lib/alerts";
+import { newlyWaiting, WAITING } from "../lib/alerts";
 
 const KEY = "asch.alerts";
 const EVERY = 10000;
@@ -57,14 +57,8 @@ export default function useAlerts() {
       const fresh = newlyWaiting(before, ids);
       before = ids;
       if (document.hasFocus()) return; // you're already looking
-      for (const id of fresh) {
-        const { council } = (await tasksAPI.get(id)).data;
-        await show({
-          ...voteAlert(council?.votes),
-          tag: id,
-          url: `/tasks/${id}`,
-        });
-      }
+      for (const id of fresh)
+        await show({ ...WAITING, tag: id, url: `/tasks/${id}` });
     };
 
     const checkNetwork = async () => {

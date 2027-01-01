@@ -8,8 +8,8 @@ How to install and start Asch is in the [README](../README.md).
 - **Chat** - chat with one agent, a team, or the judge panel.
 - **Network** - rooms, research records, college reviews and people. See
   [network.md](network.md).
-- **Tasks** - start a task, follow it, then accept or reject the result (needs
-  Redis).
+- **Tasks** - start a task, read the result, say what you think, see the votes,
+  then accept or reject it (needs Redis).
 - **Judge panel** - the votes, live while the judges vote.
 - **Agents** - search all 74 agents and switch them on or off.
 - **Rules** - change the judges, their prompts and the score a result needs. Each
@@ -18,7 +18,8 @@ How to install and start Asch is in the [README](../README.md).
 Click **Notify me** on the Overview to get a notification when a task needs your
 decision, or when something happens in the network. It works while Asch is open
 in a tab or in the desktop app, and only when you're looking at something else.
-Browsers only allow it on https or localhost. The phone app doesn't have it yet.
+Browsers only allow it on https or localhost. In the phone app it's under
+Settings, and the phone looks about every 15 minutes.
 
 Pick your **colours** at the bottom of the menu: white, cream, navy, black, or
 the same as your device. On a small screen it's at the bottom of the Overview,
@@ -46,4 +47,5 @@ key or one of the providers you configured.
 
 How to start them is in the [README](../README.md). The desktop app shows the
 same pages. The phone app has Overview, Tasks, Reviews, Judges and Agents. Its
-colours are at the bottom of the Overview.
+settings are behind the gear on the Overview. To connect it, press **Connect
+phone** on the Overview of the dashboard and scan the code.

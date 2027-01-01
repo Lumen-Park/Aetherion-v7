@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Linking, Platform, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { cleanAddress } from '../api/address';
+import { cleanAddress, serverFromCode } from '../api/address';
 import { getServer, needsKey, signIn } from '../api/client';
 import { Button, Field, Screen, Text } from '../ui';
+import Scanner from '../ui/Scanner';
 import { BrandMark } from '../ui/SeatArc';
 import { useTheme } from '../useTheme';
 
@@ -16,8 +17,24 @@ export default function Connect({ onDone }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const connect = async () => {
-    const server = cleanAddress(address);
+  const [scanning, setScanning] = useState(false);
+
+  // the phone's own camera opens the app with the code. Only fill it in: any
+  // website could open such a link, so you press Connect yourself.
+  useEffect(() => {
+    const fill = (url) => {
+      const server = serverFromCode(url);
+      if (!server) return;
+      setAddress(server);
+      setAskKey(false);
+    };
+    Linking.getInitialURL().then(fill);
+    const listener = Linking.addEventListener('url', ({ url }) => fill(url));
+    return () => listener.remove();
+  }, []);
+
+  const connect = async (scanned) => {
+    const server = scanned || cleanAddress(address);
     if (!server) {
       setError("That doesn't look like an address. Try 192.168.1.5:8000");
       return;
@@ -25,7 +42,7 @@ export default function Connect({ onDone }) {
     setBusy(true);
     setError('');
     try {
-      if (!askKey && (await needsKey(server))) setAskKey(true);
+      if ((scanned || !askKey) && (await needsKey(server))) setAskKey(true);
       else {
         await signIn(server, key.trim());
         onDone();
@@ -48,9 +65,19 @@ export default function Connect({ onDone }) {
         </Text>
         <Text kind="muted" style={{ marginTop: 12, marginBottom: 28 }}>
           On your computer, start Asch with "python run.py --host 0.0.0.0". Then
-          type that computer's address here.
+          press Connect phone on its Overview page.
         </Text>
-        <Text style={{ marginBottom: 6 }}>Server address</Text>
+        {Platform.OS !== 'web' && (
+          <Button
+            title="Scan the code"
+            disabled={busy}
+            onPress={() => setScanning(true)}
+            style={{ marginBottom: 24 }}
+          />
+        )}
+        <Text style={{ marginBottom: 6 }}>
+          {Platform.OS === 'web' ? 'Server address' : 'Or type the address'}
+        </Text>
         <Field
           value={address}
           onChangeText={(text) => {
@@ -62,7 +89,7 @@ export default function Connect({ onDone }) {
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"
-          onSubmitEditing={connect}
+          onSubmitEditing={() => connect()}
         />
         {askKey && (
           <>
@@ -74,7 +101,7 @@ export default function Connect({ onDone }) {
               secureTextEntry
               autoCapitalize="none"
               autoFocus
-              onSubmitEditing={connect}
+              onSubmitEditing={() => connect()}
             />
           </>
         )}
@@ -88,11 +115,22 @@ export default function Connect({ onDone }) {
         ) : null}
         <Button
           title={busy ? 'Connecting' : askKey ? 'Sign in' : 'Connect'}
-          onPress={connect}
+          onPress={() => connect()}
           disabled={busy || !address.trim() || (askKey && !key.trim())}
+          kind={Platform.OS === 'web' || address ? 'primary' : 'secondary'}
           style={{ marginTop: 20 }}
         />
       </Screen>
+      {scanning && (
+        <Scanner
+          onClose={() => setScanning(false)}
+          onServer={(server) => {
+            setScanning(false);
+            setAddress(server);
+            connect(server);
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 }

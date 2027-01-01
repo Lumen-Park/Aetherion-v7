@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { api } from '../api/client';
-import { useCouncil, useLoad } from '../hooks';
+import { useCouncil, useLoad, useView } from '../hooks';
 import {
   Button,
   Dot,
@@ -14,9 +14,51 @@ import {
 } from '../ui';
 import SeatArc from '../ui/SeatArc';
 import { useTheme } from '../useTheme';
-import { isActive, STATUS, stepText } from '../words';
+import { hidesVotes, VIEWS, viewText, withView } from '../view';
+import { isActive, isLoading, STATUS, stepText } from '../words';
 
-function Decision({ id, onDone }) {
+/** Your own view comes first, because it's easy to follow a group. */
+function YourView({ onChoose }) {
+  const { colors, styles } = useTheme();
+  return (
+    <View
+      style={[
+        styles.panel,
+        { borderColor: colors.brass, backgroundColor: colors.table },
+      ]}
+    >
+      <Text kind="heading">What do you think?</Text>
+      <Text kind="muted" style={{ marginTop: 4, marginBottom: 14 }}>
+        Read the result, then say what you think. After that you see how the
+        judges voted, and you decide.
+      </Text>
+      <View style={{ gap: 10 }}>
+        {Object.entries(VIEWS).map(([view, label]) => (
+          <Button
+            key={view}
+            title={label}
+            kind="secondary"
+            onPress={() => onChoose(view)}
+          />
+        ))}
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => onChoose('looked')}
+        style={{ minHeight: 44, justifyContent: 'center', marginTop: 8 }}
+      >
+        <Text
+          kind="small"
+          style={{ textAlign: 'center', textDecorationLine: 'underline' }}
+        >
+          Show me the votes first
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function Decision({ id, view, onDone }) {
   const { colors, styles } = useTheme();
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
@@ -25,7 +67,7 @@ function Decision({ id, onDone }) {
     setBusy(true);
     setError('');
     try {
-      await api.decide(id, decision, reason.trim());
+      await api.decide(id, decision, withView(view, reason));
       onDone();
     } catch (problem) {
       setError(problem.message);
@@ -38,7 +80,7 @@ function Decision({ id, onDone }) {
       style={[
         styles.panel,
         {
-          marginBottom: 32,
+          marginTop: 28,
           borderColor: colors.brass,
           backgroundColor: colors.table,
         },
@@ -46,7 +88,8 @@ function Decision({ id, onDone }) {
     >
       <Text kind="heading">Your decision</Text>
       <Text kind="muted" style={{ marginTop: 4, marginBottom: 14 }}>
-        Say why. It's saved in the audit log.
+        {viewText(view)} Say why you accept or reject it. Both are saved in the
+        audit log.
       </Text>
       <Field
         value={reason}
@@ -88,10 +131,11 @@ export default function Task({ route }) {
     reload,
   } = useLoad(
     () => api.task(id),
-    (latest) => (!latest || isActive(latest) ? 2500 : 0),
+    (latest) => (isLoading(latest) ? 2500 : 0),
   );
   const { session: live } = useCouncil();
   const isLive = live?.task_id === id;
+  const [view, choose] = useView(id);
 
   // the vote ends a moment before the task does
   const verdict = isLive && live.verdict?.verdict;
@@ -107,6 +151,7 @@ export default function Task({ route }) {
     );
   const session = isLive ? live : task.council;
   const voting = isLive && !live.verdict && isActive(task);
+  const hidden = hidesVotes(task.status, view);
   return (
     <Screen error={error} onRefresh={reload}>
       <Text kind="heading">{task.goal}</Text>
@@ -114,19 +159,9 @@ export default function Task({ route }) {
         <Dot color={STATUS[task.status]?.color} />
         <Text>{voting ? 'The judge panel is voting' : stepText(task)}</Text>
       </View>
-      {task.status === 'review' && <Decision id={id} onDone={reload} />}
-      <SeatArc session={session} size={270} />
-      {session ? (
-        <PanelText session={session} style={{ marginBottom: 16 }} />
-      ) : (
-        <Text style={{ textAlign: 'center', marginVertical: 16 }}>
-          The judge panel votes at the end
-        </Text>
-      )}
-      {session && <VoteList session={session} />}
       {task.result ? (
-        <>
-          <Text kind="heading" style={{ marginTop: 28, marginBottom: 10 }}>
+        <View style={{ marginBottom: 28 }}>
+          <Text kind="heading" style={{ marginBottom: 10 }}>
             Result
           </Text>
           <Text
@@ -145,8 +180,29 @@ export default function Task({ route }) {
           >
             {task.result}
           </Text>
-        </>
+        </View>
       ) : null}
+      {hidden && task.status === 'review' && (
+        <View style={{ marginBottom: 32 }}>
+          <YourView onChoose={choose} />
+        </View>
+      )}
+      <SeatArc session={session} hidden={hidden} size={270} />
+      {session ? (
+        <PanelText
+          session={session}
+          hidden={hidden}
+          style={{ marginBottom: 16 }}
+        />
+      ) : (
+        <Text style={{ textAlign: 'center', marginVertical: 16 }}>
+          The judge panel votes at the end
+        </Text>
+      )}
+      {session && !hidden && <VoteList session={session} />}
+      {task.status === 'review' && !hidden && (
+        <Decision id={id} view={view} onDone={reload} />
+      )}
     </Screen>
   );
 }

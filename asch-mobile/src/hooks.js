@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { followCouncil } from './api/client';
+import { load, save } from './api/storage';
 
 /**
  * Load something, and again every few seconds while its screen is open.
@@ -60,4 +61,29 @@ export function useCouncil() {
   const [status, setStatus] = useState('connecting');
   useFocusEffect(useCallback(() => followCouncil(setSession, setStatus), []));
   return { session, status };
+}
+
+const viewKey = (id) => `asch_view_${id}`;
+
+/** What you said about a task before you saw the votes, and how to say it. */
+export function useView(id) {
+  const [saved, setSaved] = useState({});
+  useFocusEffect(
+    useCallback(() => {
+      let stopped = false;
+      if (id)
+        load(viewKey(id)).then((view) => !stopped && setSaved({ id, view }));
+      return () => {
+        stopped = true;
+      };
+    }, [id]),
+  );
+  const choose = useCallback(
+    (view) => {
+      setSaved({ id, view });
+      save(viewKey(id), view);
+    },
+    [id],
+  );
+  return [saved.id === id ? saved.view : null, choose];
 }

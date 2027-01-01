@@ -7,3 +7,14 @@ export function cleanAddress(text) {
   if (!match) return '';
   return `${(match[1] || 'http://').toLowerCase()}${match[2]}${match[3] || ''}`;
 }
+
+/** The server in a code from the dashboard, or "" if it's some other code. */
+export function serverFromCode(text) {
+  const match = /^asch:\/\/connect\/?\?server=([^&]+)$/i.exec(text?.trim());
+  if (!match) return '';
+  try {
+    return cleanAddress(decodeURIComponent(match[1]));
+  } catch {
+    return '';
+  }
+}

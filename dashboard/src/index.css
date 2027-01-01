@@ -188,6 +188,12 @@
   flex-direction: column;
   gap: 2px;
 }
+.rail-rest {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
 .rail-link {
   display: flex;
   align-items: center;
@@ -197,6 +203,10 @@
   padding: 0 12px;
   color: var(--muted);
   border-radius: 6px;
+}
+.rail-more,
+.rail-shade {
+  display: none;
 }
 .rail-link:hover {
   color: var(--ink);
@@ -247,10 +257,29 @@
     border: 0;
     border-top: 1px solid var(--line);
   }
-  .rail-brand,
-  .rail-foot,
-  .rail .theme-picker {
+  .rail-brand {
     display: none;
+  }
+  .rail-more {
+    display: flex;
+  }
+  .rail-rest {
+    position: fixed;
+    inset: auto 0 var(--tabs);
+    display: none;
+    padding: 12px 18px;
+    background: var(--deep);
+    border-top: 1px solid var(--line);
+  }
+  .rail-rest.open {
+    display: flex;
+  }
+  .rail-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: block;
+    background: rgb(0 0 0 / 45%);
   }
   .rail nav {
     flex-direction: row;
@@ -267,6 +296,21 @@
   }
   .shell-chat .rail-link span {
     display: inline;
+  }
+  .rail-rest .rail-link,
+  .shell-chat .rail-rest .rail-link {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .rail .rail-rest .theme-picker,
+  .shell-chat .rail .rail-rest .theme-picker {
+    display: flex;
+    gap: 14px;
+    margin: 6px 0;
   }
   .rail-link.active {
     background: none;
@@ -293,7 +337,7 @@
   }
 }
 .seat-voted {
-  animation: seat-voted 0.9s ease-out;
+  animation: seat-voted 0.9s ease-out backwards;
 }
 @keyframes seat-voted {
   from {
@@ -323,10 +367,26 @@
   border-radius: 7px;
 }
 .rail .theme-picker {
-  margin: 0 0 10px 12px;
+  margin: auto 0 10px 12px;
 }
 .shell-chat .rail .theme-picker {
   display: none; /* it's in the chat settings */
+}
+
+/* --- pop-up ------------------------------------------------------------ */
+.sheet {
+  width: min(430px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 24px;
+  overflow: auto;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.sheet::backdrop {
+  background: rgb(0 0 0 / 55%);
 }
 
 /* --- on/off switch ---------------------------------------------------- */

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { CHOICES } from '../theme';
 import { useTheme } from '../useTheme';
+import { showsScore } from '../view';
 import {
   niceName,
   onlyModel,
@@ -26,17 +27,30 @@ export function Text({ kind, style, ...props }) {
   return <PlainText style={[styles.text, styles[kind], style]} {...props} />;
 }
 
+const hiddenText = ({ judges, votes, verdict }) =>
+  verdict
+    ? [
+        'The judges have voted',
+        'You see their votes after you say what you think.',
+      ]
+    : [
+        'The judges are voting',
+        `${votes.length} of ${judges.length} are done. Their votes stay hidden until you say what you think.`,
+      ];
+
 /** "2 judges object", and below it how the vote is going. */
-export function PanelText({ session, style }) {
-  const objection = whoObjects(session);
+export function PanelText({ session, hidden, style }) {
+  const [title, text] = hidden
+    ? hiddenText(session)
+    : [whoObjects(session), sessionText(session)];
   return (
     <View
       accessibilityLiveRegion="polite"
       style={[{ alignItems: 'center', gap: 4, marginTop: 16 }, style]}
     >
-      {objection && <Text kind="heading">{objection}</Text>}
-      <Text kind={objection && 'muted'} style={{ textAlign: 'center' }}>
-        {sessionText(session)}
+      {title && <Text kind="heading">{title}</Text>}
+      <Text kind={title && 'muted'} style={{ textAlign: 'center' }}>
+        {text}
       </Text>
     </View>
   );
@@ -132,9 +146,7 @@ export function TaskRow({ task, onPress }) {
           <Text kind="small">{stepText(task)}</Text>
         </View>
       </View>
-      {task.score != null && (
-        <Text kind="heading">{task.score.toFixed(1)}</Text>
-      )}
+      {showsScore(task) && <Text kind="heading">{task.score.toFixed(1)}</Text>}
     </Pressable>
   );
 }
