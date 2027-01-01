@@ -1,6 +1,6 @@
 """
 Authentication & Authorization Manager
-Supports API Key, JWT, and OAuth2/OIDC token validation.
+Access keys, and login tokens for people who sign in with their device.
 """
 
 import hashlib
@@ -8,6 +8,8 @@ import os
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
+
+from core import identity
 
 try:
     import jwt
@@ -20,6 +22,8 @@ except ImportError:
 # everyone may use these: the dashboard and the phone app use "personal",
 # the API uses "default" when you don't send one
 SHARED_WORKSPACES = ("default", "personal")
+# who you are while login is off
+LOCAL_ADMIN = "local-admin"
 
 
 class AuthManager:
@@ -29,6 +33,9 @@ class AuthManager:
         self.auth_enabled = (
             os.getenv("ASCH_REQUIRE_AUTH", "false").lower() == "true"
         )
+        # run.py sets this if other devices can reach Asch and login is off:
+        # this computer goes right in, the others have to knock
+        self.knocking = os.getenv("ASCH_KNOCK", "false").lower() == "true"
         self.api_keys = self._load_api_keys()
         self.jwt_secret = os.getenv("ASCH_JWT_SECRET", "")
 
@@ -50,6 +57,13 @@ class AuthManager:
                     }
         return keys
 
+    def server_key(self) -> str:
+        """This server's public key. The phone app remembers it, so another
+        computer on the same address can't pretend to be this one."""
+        if not self.auth_enabled or len(self.jwt_secret) < 32:
+            return ""
+        return identity.Identity(self.jwt_secret).server
+
     @staticmethod
     def _hash_key(key: str) -> str:
         """Hash an API key for secure storage."""
@@ -61,7 +75,21 @@ class AuthManager:
             return None
         hashed = self._hash_key(api_key)
         info = self.api_keys.get(hashed)
-        return {**info, "sub": "api-key:" + hashed} if info else None
+        if not info:
+            return None
+        # "run.py --login" saves which keys belong to the person who used Asch
+        # before login was on, so they keep their chats and profile
+        owners = os.getenv("ASCH_OWNER_KEYS", "").split(",")
+        mine = hashed in owners and info["role"] == "admin"
+        return self._limited(
+            {**info, "sub": LOCAL_ADMIN if mine else "api-key:" + hashed}
+        )
+
+    @staticmethod
+    def _limited(info: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """An admin can block someone with an access key too. Not the owner:
+        they can make a new key anyway, and it's their way back in."""
+        return info if info["sub"] == LOCAL_ADMIN else identity.limit(info)
 
     def verify_jwt(self, token: str) -> Optional[Dict[str, Any]]:
         """Verify a JWT token and return its payload."""
@@ -73,39 +101,12 @@ class AuthManager:
         except Exception:
             return None
 
-    def authenticate_oauth(
-        self, provider_name: str, access_token: str
-    ) -> Optional[Dict[str, Any]]:
-        """
-        Authenticate using an OAuth2 access token.
-        Returns user info with role mapping if successful.
-        """
-        if not self.auth_enabled:
-            return {"role": "admin", "auth_disabled": True}
-
-        try:
-            from core.oauth import OAuthManager
-
-            oauth = OAuthManager()
-            user_info = oauth.get_user_info(provider_name, access_token)
-            # Map OAuth user to a role (default to operator)
-            return {
-                "sub": user_info.get("sub") or user_info.get("id"),
-                "email": user_info.get("email"),
-                "name": user_info.get("name"),
-                "role": "operator",
-                "provider": provider_name,
-            }
-        except Exception:
-            return None
-
     def authenticate(
         self, auth_token: Optional[str] = None
     ) -> Optional[Dict[str, Any]]:
         """
         Main authentication entry point.
         Returns user/role info if authenticated, None otherwise.
-        Supports: API keys, JWT, and OAuth2 tokens (format: oauth2:provider:token)
         """
         if not self.auth_enabled:
             return {"role": "admin", "auth_disabled": True}
@@ -118,19 +119,14 @@ class AuthManager:
         if api_key_info:
             return api_key_info
 
-        # 2. Try JWT
-        jwt_payload = self.verify_jwt(auth_token)
-        if jwt_payload:
-            return jwt_payload
+        # 2. Try a login token
+        claims = self.verify_jwt(auth_token)
+        if claims and claims.get("device"):
+            return identity.current(claims)
+        if claims and claims.get("sub"):
+            return self._limited(claims)
 
-        # 3. Try OAuth2 Bearer token (format: "oauth2:provider:token")
-        if auth_token.startswith("oauth2:"):
-            parts = auth_token.split(":", 2)
-            if len(parts) == 3:
-                _, provider, token = parts
-                return self.authenticate_oauth(provider, token)
-
-        return None
+        return claims
 
     def authorize(
         self, auth_info: Dict[str, Any], required_role: str = "operator"
@@ -163,7 +159,12 @@ class AuthManager:
 
     @classmethod
     def generate_jwt(
-        cls, user_id: str, role: str, secret: str, expires_in_hours: int = 24
+        cls,
+        user_id: str,
+        role: str,
+        secret: str,
+        expires_in_hours: int = 24,
+        device: str = "",
     ) -> str:
         """Generate a JWT token for a user."""
         if not JWT_AVAILABLE:
@@ -175,4 +176,6 @@ class AuthManager:
             + timedelta(hours=expires_in_hours),
             "iat": datetime.now(timezone.utc),
         }
+        if device:
+            payload["device"] = device
         return jwt.encode(payload, secret, algorithm="HS256")

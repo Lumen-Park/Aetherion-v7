@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   Armchair,
   Feather,
+  KeyRound,
   LayoutDashboard,
   Ellipsis,
   ListChecks,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import useAlerts from "../hooks/useAlerts";
 import { BrandLockup } from "./BrandMark";
+import Door from "./Door";
 import ThemePicker from "./ThemePicker";
 
 const pages = [
@@ -23,13 +25,14 @@ const pages = [
   ["/judge-panel", "Judge panel", Armchair],
   ["/agents", "Agents", Users],
   ["/rules", "Rules", Scale],
+  ["/account", "Account", KeyRound],
 ];
 
 // on small screens the rest is under "More"
 const IN_BAR = 4;
 
 /** Menu on the left, or at the bottom on small screens. */
-export default function Shell({ onLogout, error }) {
+export default function Shell({ onLogout }) {
   useAlerts();
   const { pathname } = useLocation();
   const inChat = pathname.startsWith("/workspace");
@@ -89,13 +92,9 @@ export default function Shell({ onLogout, error }) {
       </div>
       {more && <div className="rail-shade" onClick={() => setMore(false)} />}
       <main className={inChat ? "" : "page"}>
-        {error && (
-          <p role="alert" className="mb-6 text-no">
-            {error}
-          </p>
-        )}
         <Outlet />
       </main>
+      <Door />
     </div>
   );
 }

@@ -11,20 +11,13 @@ All endpoints are prefixed with `/api`. Authentication is required when
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | POST | `/api/auth/login` | Authenticate and receive a JWT |
-| GET  | `/api/auth/providers` | List available OAuth2/OIDC providers |
+| GET  | `/api/auth/providers` | Does this server want a login, and its public key |
+| POST | `/api/identity/question` | A question for a device to sign |
+| POST | `/api/identity/login` | Sign in with a device key, see `doc/identity.md` |
 
 ### POST `/api/auth/login`
 
 Request body (JSON):
-```json
-{
-  "provider": "google",        // OAuth2 login (with code)
-  "code": "auth_code_from_redirect"
-}
-```
-
-or
-
 ```json
 {
   "api_key": "your-api-key"    // API key login

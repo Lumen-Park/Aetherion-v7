@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { phoneLink, serverForPhone } from "../src/lib/phone.js";
+import {
+  inviteLink,
+  phoneLink,
+  phoneNeeds,
+  serverForPhone,
+} from "../src/lib/phone.js";
 import {
   hidesSession,
   hidesVotes,
@@ -77,8 +82,24 @@ test("the code has an address the phone can reach", () => {
     serverForPhone(at("192.168.1.5"), ""),
     "http://192.168.1.5:8000",
   );
+  const secure = "https://pc.tail1.ts.net";
+  assert.equal(serverForPhone(at("192.168.1.5"), secure), secure);
+  assert.match(phoneNeeds(secure), /Tailscale/);
+  assert.match(phoneNeeds("http://192.168.1.5:8000"), /same wifi/);
   assert.equal(
     phoneLink("http://10.0.0.2:8000"),
     "asch://connect?server=http%3A%2F%2F10.0.0.2%3A8000",
+  );
+  assert.equal(
+    phoneLink("https://a.ts.net", { key: "K", code: "C", minutes: 10 }),
+    "asch://connect?server=https%3A%2F%2Fa.ts.net&key=K&code=C",
+  );
+  assert.equal(
+    inviteLink(at("localhost"), secure, "abc"),
+    "https://pc.tail1.ts.net/#join=abc",
+  );
+  assert.equal(
+    inviteLink(at("localhost"), "", "abc"),
+    "http://localhost:8000/#join=abc",
   );
 });

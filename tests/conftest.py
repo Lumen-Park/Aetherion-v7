@@ -10,6 +10,9 @@ os.environ["ASCH_TEST_MODE"] = "true"
 os.environ["ASCH_AUDIT_LOG_PATH"] = os.path.join(
     tempfile.mkdtemp(prefix="asch_audit_"), "audit.log"
 )
+os.environ["ASCH_IDENTITY_DB"] = os.path.join(
+    tempfile.mkdtemp(prefix="asch_identity_"), "identity.sqlite3"
+)
 for name in (
     "OLLAMA_MODEL",
     "OLLAMA_HOST",

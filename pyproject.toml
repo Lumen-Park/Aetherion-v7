@@ -103,5 +103,4 @@ markers = [
 [tool.coverage.run]
 omit = [
     "core/workspace.py",
-    "core/oauth.py",
 ]

@@ -10,7 +10,8 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use((config) => {
   const token = getToken();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (token && !config.headers.Authorization)
+    config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
@@ -22,6 +23,7 @@ export const errorText = (error) => {
     return detail
       .map((item) => item.msg?.replace("Value error, ", ""))
       .join(". ");
+  if (error.message && !error.isAxiosError) return error.message;
   return "The server isn't answering. Check that run.py is still running.";
 };
 

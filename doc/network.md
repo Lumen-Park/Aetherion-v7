@@ -84,24 +84,14 @@ reviews start in the browser or the desktop app.
 
 ## Invite people
 
-Everyone needs their own key. With login off, everyone is the same person.
+Start Asch with `python run.py --host 0.0.0.0` or `--anywhere`. People can knock,
+or you make a link for each person under **Account > People**. Viewers can use the network but can't start
+tasks. They need to be able to reach your server, see
+[away-from-home.md](away-from-home.md). If you only
+use your own computer, you're the only person.
 
-```bash
-python scripts/generate_api_key.py           # for you, an admin
-python scripts/generate_api_key.py viewer    # one for each person you invite
-```
-
-Put them all in `.env`:
-
-```
-ASCH_REQUIRE_AUTH=true
-ASCH_JWT_SECRET=32 or more random characters
-ASCH_API_KEYS=your-key:admin,their-key:viewer
-```
-
-Restart with `python run.py --host 0.0.0.0`. Viewers can use the network but
-can't start tasks. A key *is* the account: if you replace someone's key, they
-start with an empty profile. Use https if it's reachable from the internet.
+An access key from `scripts/generate_api_key.py` is an account too: if you replace
+someone's key, they start with an empty profile.
 
 Whoever runs the server can read its database, `data/network.sqlite3`, also the
 private rooms. Keep patient data out.

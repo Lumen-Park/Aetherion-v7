@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Modal, StyleSheet, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { serverFromCode } from '../api/address';
+import { readCode } from '../api/address';
 import { useTheme } from '../useTheme';
 import { Button, Text } from '.';
 
 /** Full screen camera that waits for the code from the dashboard. */
-export default function Scanner({ onServer, onClose }) {
+export default function Scanner({ onCode, onClose }) {
   const { styles } = useTheme();
   const [permission, ask] = useCameraPermissions();
   const [wrong, setWrong] = useState(false);
@@ -16,10 +16,14 @@ export default function Scanner({ onServer, onClose }) {
     if (permission && !permission.granted && permission.canAskAgain) ask();
   }, [permission, ask]);
 
+  const done = useRef(false); // the camera sees the code many times a second
   const scanned = ({ data }) => {
-    const server = serverFromCode(data);
-    if (server) onServer(server);
-    else setWrong(true);
+    const code = readCode(data);
+    if (!code) setWrong(true);
+    else if (!done.current) {
+      done.current = true;
+      onCode(code);
+    }
   };
 
   return (

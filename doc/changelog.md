@@ -3,6 +3,8 @@
 ## Unreleased - cleanup and fixes
 
 ### Added
+- Accounts without any outside service: every device has its own secret key, with a
+  recovery code on paper, invites and roles. See `doc/identity.md`.
 - The Asch Network: profiles, rooms, research records, objections, reviews, a
   feed and a library. See `doc/network.md`.
 - College reviews: people from up to 14 colleges check your work, the judges
@@ -18,6 +20,8 @@
 - The crest shows the judge panel: one feather per judge. Silver means yes, a
   blue tip means it needs changes, blue means no. The heart turns gold when the
   panel is done.
+- `python run.py --anywhere`: an encrypted address for your own devices, through
+  Tailscale. `python run.py --login` turns login on and makes a key.
 - The Judge panel page shows votes live.
 - Pick your colours: white, cream, navy or black, or the same as your device. In
   the browser, the desktop app and the phone app.
@@ -38,6 +42,19 @@
 - AI reviewers in the colleges, with `qwen3.5:9b` or `llama3.1:8b`.
 
 ### Changed
+- Removed sign-in through Supabase, Google, GitHub, email and SMS. If you used it,
+  invite those people again under Account.
+- With login off, `run.py --host 0.0.0.0` doesn't make everyone on your wifi an admin
+  any more. Other devices have to knock: they show a number, and you type it on
+  your computer. `--without-login` turns that off. Scripts on your own computer
+  also need a token then.
+- GitHub builds the Android app by itself, without an Expo account.
+- You can look at the votes while the judges are still voting, with **Show me the
+  votes first**.
+- `.env.example` had the Docker address for Ollama in it, so a copy of it couldn't
+  find the model on your own computer.
+- The phone app only uses plain http on your own network, and checks that it's
+  your server before it sends your login.
 - Judges solve the task themselves before they see the result, then vote. It's
   slower, because every judge needs two model calls now.
 - Withdrawn records show the date, and every wax seal has its meaning under it.

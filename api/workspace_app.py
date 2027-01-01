@@ -10,12 +10,13 @@ load_env()
 from fastapi import FastAPI, HTTPException, Depends
 from api.dependencies import get_current_user
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from core.auth import AuthManager
+from core.identity import Refused
 from api.routers.conversations import get_store, router as conversations
 from api.workspace import runtime
-from api.routers.experience import router as experience
-from api.routers import reviews
+from api.routers import identity, reviews
 
 
 @asynccontextmanager
@@ -40,8 +41,8 @@ persistent = APIRouter()
 persistent.routes = [route for route in conversations.routes if not route.path.endswith(("/messages", "/cancel"))]
 app.include_router(persistent, prefix="/api")
 app.include_router(runtime.router, prefix="/api")
-app.include_router(experience, prefix="/api")
 app.include_router(reviews.router, prefix="/api")
+app.include_router(identity.router, prefix="/api")
 
 
 class Login(BaseModel):
@@ -97,38 +98,14 @@ def readiness():
 
 
 @app.get("/api/auth/providers")
-def providers():
-    return {"providers": []}
+def how_to_sign_in():
+    return {"auth_required": True, "server": AuthManager().server_key()}
 
 
-class IdentityExchange(BaseModel):
-    access_token: str = Field(min_length=10, max_length=16000)
+@app.exception_handler(Refused)
+async def login_refused(request, error):
+    return JSONResponse({"detail": str(error)}, status_code=error.status)
 
-@app.post("/api/auth/identity/exchange")
-async def exchange(body: IdentityExchange):
-    import httpx
-    url = os.getenv("ASCH_SUPABASE_URL", "").rstrip("/")
-    key = os.getenv("ASCH_SUPABASE_PUBLISHABLE_KEY", "")
-    if not url.startswith("https://") or not key:
-        raise HTTPException(503, "Account sign-in is not configured on this server.")
-    try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            response = await client.get(url + "/auth/v1/user", headers={"apikey": key, "Authorization": "Bearer " + body.access_token})
-        if response.status_code != 200: raise HTTPException(401, "Account verification failed.")
-        user = response.json()
-    except httpx.HTTPError:
-        raise HTTPException(503, "Identity provider is unavailable. Please retry.")
-    if not user.get("id") or not (user.get("email_confirmed_at") or user.get("phone_confirmed_at")):
-        raise HTTPException(401, "A verified email or phone number is required.")
-    # Only administrator-controlled app metadata grants mission permissions.
-    default = os.getenv("ASCH_IDENTITY_DEFAULT_ROLE", "operator")
-    metadata = user.get("app_metadata", {})
-    # aetherion_role is the old name, those people must keep their role
-    role = metadata.get("asch_role", metadata.get("aetherion_role", default))
-    if role not in ("admin", "operator", "viewer"): role = "viewer"
-    auth = AuthManager()
-    token = auth.generate_jwt("identity:" + user["id"], role, auth.jwt_secret, expires_in_hours=1)
-    return {"access_token": token, "role": role}
 
 @app.get("/api/institution/catalog")
 def catalog(user=Depends(get_current_user)):

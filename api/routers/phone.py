@@ -26,8 +26,12 @@ def wifi_address() -> str:
 
 @router.get("/phone")
 def phone(user: dict = Depends(get_current_user)):
-    """Empty if the server only listens on this computer. run.py sets both
-    variables; without them (Docker, a cloud server) we can't know."""
+    """The https address if there is one. Empty if the server only listens on
+    this computer. run.py sets ASCH_HOST and ASCH_PORT; without them (Docker, a
+    cloud server) we can't know."""
+    public = os.getenv("ASCH_PUBLIC_URL", "").rstrip("/")
+    if public.startswith("https://"):
+        return {"address": public}
     host = os.getenv("ASCH_HOST", "")
     if host in LOCAL_ONLY:
         return {"address": ""}

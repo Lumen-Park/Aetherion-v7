@@ -17,6 +17,21 @@ import { useTheme } from '../useTheme';
 import { hidesVotes, VIEWS, viewText, withView } from '../view';
 import { isActive, isLoading, STATUS, stepText } from '../words';
 
+const ShowVotes = ({ onChoose }) => (
+  <Pressable
+    accessibilityRole="button"
+    onPress={() => onChoose('looked')}
+    style={{ minHeight: 44, justifyContent: 'center', marginTop: 8 }}
+  >
+    <Text
+      kind="small"
+      style={{ textAlign: 'center', textDecorationLine: 'underline' }}
+    >
+      Show me the votes first
+    </Text>
+  </Pressable>
+);
+
 /** Your own view comes first, because it's easy to follow a group. */
 function YourView({ onChoose }) {
   const { colors, styles } = useTheme();
@@ -42,18 +57,7 @@ function YourView({ onChoose }) {
           />
         ))}
       </View>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => onChoose('looked')}
-        style={{ minHeight: 44, justifyContent: 'center', marginTop: 8 }}
-      >
-        <Text
-          kind="small"
-          style={{ textAlign: 'center', textDecorationLine: 'underline' }}
-        >
-          Show me the votes first
-        </Text>
-      </Pressable>
+      <ShowVotes onChoose={onChoose} />
     </View>
   );
 }
@@ -198,6 +202,9 @@ export default function Task({ route }) {
         <Text style={{ textAlign: 'center', marginVertical: 16 }}>
           The judge panel votes at the end
         </Text>
+      )}
+      {session && hidden && task.status !== 'review' && (
+        <ShowVotes onChoose={choose} />
       )}
       {session && !hidden && <VoteList session={session} />}
       {task.status === 'review' && !hidden && (

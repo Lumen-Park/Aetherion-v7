@@ -26,18 +26,18 @@ from api.routers import (
     constitution,
     conversations,
     council,
+    identity,
     institution,
     network,
-    oauth_routes,
     overview,
     phone,
     reviews,
     tasks,
     websocket,
 )
-from api.routers.experience import router as experience_router
 from api.workspace import runtime
 from core.auth import AuthManager
+from core.identity import Refused
 from core.version import __version__
 from core.workspace import InvalidWorkspaceId
 from network.store import Problem
@@ -83,6 +83,11 @@ app.add_middleware(OriginCheck)
 @app.exception_handler(InvalidWorkspaceId)
 async def bad_workspace_id(request, error):
     return JSONResponse({"detail": str(error)}, status_code=400)
+
+
+@app.exception_handler(Refused)
+async def login_refused(request, error):
+    return JSONResponse({"detail": str(error)}, status_code=error.status)
 
 
 @app.exception_handler(Problem)
@@ -135,13 +140,13 @@ def readiness():
 # Routers
 # ---------------------------------------------------------------------------
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
+app.include_router(identity.router, prefix="/api", tags=["Identity"])
 app.include_router(tasks.router, prefix="/api/tasks", tags=["Tasks"])
 app.include_router(overview.router, prefix="/api", tags=["Overview"])
 app.include_router(phone.router, prefix="/api", tags=["Phone"])
 app.include_router(agents.router, prefix="/api/agents", tags=["Agents"])
 app.include_router(council.router, prefix="/api/council", tags=["Judge panel"])
 app.include_router(websocket.router, prefix="/api/ws", tags=["WebSocket"])
-app.include_router(oauth_routes.router, prefix="/api/oauth", tags=["OAuth"])
 app.include_router(constitution.router, prefix="/api", tags=["Constitution"])
 app.include_router(agent_catalog.router, prefix="/api", tags=["Agent Catalog"])
 app.include_router(compliance.router, prefix="/api", tags=["Compliance"])
@@ -149,7 +154,6 @@ app.include_router(conversations.router, prefix="/api", tags=["Conversations"])
 app.include_router(institution.router, prefix="/api", tags=["Institution"])
 app.include_router(network.router, prefix="/api", tags=["Network"])
 app.include_router(metrics_router, prefix="/api", tags=["Metrics"])
-app.include_router(experience_router, prefix="/api", tags=["Experience"])
 
 # the real chat + judge panel review endpoints the workspace page talks to
 app.include_router(runtime.router, prefix="/api", tags=["Live workspace"])

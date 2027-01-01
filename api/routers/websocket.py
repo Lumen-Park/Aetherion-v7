@@ -32,7 +32,12 @@ async def sign_in(websocket: WebSocket):
         token = first.get("token")
     except (asyncio.TimeoutError, ValueError, AttributeError, KeyError):
         return None
-    return await asyncio.to_thread(AuthManager().authenticate, token)
+    return await check(token)
+
+
+async def check(token):
+    user = await asyncio.to_thread(AuthManager().authenticate, token)
+    return user and {**user, "auth_token": token}
 
 
 async def forward_votes(websocket: WebSocket, user: dict):
@@ -49,6 +54,11 @@ async def forward_votes(websocket: WebSocket, user: dict):
                 message = await channel.get_message(
                     ignore_subscribe_messages=True, timeout=HEARTBEAT
                 )
+                # blocked, or the device was removed while the page was open?
+                user = await check(user["auth_token"])
+                if not user:
+                    await websocket.close(4401, "Please sign in again")
+                    return
                 if message is None:
                     await websocket.send_json({"type": "heartbeat"})
                     continue

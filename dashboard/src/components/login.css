@@ -39,7 +39,7 @@
   font: 400 29px/1.2 var(--display);
   margin-bottom: 8px;
 }
-.login-access label {
+.login-access form > label {
   display: block;
   margin: 16px 0 6px;
 }
@@ -52,31 +52,10 @@
   margin-bottom: 20px;
   color: var(--no);
 }
-.login-social,
-.login-tabs {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-}
-.login-social > * {
-  flex: 1;
-}
-.login-tabs {
-  gap: 20px;
-  border-bottom: 1px solid var(--line);
-}
-.login-tabs button {
-  min-height: 44px;
-  color: var(--muted);
-  border-bottom: 2px solid transparent;
-}
-.login-tabs button[aria-pressed="true"] {
-  color: var(--ink);
-  border-color: var(--ink);
-}
 .login-links {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 24px;
   margin-top: 12px;
   color: var(--muted);
 }
@@ -87,102 +66,6 @@
 }
 .login-links button:hover:enabled {
   color: var(--ink);
-}
-.login-phone {
-  display: flex;
-  gap: 8px;
-}
-
-/* country picker */
-.gl-country-trigger {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  padding: 0 12px;
-  background: var(--deep);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-.gl-country-code {
-  color: var(--muted);
-  font-size: 13px;
-}
-.gl-country-dialog {
-  width: min(440px, calc(100vw - 28px));
-  max-height: min(630px, calc(100dvh - 40px));
-  margin: auto;
-  padding: 22px;
-  color: var(--ink);
-  background: var(--raised);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-.gl-country-dialog::backdrop {
-  background: var(--scrim);
-}
-.gl-country-dialog header,
-.gl-country-dialog header > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.gl-country-dialog h2 {
-  font: 400 21px/1.2 var(--display);
-}
-.gl-country-dialog header button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-}
-.gl-country-dialog > p,
-.gl-country-dialog footer {
-  color: var(--muted);
-  font-size: 14px;
-}
-.gl-country-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 14px 0 8px;
-  padding: 0 12px;
-  background: var(--deep);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-.gl-country-search input {
-  flex: 1;
-  min-width: 0;
-  height: 44px;
-  background: none;
-  outline: none;
-}
-.gl-country-search:focus-within {
-  border-color: var(--muted);
-}
-.gl-country-results {
-  height: min(350px, calc(100dvh - 300px));
-  margin-bottom: 12px;
-  overflow: auto;
-}
-.gl-country-results button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 8px;
-  text-align: left;
-  border-radius: 6px;
-}
-.gl-country-results button > span:nth-child(2) {
-  flex: 1;
-}
-.gl-country-results button:hover,
-.gl-country-results button[aria-pressed="true"] {
-  background: var(--line);
 }
 
 @media (max-width: 719px) {
@@ -201,6 +84,13 @@
   }
   .login-opening p {
     font-size: 16px;
+  }
+  /* you're doing something, so the form comes first */
+  .login-step .login-opening {
+    display: none;
+  }
+  .login-step .login-access {
+    margin-top: 22px;
   }
   .login-access {
     padding: 30px 22px 44px;

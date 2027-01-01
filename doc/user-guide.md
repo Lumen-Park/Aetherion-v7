@@ -19,17 +19,19 @@ Click **Notify me** on the Overview to get a notification when a task needs your
 decision, or when something happens in the network. It works while Asch is open
 in a tab or in the desktop app, and only when you're looking at something else.
 Browsers only allow it on https or localhost. In the phone app it's under
-Settings, and the phone looks about every 15 minutes.
+Settings, and the phone looks about every 15 minutes. The notification never says
+how the judges voted, because you say what you think first.
 
 Pick your **colours** at the bottom of the menu: white, cream, navy, black, or
-the same as your device. On a small screen it's at the bottom of the Overview,
-and in Chat it's under Settings.
+the same as your device. On a small screen it's under **More**, and in Chat it's under Settings.
 
 New tasks follow the Agents and Rules pages. Tasks that are already running
 keep the old settings.
 
-With login off, click "Continue on this computer". With login on, use an API
-key or one of the providers you configured.
+On the computer Asch runs on, click "Continue on this computer". Another device
+knocks: type the number it shows, in the window that pops up. With login on, your
+device signs you in with its own key. **Account** has your devices, your recovery code and,
+for admins, the people you invited. See [identity.md](identity.md).
 
 ## Terminal
 

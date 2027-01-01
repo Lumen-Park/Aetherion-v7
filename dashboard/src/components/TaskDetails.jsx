@@ -20,6 +20,15 @@ import SeatArc from "./SeatArc";
 import VoteList from "./VoteList";
 
 /** Your own view comes first, because it's easy to follow a group. */
+const ShowVotes = ({ className, onChoose }) => (
+  <button
+    className={`${className} min-h-11 text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink`}
+    onClick={() => onChoose("looked")}
+  >
+    Show me the votes first
+  </button>
+);
+
 function YourView({ onChoose }) {
   return (
     <section className="rounded-lg border border-brass p-5 sm:p-6">
@@ -39,12 +48,7 @@ function YourView({ onChoose }) {
           </button>
         ))}
       </div>
-      <button
-        className="mt-3 min-h-11 text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink"
-        onClick={() => onChoose("looked")}
-      >
-        Show me the votes first
-      </button>
+      <ShowVotes className="mt-3" onChoose={onChoose} />
     </section>
   );
 }
@@ -206,6 +210,10 @@ function Details({ id }) {
                 The judge panel votes at the end.
               </p>
             </>
+          )}
+          {/* at the end this is under "What do you think?" */}
+          {session && hidden && task.status !== "review" && (
+            <ShowVotes className="mx-auto mt-3 block" onChoose={choose} />
           )}
           {session && !hidden && (
             <div className="mt-6">

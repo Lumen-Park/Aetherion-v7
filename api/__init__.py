@@ -1,6 +1,6 @@
 """API exports loaded only when requested."""
 import importlib
-__all__ = ["app", "auth", "tasks", "agents", "council", "websocket", "oauth_routes"]
+__all__ = ["app", "auth", "tasks", "agents", "council", "websocket", "identity"]
 def __getattr__(name):
     if name == "app":
         return importlib.import_module("api.main").app

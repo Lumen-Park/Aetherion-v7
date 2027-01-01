@@ -19,7 +19,7 @@ The README's three-tier model is a useful architectural direction: orchestration
 - Standard and attachment-research answers create owner-scoped Markdown artifacts with revision numbers, optimistic conflict detection, download support, revision history, and a live side-panel editor that can restore an earlier version as a new save.
 - Idempotent live submissions, one running response per conversation, cooperative cancellation, a 420-second total timeout, output limits, and interrupted-state recovery after service restart.
 - Browser dictation inserts editable text without sending it. Read aloud is optional and stoppable. Browser support and microphone permission vary; speech services may process audio online.
-- The sign-in surface now supports a configured identity provider for email OTP, phone OTP, Google OAuth, and GitHub OAuth, plus the existing administrator API-key route. Verified provider sessions are exchanged for short-lived Asch tokens; provider setup and email/SMS delivery remain deployment configuration.
+- People sign in with a key on their device or an access key, without an outside service. See [doc/identity.md](doc/identity.md).
 - The new `institution` package contains versioned definitions for all 74 roster agents across all 14 colleges, deterministic bounded routing, and an authenticated college-service microservice boundary. The service is advisory-only and exposes no arbitrary tool execution.
 - Entry and chat now share the three-sail signature sculpture, built as procedural Three.js geometry. The previous orbital assets are historical; no editable Blender project is included.
 - Model adapters follow the documented Ollama streaming chat protocol: https://docs.ollama.com/api/chat.
