@@ -328,7 +328,12 @@ def close(claim_id: str) -> None:
             )
         if blind.replay(claim, events)["ready"]:
             raise Problem(409, "It's already open.")
-        locks = sorted(e["id"] for e in events if e["type"] == "lock")
+        # one per group, also if a group sent more
+        found = {}
+        for event in sorted(events, key=lambda e: e["id"]):
+            if event["type"] == "lock":
+                found.setdefault(event["from"], event["id"])
+        locks = sorted(found.values())
         if len(locks) < 2:
             raise Problem(409, "At least two groups have to lock an answer.")
         _say(db, "close", {"locks": locks}, claim_id)
@@ -409,17 +414,16 @@ def take_file(data: Any) -> dict:
         events = blind.read_bundle(data)
     except blind.Invalid as error:
         raise Problem(422, str(error)) from None
-    claims = [e["id"] for e in events if e["type"] == "claim"]
+    claims = [e for e in events if e["type"] == "claim"]
+    if len(claims) != 1:
+        raise Problem(422, "A file has to be about one claim.")
     with connect() as db:
         us = blind.public(_me(db)[0])
-        ours = any(
-            us in blind.groups_in(e) for e in events if e["type"] == "claim"
-        )
-        if not ours:
+        if us not in blind.groups_in(claims[0]):
             raise Problem(
                 422, "Your group isn't in this check. Send them your card."
             )
-        return {"new": _take(db, events), "claim": claims[0]}
+        return {"new": _take(db, events), "claim": claims[0]["id"]}
 
 
 # --- two servers --------------------------------------------------------------

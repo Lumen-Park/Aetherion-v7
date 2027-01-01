@@ -302,6 +302,45 @@ def test_closing_twice_to_answer_last_does_not_work(tmp_path, monkeypatch):
         assert not any(g["problem"] for g in state["groups"][1:])
 
 
+def test_a_second_lock_does_not_stop_the_close(tmp_path, monkeypatch):
+    a, b, c = (Server(n, tmp_path, monkeypatch) for n in ("Oak", "Elm", "Ash"))
+    for other in (b, c):
+        a("add_group", other.card())
+    claim = start(a, b, c)
+    a("lock", claim, answer())
+    first, opened = lock_event(b, claim, "holds")
+    again = b.forge("lock", first["body"], claim, at=2)  # the same answer
+    other, _ = lock_event(b, claim, "fails")
+    head = a("proof", claim)["events"]
+    give(a, *head, first, again, other)
+    a("close", claim)
+    assert a("one", claim)["ready"]
+    close = next(
+        e for e in a("proof", claim)["events"] if e["type"] == "close"
+    )
+    # the same result, whatever came first
+    for locks in ([first, again], [again, first]):
+        state = blind.replay(head[0], [*head, *locks, opened, close])
+        assert state["groups"][1]["counts"]
+        assert state["groups"][1]["locked_at"] == 1
+    state = blind.replay(head[0], [*head, first, other, opened, close])
+    assert not state["groups"][1]["counts"]
+
+
+def test_a_file_has_exactly_one_claim(two, tmp_path, monkeypatch):
+    a, b = two
+    c = Server("Fir", tmp_path, monkeypatch)
+    a("add_group", c.card())
+    ours, theirs = start(a, b), start(a, c)
+    a("lock", ours, answer())
+    claim, lock = a("proof", ours)["events"]
+    not_ours = a("proof", theirs)["events"][0]
+    for events in ([not_ours, claim], [lock]):
+        with pytest.raises(Problem, match="one claim"):
+            give(b, *events)
+    assert b("checks") == []
+
+
 # --- independence ---------------------------------------------------------------
 def count(*answers, shares=()):
     keys = [str(i) * 43 for i in range(len(answers))]

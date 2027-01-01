@@ -309,13 +309,17 @@ def _group(claim: str, key: str, name: str, mine: dict, closed) -> dict:
         problem = "Locked two different answers."
     elif opens and not answer:
         problem = "Opened something else than it locked."
-    elif closed is not None and locks and locks[0]["id"] not in closed:
+    elif (
+        closed is not None
+        and locks
+        and not any(lock["id"] in closed for lock in locks)
+    ):
         problem = "Locked after the check was closed, or was left out."
     return {
         "key": key,
         "name": name,
         "locked": bool(locks),
-        "locked_at": locks[0]["at"] if locks else None,
+        "locked_at": min((lock["at"] for lock in locks), default=None),
         "opened": bool(opens),
         "answer": answer,
         "problem": problem,
