@@ -1,6 +1,6 @@
 ![Asch: Consensus non veritas](doc/images/brand/asch-banner-github-social-preview.png)
 
-# Asch v7
+# Asch 
 
 [![CI](https://github.com/Lumen-Park/Asch/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/Lumen-Park/Asch/actions/workflows/main.yml)
 
