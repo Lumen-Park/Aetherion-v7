@@ -7,7 +7,7 @@ import {
 } from "react-router-dom";
 import { networkAPI } from "../../api/client";
 import useLoad from "../../hooks/useLoad";
-import { STEPS, whereText } from "../../lib/colleges";
+import { STEPS, notPicked, whereText, withPeople } from "../../lib/colleges";
 import { niceName } from "../../lib/seats";
 import { ErrorState, LoadingState } from "../AsyncState";
 import { Field, Problem, useAction } from "./parts";
@@ -153,7 +153,7 @@ export function NewCollegeReview() {
   const toggle = (name) => {
     touched.current = true;
     setChosen(({ [name]: people, ...rest }) =>
-      people ? rest : { ...rest, [name]: known.current[name] || [] },
+      people ? rest : { ...rest, [name]: notPicked(rest, known.current[name]) },
     );
   };
   const names = Object.keys(chosen);
@@ -290,7 +290,7 @@ export function NewCollegeReview() {
                   picked={chosen[name]}
                   onChange={(people) => {
                     touched.current = true;
-                    setChosen((old) => ({ ...old, [name]: people }));
+                    setChosen((old) => withPeople(old, name, people));
                   }}
                   most={3}
                 />

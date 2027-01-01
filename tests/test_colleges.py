@@ -203,6 +203,40 @@ def test_nobody_checks_their_own_work(people):
     assert texts(dan) == []
 
 
+def test_one_person_gets_one_place_in_the_whole_review(people):
+    ana, ben, cleo, *_ = people
+    both = [
+        {"name": name, "people": [ben.id]} for name in (SCIENCE, ENGINEERING)
+    ]
+    text = {"title": "T", "question": "Does it work?", "body": "Some text."}
+    ana.do("post", "/colleges", 400, **text, colleges=both)
+    assert ana.get("/colleges")["reviews"] == []
+
+    review = start(ana, {SCIENCE: [ben], ENGINEERING: [cleo]})
+    places = see(ana, review)["colleges"]
+    empty = next(
+        place["id"]
+        for college in places
+        if college["name"] == ENGINEERING
+        for place in college["places"]
+        if not place["person"]
+    )
+    url = f"/colleges/{review}/places/{empty}"
+    ana.do("put", url, 400, person=ben.id)
+
+
+def test_the_president_can_download_their_summary(people):
+    ana, eve = people[0], people[4]
+    review = checked(people)
+    sum_up(eve, review)
+    for person in (ana, eve):
+        mine = person.get("/me/export")["college_summaries"]
+        assert [row["review"] for row in mine] == (
+            [review] if person is eve else []
+        )
+    assert mine[0]["agree"] == "The slope is right."
+
+
 def test_empty_places_and_going_on_without_them(people):
     ana, ben, cleo, dan, eve, *_ = people
     review = start(ana, {SCIENCE: [ben, cleo]}, eve)
@@ -219,7 +253,7 @@ def test_empty_places_and_going_on_without_them(people):
         ana.do(
             "put",
             f"{url}/places/{empty[0]['id']}",
-            409 if person is ben else 400,
+            400,
             person=person.id,
         )
     ana.do("put", f"{url}/places/{empty[0]['id']}", person=dan.id)

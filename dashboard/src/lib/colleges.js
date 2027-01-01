@@ -75,3 +75,21 @@ export const forRoom = (review, judges) => ({
     objected: review.objections.some((item) => item.college === name),
   })),
 });
+
+/** Put people in a college. They leave their old one, everyone checks once. */
+export const withPeople = (chosen, name, people) => {
+  const here = people.map((person) => person.id);
+  const others = Object.entries(chosen).map(([college, list]) => [
+    college,
+    list.filter((person) => !here.includes(person.id)),
+  ]);
+  return { ...Object.fromEntries(others), [name]: people };
+};
+
+/** The people who don't have a college yet. */
+export const notPicked = (chosen, people = []) => {
+  const taken = Object.values(chosen)
+    .flat()
+    .map((person) => person.id);
+  return people.filter((person) => !taken.includes(person.id));
+};

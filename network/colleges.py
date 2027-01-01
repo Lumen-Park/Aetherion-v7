@@ -178,9 +178,15 @@ def update(db, review_id: str, **values):
 
 # --- starting --------------------------------------------------------------
 def can_check(db, review, person: str):
-    """Nobody checks their own work, and the president stays out of it."""
-    if people.get(db, person)["owner"] is None:
+    """
+    Nobody checks their own work, the president stays out of it, and one
+    person only gets one place, or their opinion would count twice.
+    """
+    someone = people.get(db, person)
+    if someone["owner"] is None:
         raise Problem(404, "That person left the network.")
+    if any(place["person"] == person for place in places_of(db, review["id"])):
+        raise Problem(400, f"{someone['name']} already has a place in it.")
     if person == review["owner"]:
         raise Problem(400, "You can't check your own work.")
     if person == review["president"]:
@@ -226,8 +232,6 @@ def create(db, me, work: dict, colleges: list, president=None) -> dict:
         insert(db, "college_parts", review=review_id, **part)
     for college in colleges:
         chosen = college["people"]
-        if len(set(chosen)) != len(chosen):
-            raise Problem(400, "Pick three different people per college.")
         for person in chosen + [None] * (PLACES - len(chosen)):
             if person:
                 can_check(db, review, person)
@@ -343,11 +347,6 @@ def give_place(db, me: str, review_id: str, place_id: int, person: str):
     if not place or not is_open(place):
         raise Problem(409, "That place isn't open.")
     can_check(db, review, person)
-    if any(
-        p["person"] == person and p["college"] == place["college"]
-        for p in places
-    ):
-        raise Problem(409, "They already have a place in this college.")
     db.execute(
         "UPDATE college_places SET person = ? WHERE id = ?", (person, place_id)
     )

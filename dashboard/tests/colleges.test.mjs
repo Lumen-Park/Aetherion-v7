@@ -65,3 +65,14 @@ test("the 3D room shows votes, colleges and objections", () => {
   ]);
   assert.deepEqual(room.screen, ["Judges", "3 of 3 checks, 1 of 7 judges"]);
 });
+
+test("gives everyone only one college", () => {
+  const [ben, eve, zoe] = ["ben", "eve", "zoe"].map((id) => ({ id }));
+  const chosen = { Engineering: [ben, eve] };
+  assert.deepEqual(web.withPeople(chosen, "Health", [ben, zoe]), {
+    Engineering: [eve],
+    Health: [ben, zoe],
+  });
+  assert.deepEqual(web.notPicked(chosen, [ben, zoe]), [zoe]);
+  assert.deepEqual(web.notPicked(chosen), []);
+});

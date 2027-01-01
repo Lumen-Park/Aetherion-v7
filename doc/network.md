@@ -68,6 +68,7 @@ reviews start in the browser or the desktop app.
 
 - An objection doesn't block anything, but nobody can take it out. You can't
   decide before all seven judges answered it.
+- Everyone gets only one place per review, so nobody counts twice.
 - You can't check your own work. The president can't be a reviewer.
 - If someone doesn't answer, you can replace them or go on without them. Then
   everyone sees that the check is missing.

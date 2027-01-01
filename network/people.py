@@ -274,6 +274,10 @@ def export(db, me) -> dict:
             "SELECT review, college, holds_up, text, objection, done_at "
             "FROM college_places WHERE person = ?"
         ),
+        "college_summaries": rows(
+            "SELECT id AS review, title, agree, disagree "
+            "FROM college_reviews WHERE president = ? AND agree != ''"
+        ),
         "saved": rows("SELECT record, at FROM saved WHERE person = ?"),
     }
 
