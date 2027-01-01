@@ -1,8 +1,26 @@
-import React from "react";
-import { niceName, seatPaths, VERDICTS, VIEW_BOX, YOU } from "../lib/seats";
+import React, { useId } from "react";
+import blue from "../brand/vote-blue.webp";
+import dipped from "../brand/vote-dipped.webp";
+import frame from "../brand/vote-frame.webp";
+import heart from "../brand/vote-heart.webp";
+import silver from "../brand/vote-silver.webp";
+import {
+  countObjections,
+  LAYERS,
+  niceName,
+  places,
+  SEATS,
+  VERDICTS,
+  VIEW_BOX,
+} from "../lib/seats";
+
+const PICTURES = { silver, blue, dipped };
+
+const Picture = (props) => <image width="800" height="954" {...props} />;
 
 /**
- * The judge panel as seats around you. A seat is empty until its judge voted.
+ * The judge panel as the Asch emblem. Silver agrees, a blue tip wants changes
+ * and blue rejects. The heart turns gold when the panel is done.
  * votes: [{ agent, verdict, score, reasoning }]
  */
 export default function SeatArc({
@@ -12,10 +30,11 @@ export default function SeatArc({
   live = false,
   className = "",
 }) {
-  const seats = seatPaths(judges.length || 7);
-  const next = live ? votes.length : -1;
+  const id = useId();
+  const seats = places(judges.length || SEATS.length);
+  const objections = countObjections(votes);
   const text = judges.length
-    ? `${votes.length} of ${judges.length} judges voted`
+    ? `${votes.length} of ${judges.length} judges voted, ${objections} object`
     : "No votes yet";
 
   return (
@@ -25,30 +44,42 @@ export default function SeatArc({
       aria-label={text}
       className={`seat-arc ${className}`}
     >
-      {seats.map((path, i) => {
-        const vote = votes.find((v) => v.agent === judges[i]);
+      <Picture href={frame} />
+      {SEATS.map((points, seat) => {
+        const i = seats.indexOf(seat);
+        const judge = judges[i];
+        const vote = judge && votes.find((v) => v.agent === judge);
+        const picture = PICTURES[LAYERS[vote?.verdict]];
+        const next = live && judge && i === votes.length;
         return (
-          <path
-            key={judges[i] || i}
-            d={path}
-            className={`seat ${vote ? "seat-voted" : ""} ${i === next ? "seat-next" : ""}`}
-            style={vote && { fill: VERDICTS[vote.verdict]?.color }}
-          >
-            {judges[i] && (
+          <g key={seat} clipPath={`url(#${id}-${seat})`}>
+            <clipPath id={`${id}-${seat}`}>
+              <polygon points={points} />
+            </clipPath>
+            {!picture && (
+              <Picture
+                href={silver}
+                className={next ? "seat-empty seat-next" : "seat-empty"}
+              />
+            )}
+            {picture && (
+              <Picture
+                href={picture}
+                className={`seat-voted seat-${vote.verdict}`}
+              />
+            )}
+            {judge && (
               <title>
-                {niceName(judges[i])}
+                {niceName(judge)}
                 {vote
                   ? `: ${VERDICTS[vote.verdict]?.label || vote.verdict}`
                   : ""}
               </title>
             )}
-          </path>
+          </g>
         );
       })}
-      <circle
-        {...YOU}
-        className={verdict ? "seat-you seat-you-ready" : "seat-you"}
-      />
+      {verdict && <Picture href={heart} className="seat-voted" />}
     </svg>
   );
 }

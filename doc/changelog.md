@@ -9,8 +9,10 @@
   answer every objection, and you decide. See `doc/network.md`.
 - Notifications when a task needs your decision, like "One judge disagrees", and
   for news from the network. Turn them on with **Notify me**.
-- New logo: the shield with the blue feather, and the gold crest. Seven
-  seats fill in while the judge panel votes.
+- New logo: the shield with the blue feather, and the gold crest.
+- The crest shows the judge panel: one feather per judge. Silver means yes, a
+  blue tip means it needs changes, blue means no. The heart turns gold when the
+  panel is done.
 - The Judge panel page shows votes live.
 - Pick your colours: white, cream, navy or black, or the same as your device. In
   the browser, the desktop app and the phone app.

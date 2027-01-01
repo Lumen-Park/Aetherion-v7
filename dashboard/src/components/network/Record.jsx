@@ -155,7 +155,7 @@ function Judges({ record, reload }) {
             judges={JUDGES}
             votes={votes}
             live={reading}
-            className="mx-auto mb-4 max-w-xs"
+            className="mx-auto mb-4 max-w-52"
           />
           <VoteList judges={JUDGES} votes={votes} live={reading} />
         </>

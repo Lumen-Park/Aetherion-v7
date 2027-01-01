@@ -19,7 +19,8 @@ test('server addresses', async () => {
 test('the logo is the same as on the dashboard', async () => {
   const phone = await load('./src/seats.js');
   const web = await load('../dashboard/src/lib/seats.js');
-  assert.deepEqual(phone.seatPaths(), web.seatPaths());
-  assert.deepEqual(phone.YOU, web.YOU);
-  assert.equal(phone.VIEW_BOX, web.VIEW_BOX);
+  for (const name of ['SEATS', 'VIEW_BOX', 'LAYERS'])
+    assert.deepEqual(phone[name], web[name]);
+  for (const count of [1, 2, 3, 4, 5, 6, 7])
+    assert.deepEqual(phone.places(count), web.places(count));
 });

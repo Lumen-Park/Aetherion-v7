@@ -4,7 +4,7 @@ import { Check, ChevronLeft, Copy } from "lucide-react";
 import { errorText, tasksAPI } from "../api/client";
 import useCouncil from "../hooks/useCouncil";
 import useLoad from "../hooks/useLoad";
-import { sessionText } from "../lib/council";
+import { objectionText, sessionText } from "../lib/council";
 import { isActive, MODES, STATUS, stepText, timeAgo } from "../lib/tasks";
 import { ErrorState, LoadingState } from "./AsyncState";
 import SeatArc from "./SeatArc";
@@ -147,8 +147,11 @@ function Details({ id }) {
           )}
         </div>
         <section>
-          <SeatArc {...session} live={voting} />
-          <p className="mb-5 mt-3 text-center">
+          <SeatArc {...session} live={voting} className="mx-auto max-w-60" />
+          <p className="mt-4 text-center text-lg font-semibold">
+            {objectionText(session)}
+          </p>
+          <p className="mb-5 text-center text-muted">
             {session
               ? sessionText(session)
               : "The judge panel votes at the end."}

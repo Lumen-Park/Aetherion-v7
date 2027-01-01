@@ -1,9 +1,9 @@
 // What the server calls things, in words for people. The colours are names
 // from theme.js.
 export const VERDICTS = {
-  approve: { label: 'Approve', color: 'yes' },
-  revision: { label: 'Needs changes', color: 'maybe' },
-  reject: { label: 'Reject', color: 'no' },
+  approve: { label: 'Approve', color: 'ink' },
+  revision: { label: 'Needs changes', color: 'feather' },
+  reject: { label: 'Reject', color: 'feather' },
   abstain: { label: 'No opinion', color: 'empty' },
   APPROVED: { label: 'Approved' },
   REVISION_REQUIRED: { label: 'Needs changes' },
@@ -52,6 +52,18 @@ export const niceName = (name) =>
     .replace(/^Aetherion/, 'Asch') // votes from before the rename
     .replace(/Agent$/, '')
     .replace(/([a-z])([A-Z])/g, '$1 $2');
+
+/** How many judges reject or want changes. */
+export const countObjections = (votes = []) =>
+  votes.filter(({ verdict }) => verdict === 'reject' || verdict === 'revision')
+    .length;
+
+/** "2 judges object", or null while nobody does. */
+export function whoObjects(session) {
+  const count = countObjections(session?.votes);
+  if (!count) return session?.verdict ? 'Nobody objects' : null;
+  return count === 1 ? '1 judge objects' : `${count} judges object`;
+}
 
 export function sessionText(session) {
   if (!session) return "The judge panel hasn't met yet";

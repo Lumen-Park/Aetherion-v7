@@ -2,10 +2,17 @@ import React from 'react';
 import { View } from 'react-native';
 import { api, getServer, signOut } from '../api/client';
 import { useCouncil, useLoad } from '../hooks';
-import { Button, Loading, Screen, TaskRow, Text, ThemePicker } from '../ui';
+import {
+  Button,
+  Loading,
+  PanelText,
+  Screen,
+  TaskRow,
+  Text,
+  ThemePicker,
+} from '../ui';
 import SeatArc from '../ui/SeatArc';
 import { useTheme } from '../useTheme';
-import { sessionText } from '../words';
 
 function headline({ review, queued, running }) {
   const tasks = (count) => `${count} ${count === 1 ? 'task' : 'tasks'}`;
@@ -43,9 +50,7 @@ export default function Overview({ navigation }) {
         {headline(counts)}
       </Text>
       <SeatArc session={session} size={270} />
-      <Text style={{ textAlign: 'center', marginTop: 14, marginBottom: 32 }}>
-        {sessionText(session)}
-      </Text>
+      <PanelText session={session} style={{ marginBottom: 32 }} />
       <Text kind="heading" style={{ marginBottom: 10 }}>
         Latest tasks
       </Text>
