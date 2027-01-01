@@ -4,7 +4,8 @@ from api.dependencies import get_current_user
 
 router = APIRouter()
 
-@router.get("/")
+@router.get("")
+@router.get("/", include_in_schema=False)
 async def get_agents(user: dict = Depends(get_current_user)):
     agents = []
     for name in list_all_agents():

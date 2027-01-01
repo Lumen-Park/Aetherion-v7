@@ -5,7 +5,7 @@ Agent Catalog – browse, search, and enable/disable domain experts per workspac
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from typing import Dict
-from core.workspace import WorkspaceManager
+from core.workspace import InvalidWorkspaceId, WorkspaceManager
 from agents.colleges.all_colleges import AGENT_REGISTRY
 from api.dependencies import get_current_user, require_role
 
@@ -25,6 +25,8 @@ async def get_agent_catalog(
     """Retrieve the agent catalog for a workspace with enable/disable states."""
     try:
         enabled = workspace_manager.get_enabled_agents(workspace_id)
+    except InvalidWorkspaceId:
+        raise
     except Exception:
         raise HTTPException(status_code=404, detail="Workspace not found")
 
@@ -50,6 +52,7 @@ async def update_agent_catalog(
     user: dict = Depends(require_role("admin")),
 ):
     """Update the enabled/disabled state of agents for a workspace."""
+    workspace_manager.create_workspace(workspace_id)  # no-op if it exists
     success = workspace_manager.update_enabled_agents(workspace_id, update.agents)
     if not success:
         raise HTTPException(status_code=404, detail="Workspace not found")

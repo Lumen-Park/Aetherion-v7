@@ -1,13 +1,21 @@
 """
-Aetherion Web Dashboard – FastAPI Backend
+Aetherion API + dashboard. Start it with: python run.py
 """
 
-from fastapi import FastAPI
+import asyncio
+import os
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from core.config import load_env
+
+load_env()  # has to happen before the imports below read their settings
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from api.metrics import router as metrics_router
-from api.routers.experience import router as experience_router
 from api.middleware.rate_limit import RateLimiter
 from api.routers import (
     agent_catalog,
@@ -17,16 +25,42 @@ from api.routers import (
     constitution,
     conversations,
     council,
-    oauth_routes,
     institution,
+    oauth_routes,
+    reviews,
     tasks,
     websocket,
 )
+from api.routers.experience import router as experience_router
+from api.workspace import runtime
+from core.auth import AuthManager
+from core.version import __version__
+from core.workspace import InvalidWorkspaceId
+
+
+@asynccontextmanager
+async def lifespan(app):
+    manager = AuthManager()
+    if manager.auth_enabled and len(manager.jwt_secret) < 32:
+        raise RuntimeError(
+            "Login is turned on, so AETHERION_JWT_SECRET must be a random "
+            "string of at least 32 characters. Make one with: "
+            'python -c "import secrets; print(secrets.token_urlsafe(48))"'
+        )
+    runtime.initialize()
+    reviews.initialize()
+    yield
+    pending = [*runtime.tasks.values(), *reviews.running.values()]
+    for task in pending:
+        task.cancel()
+    await asyncio.gather(*pending, return_exceptions=True)
+
 
 app = FastAPI(
     title="Aetherion API",
     description="Autonomous AI Research Institution – Web Dashboard",
-    version="3.4.0",
+    version=__version__,
+    lifespan=lifespan,
 )
 
 # CORS (for React dev server)
@@ -42,9 +76,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(RateLimiter)
 
-# Rate limiting middleware (30 requests per minute per IP)
-app.add_middleware(RateLimiter, requests_per_minute=30)
+
+@app.exception_handler(InvalidWorkspaceId)
+async def bad_workspace_id(request, error):
+    return JSONResponse({"detail": str(error)}, status_code=400)
 
 
 # ---------------------------------------------------------------------------
@@ -57,14 +94,13 @@ async def liveness():
 
 
 @app.get("/health/ready")
-async def readiness():
+def readiness():
     """
     Readiness probe: returns 200 if the service is ready to accept requests.
     Checks that critical dependencies (Ollama, ChromaDB) are available.
     """
     import chromadb
     from chromadb.config import Settings
-    from fastapi.responses import JSONResponse
 
     from core.protocol import LLMWrapper
 
@@ -106,5 +142,37 @@ app.include_router(institution.router, prefix="/api", tags=["Institution"])
 app.include_router(metrics_router, prefix="/api", tags=["Metrics"])
 app.include_router(experience_router, prefix="/api", tags=["Experience"])
 
-# Serve React static files (after building frontend)
-app.mount("/", StaticFiles(directory="api/static", html=True), name="static")
+# the real chat + council review endpoints the workspace page talks to
+app.include_router(runtime.router, prefix="/api", tags=["Live workspace"])
+app.include_router(reviews.router, prefix="/api", tags=["Reviews"])
+
+
+# ---------------------------------------------------------------------------
+# Dashboard
+# ---------------------------------------------------------------------------
+DASHBOARD = Path(
+    os.getenv("AETHERION_DASHBOARD_DIR")
+    or Path(__file__).resolve().parents[1] / "dashboard" / "dist"
+).resolve()
+
+NOT_BUILT = """
+<h1>Aetherion API is running</h1>
+<p>The dashboard isn't built yet. Run <code>python run.py --build</code>
+or look at the <a href="/docs">API docs</a>.</p>
+"""
+
+
+@app.get("/{path:path}", include_in_schema=False)
+def dashboard(path: str):
+    """Serve the built React app; unknown pages get index.html (it routes)."""
+    if path == "api" or path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="Not Found")
+    file = (DASHBOARD / path).resolve()
+    if file.is_relative_to(DASHBOARD) and file.is_file():
+        return FileResponse(file)
+    if path.startswith("assets/"):
+        raise HTTPException(status_code=404, detail="Not Found")
+    index = DASHBOARD / "index.html"
+    if index.is_file():
+        return FileResponse(index, headers={"Cache-Control": "no-cache"})
+    return HTMLResponse(NOT_BUILT)

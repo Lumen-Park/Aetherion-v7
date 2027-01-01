@@ -5,7 +5,7 @@ GDPR / CCPA compliance endpoints – data export, deletion, and consent.
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from api.dependencies import require_role
-from core.workspace import WorkspaceManager
+from core.workspace import InvalidWorkspaceId, WorkspaceManager
 import json
 import io
 import tarfile
@@ -57,6 +57,8 @@ async def export_user_data(
                 "Content-Disposition": f"attachment; filename=aetherion_export_{workspace_id}.tar.gz"
             },
         )
+    except InvalidWorkspaceId:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
