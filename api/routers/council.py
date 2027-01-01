@@ -3,7 +3,7 @@ Constitution management endpoints with live preview and audit history.
 """
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 from typing import Dict, Any, List, Optional
 from core.workspace import InvalidWorkspaceId, WorkspaceManager, DEFAULT_CONSTITUTION
 from api.dependencies import get_current_user, require_role
@@ -18,6 +18,19 @@ workspace_manager = WorkspaceManager()
 class ConstitutionUpdate(BaseModel):
     judges: Dict[str, Dict[str, Any]]
     thresholds: Dict[str, float]
+
+    @model_validator(mode="after")
+    def check_it_can_work(self):
+        # a broken constitution would only show up later, in a failed task
+        if not any(j.get("enabled", True) for j in self.judges.values()):
+            raise ValueError("Keep at least one judge switched on")
+        approved = self.thresholds.get("approved")
+        revision = self.thresholds.get("revision")
+        if approved is None or revision is None or revision > approved:
+            raise ValueError(
+                "The approval score has to be above the revision score"
+            )
+        return self
 
 
 class PreviewRequest(BaseModel):

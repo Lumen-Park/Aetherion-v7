@@ -97,6 +97,8 @@ class MetaOrchestrator:
 
         self.workspace_constitution = None
         self.workspace_enabled_agents = None
+        # something with start/vote/finish that wants to follow the council
+        self.live_council = None
 
     # ------------------------------------------------------------------
     # Lazy property accessors
@@ -142,7 +144,7 @@ class MetaOrchestrator:
             from agents.governance.curator import Curator
 
             self._curator = Curator()
-            if self.workspace_enabled_agents:
+            if self.workspace_enabled_agents is not None:
                 self._curator.set_enabled_agents(self.workspace_enabled_agents)
         return self._curator
 
@@ -558,8 +560,10 @@ class MetaOrchestrator:
         sanitized = ctx.__dict__.get("sanitized_output", output)
         ctx = self._transition(TaskState.EVALUATING, {})
 
+        rules = (self.workspace_constitution or {}).get("judges", {})
         weights = {
             judge: self.knowledge_graph.reputation.get_weight(judge)
+            * rules.get(judge, {}).get("weight", 1.0)
             for judge in council.judges
         }
         verdict = council.deliberate(
@@ -567,6 +571,7 @@ class MetaOrchestrator:
             goal,
             weights=weights,
             constitution=self.workspace_constitution,
+            live=self.live_council,
         )
         ctx = self._transition(
             TaskState.COUNCIL,
@@ -655,7 +660,10 @@ class MetaOrchestrator:
     def _execute_invention_pipeline(self) -> TaskContext:
         from mission.invention_pipeline import InventionPipeline
 
-        pipeline = InventionPipeline()
+        pipeline = InventionPipeline(
+            enabled_agents=self.workspace_enabled_agents,
+            constitution=self.workspace_constitution,
+        )
         latex_path = pipeline.run(self.current_context.goal)
         # Store invention blueprint in code_output field for consistency
         ctx = self._transition(

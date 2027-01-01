@@ -14,8 +14,10 @@ from core.protocol import LLMWrapper
 
 
 class InventionPipeline:
-    def __init__(self):
+    def __init__(self, enabled_agents=None, constitution=None):
         self.llm = LLMWrapper()
+        self.enabled_agents = enabled_agents
+        self.constitution = constitution
         self.council = AetherionCouncil()
         self.state = {}
 
@@ -28,7 +30,9 @@ class InventionPipeline:
         self.state["design"] = self._design()
         self.state["expert_reviews"] = self._college_review()
         self.state["council_verdict"] = self.council.deliberate(
-            json.dumps(self.state), self.state["refined_idea"]
+            json.dumps(self.state),
+            self.state["refined_idea"],
+            constitution=self.constitution,
         )
         return self._generate_latex()
 
@@ -62,6 +66,8 @@ class InventionPipeline:
 
     def _college_review(self) -> Dict:
         curator = Curator()
+        if self.enabled_agents is not None:
+            curator.set_enabled_agents(self.enabled_agents)
         experts = curator.select_experts(
             self.state["refined_idea"], max_experts=5
         )

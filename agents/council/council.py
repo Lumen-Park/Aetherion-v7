@@ -234,8 +234,28 @@ class AetherionCouncil:
         original_goal: str,
         weights: Optional[Dict[str, float]] = None,
         constitution: Optional[Dict] = None,
+        live: Any = None,
     ) -> Dict[str, Any]:
-        """Run full council pipeline with optional custom constitution."""
+        """
+        Run full council pipeline with optional custom constitution.
+        `live` gets start/vote/finish calls so a page can follow along.
+        """
+        verdict = self._decide(
+            output, original_goal, weights, constitution, live
+        )
+        self.telemetry.record_verdict(verdict)
+        if live:
+            live.finish(verdict)
+        return verdict
+
+    def _decide(
+        self,
+        output: str,
+        original_goal: str,
+        weights: Optional[Dict[str, float]],
+        constitution: Optional[Dict],
+        live: Any,
+    ) -> Dict[str, Any]:
         if not self.llm.available:
             raise RuntimeError(
                 "Ollama is not available. Cannot run council deliberation. "
@@ -262,6 +282,7 @@ class AetherionCouncil:
             forensic,
             edge_cases,
             custom_judges=custom_judges,
+            live=live,
         )
 
         if not votes:
@@ -287,7 +308,6 @@ class AetherionCouncil:
                     "edge_cases": edge_cases,
                     "score": 0.0,
                 }
-                self.telemetry.record_verdict(verdict_result)
                 return verdict_result
 
         # Weighted or simple average
@@ -321,7 +341,6 @@ class AetherionCouncil:
             "forensic_report": forensic,
             "edge_cases": edge_cases,
         }
-        self.telemetry.record_verdict(verdict_result)
         return verdict_result
 
     def _serialize_votes(self, votes: List[JudgeVote]) -> List[Dict]:
@@ -339,29 +358,33 @@ class AetherionCouncil:
         forensic: Dict,
         edge_cases: List,
         custom_judges: Optional[Dict] = None,
+        live: Any = None,
     ) -> List[JudgeVote]:
         """Collect votes from enabled judges using custom prompts if provided."""
+        rules = custom_judges or {}
+        judges = [
+            judge
+            for judge in self.judges
+            if rules.get(judge, {}).get("enabled", True)
+        ]
+        if live:
+            live.start(judges)
+
         votes = []
-        for judge in self.judges:
-            judge_config = (
-                custom_judges.get(judge, {}) if custom_judges else {}
+        for judge in judges:
+            prompt = self._judge_prompt(
+                judge,
+                output,
+                goal,
+                forensic,
+                edge_cases,
+                instructions=rules.get(judge, {}).get("prompt"),
             )
-            if not judge_config.get("enabled", True):
-                continue  # Skip disabled judges
-
-            # Use custom prompt if provided, otherwise use default
-            if "prompt" in judge_config:
-                prompt = (
-                    judge_config["prompt"]
-                    + f"\n\nOutput: {output}\nOriginal Goal: {goal}\nForensic Report: {json.dumps(forensic)}\nEdge Cases: {json.dumps(edge_cases)}\n\nReturn JSON with verdict, confidence, score, reasoning."
-                )
-            else:
-                prompt = self._judge_prompt(
-                    judge, output, goal, forensic, edge_cases
-                )
-
             response = self.llm.generate(prompt)
-            votes.append(self._parse_vote(response["content"], judge))
+            vote = self._parse_vote(response["content"], judge)
+            votes.append(vote)
+            if live:
+                live.vote(self._serialize_votes([vote])[0])
         return votes
 
     def _judge_prompt(
@@ -371,6 +394,7 @@ class AetherionCouncil:
         goal: str,
         forensic: Dict,
         edge_cases: List,
+        instructions: Optional[str] = None,
     ) -> str:
         prompts = {
             "Critic": "Find the strongest argument against this output. Be skeptical.",
@@ -386,7 +410,7 @@ class AetherionCouncil:
         }
         return f"""
         As the {judge} on the Aetherion Council, evaluate this output.
-        {prompts[judge]}
+        {instructions or prompts[judge]}
 
         Output: {output}
         Original Goal: {goal}

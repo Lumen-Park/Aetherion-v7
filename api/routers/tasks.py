@@ -4,15 +4,18 @@ Task execution endpoints with progress tracking.
 
 import json
 import os
+import uuid
 import redis
 from fastapi import APIRouter, Depends, Header, HTTPException
 from kombu.exceptions import OperationalError
 from pydantic import BaseModel, Field
 from typing import Any, Dict, Literal, Optional
 
+from api.tasks import history
 from api.tasks.celery_tasks import run_pipeline_task, run_lab_task
 from api.dependencies import get_current_user, require_role
 from api.idempotency import get_cached_response, store_response
+from core.workspace import WORKSPACE_ID
 
 router = APIRouter()
 redis_client = redis.from_url(
@@ -37,6 +40,10 @@ class TaskRequest(BaseModel):
         "invention",
         "mission",
     ] = "pipeline"
+    # whose constitution and agent list to use
+    workspace_id: str = Field(
+        default="default", pattern=f"^{WORKSPACE_ID.pattern}$"
+    )
 
 
 class TaskResponse(BaseModel):
@@ -55,19 +62,50 @@ class ProgressResponse(BaseModel):
     progress_percent: int
 
 
-def enqueue(task, args: list, idempotency_key: Optional[str]) -> TaskResponse:
+def enqueue(
+    task,
+    args: list,
+    idempotency_key: Optional[str],
+    request: TaskRequest,
+    mode: str,
+    user: dict,
+) -> TaskResponse:
     """Queue a task once. Sending the same key again returns the first one."""
     try:
         redis_client.ping()
         cached = idempotency_key and get_cached_response(idempotency_key)
         if cached:
             return TaskResponse(**{**cached, "cached": True})
-        queued = {"task_id": task.delay(*args).id, "status": "queued"}
+        task_id = str(uuid.uuid4())
+        # save it first, a fast worker could finish before we get to it
+        history.add(
+            task_id,
+            request.goal,
+            mode,
+            request.workspace_id,
+            history.owner_of(user),
+        )
+        try:
+            task.apply_async(args, task_id=task_id)
+        except OperationalError:
+            history.remove(task_id)
+            raise
+        queued = {"task_id": task_id, "status": "queued"}
         if idempotency_key:
             store_response(idempotency_key, queued)
     except (redis.RedisError, OperationalError):
         raise HTTPException(status_code=503, detail=NO_REDIS)
     return TaskResponse(**queued)
+
+
+def check_access(task_id: str, user: dict):
+    """Other people's tasks look like they don't exist."""
+    try:
+        entry = history.get(task_id)
+    except redis.RedisError:
+        raise HTTPException(status_code=503, detail=NO_REDIS)
+    if entry and not history.can_see(entry, user):
+        raise HTTPException(status_code=404, detail="Task not found")
 
 
 def read_status(task, task_id: str) -> TaskResponse:
@@ -97,6 +135,15 @@ def read_status(task, task_id: str) -> TaskResponse:
     return TaskResponse(task_id=task_id, status=names.get(state, state))
 
 
+@router.get("")
+def list_tasks(user: dict = Depends(get_current_user)):
+    """Your latest tasks, newest first (admins get everybody's)."""
+    try:
+        return {"tasks": history.visible_to(user)[:100]}
+    except redis.RedisError:
+        raise HTTPException(status_code=503, detail=NO_REDIS)
+
+
 @router.post("/pipeline", response_model=TaskResponse)
 def run_pipeline(
     request: TaskRequest,
@@ -104,8 +151,15 @@ def run_pipeline(
     user: dict = Depends(require_role("operator")),
 ):
     """Queue a pipeline task and return its ID."""
-    args = [request.goal, request.mode, user.get("auth_token")]
-    return enqueue(run_pipeline_task, args, idempotency_key)
+    args = [
+        request.goal,
+        request.mode,
+        user.get("auth_token"),
+        request.workspace_id,
+    ]
+    return enqueue(
+        run_pipeline_task, args, idempotency_key, request, request.mode, user
+    )
 
 
 @router.get("/pipeline/{task_id}", response_model=TaskResponse)
@@ -114,6 +168,7 @@ def get_pipeline_status(
     user: dict = Depends(get_current_user),
 ):
     """Status and result of a pipeline task."""
+    check_access(task_id, user)
     return read_status(run_pipeline_task, task_id)
 
 
@@ -123,6 +178,7 @@ def get_task_progress(
     user: dict = Depends(get_current_user),
 ):
     """Return fine‑grained progress of a pipeline task."""
+    check_access(task_id, user)
     progress_key = f"task_progress:{task_id}"
     try:
         data = redis_client.get(progress_key)
@@ -185,8 +241,8 @@ def run_lab(
     user: dict = Depends(require_role("operator")),
 ):
     """Queue an experiment (lab) task."""
-    args = [request.goal, user.get("auth_token")]
-    return enqueue(run_lab_task, args, idempotency_key)
+    args = [request.goal, user.get("auth_token"), request.workspace_id]
+    return enqueue(run_lab_task, args, idempotency_key, request, "lab", user)
 
 
 @router.get("/lab/{task_id}", response_model=TaskResponse)
@@ -195,6 +251,7 @@ def get_lab_status(
     user: dict = Depends(get_current_user),
 ):
     """Status and result of a lab task."""
+    check_access(task_id, user)
     return read_status(run_lab_task, task_id)
 
 
@@ -228,4 +285,5 @@ def override_task(
             detail="Override failed. The task has to be in human review.",
         )
     RedisStateManager.delete(task_id)
+    history.update(task_id, "APPROVED")
     return {"status": "success", "task_id": task_id}

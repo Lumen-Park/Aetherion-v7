@@ -27,6 +27,7 @@ from api.routers import (
     council,
     institution,
     oauth_routes,
+    overview,
     reviews,
     tasks,
     websocket,
@@ -130,6 +131,7 @@ def readiness():
 # ---------------------------------------------------------------------------
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(tasks.router, prefix="/api/tasks", tags=["Tasks"])
+app.include_router(overview.router, prefix="/api", tags=["Overview"])
 app.include_router(agents.router, prefix="/api/agents", tags=["Agents"])
 app.include_router(council.router, prefix="/api/council", tags=["Council"])
 app.include_router(websocket.router, prefix="/api/ws", tags=["WebSocket"])

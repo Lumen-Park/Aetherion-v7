@@ -42,7 +42,7 @@ class RedisStateManager:
     """Saves and loads TaskContext to/from Redis."""
 
     PREFIX = "task_state"
-    TTL = 3600  # 1 hour
+    TTL = 7 * 24 * 3600  # a week to decide on a finished task
 
     @classmethod
     def _key(cls, task_id: str) -> str:
