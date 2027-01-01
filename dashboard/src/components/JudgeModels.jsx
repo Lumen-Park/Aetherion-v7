@@ -45,10 +45,14 @@ export default function JudgeModels({ local, request }) {
       </section>
     );
 
-  const { default: normal, passed, can_edit: canEdit } = data;
+  const { default: normal, chat_default: chat, passed } = data;
+  const canEdit = data.can_edit;
   const installed = data.installed || [];
   const edited = Object.keys(judges).some((j) => judges[j] !== data.judges[j]);
-  const models = usedModels(Object.values(judges).map((m) => m || normal));
+  // the one model all seven use, in tasks or in the chat
+  const same = [normal, chat]
+    .map((usual) => usedModels(Object.values(judges).map((m) => m || usual)))
+    .find((models) => models.length === 1)?.[0];
   const choices = (current) =>
     !current || installed.includes(current)
       ? installed
@@ -66,10 +70,15 @@ export default function JudgeModels({ local, request }) {
         Everyone on this server shares this, for tasks, chats and the network.
         Each model you add makes a vote slower, because Ollama has to load it.
       </p>
-      {models.length === 1 && (
+      {chat !== normal && (
+        <p>
+          Judges on {normal} (normal) use {chat} in the chat.
+        </p>
+      )}
+      {same && (
         <p className="ae-settings-warning" role="status">
-          All seven judges use {models[0]}, so they can all miss the same
-          mistake. Give at least one of them a model from another family.
+          All seven judges use {same}, so they can all miss the same mistake.
+          Give at least one of them a model from another family.
         </p>
       )}
       {!data.installed && (

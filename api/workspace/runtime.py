@@ -171,13 +171,7 @@ async def tokens(messages, model=None):
     model = model or os.getenv("ASCH_CHAT_MODEL") or os.getenv("OLLAMA_MODEL", "")
     if not model:
         raise RuntimeError("Configure ASCH_CHAT_MODEL and start Ollama to use live answers.")
-    url = (
-        os.getenv("OLLAMA_BASE_URL")
-        or os.getenv("OLLAMA_HOST")
-        or "http://127.0.0.1:11434"
-    ).rstrip("/")
-    if "://" not in url:
-        url = "http://" + url
+    url = judge_models.ollama_url()
     complete = False
     async with httpx.AsyncClient(timeout=httpx.Timeout(60, connect=5)) as client:
         async with client.stream("POST", url + "/api/chat", json={
@@ -252,7 +246,6 @@ def parse_council_vote(raw, judge):
 async def run_council(store, conversation_id, run_id, messages):
     votes = []
     models = await asyncio.to_thread(judge_models.ready)
-    usual = os.getenv("ASCH_CHAT_MODEL") or judge_models.default_model()
     for judge in COUNCIL_JUDGES:
         model = models.get(judge.replace(" ", ""))
         store.emit(
@@ -274,7 +267,7 @@ async def run_council(store, conversation_id, run_id, messages):
                 raise RuntimeError(f"{judge} exceeded the judge panel vote limit.")
         vote = {
             **parse_council_vote(raw, judge),
-            "model": judge_models.short(model or usual),
+            "model": model or judge_models.chat_model(),
         }
         votes.append(vote)
         store.emit(conversation_id, "council.vote", {**vote, "run_id": run_id})

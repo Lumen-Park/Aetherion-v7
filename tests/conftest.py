@@ -10,7 +10,12 @@ os.environ["ASCH_TEST_MODE"] = "true"
 os.environ["ASCH_AUDIT_LOG_PATH"] = os.path.join(
     tempfile.mkdtemp(prefix="asch_audit_"), "audit.log"
 )
-for name in ("OLLAMA_MODEL", "OLLAMA_HOST", "ASCH_CHAT_MODEL"):
+for name in (
+    "OLLAMA_MODEL",
+    "OLLAMA_HOST",
+    "OLLAMA_BASE_URL",
+    "ASCH_CHAT_MODEL",
+):
     os.environ.pop(name, None)
 
 

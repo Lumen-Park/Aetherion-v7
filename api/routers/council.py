@@ -72,6 +72,7 @@ def get_judge_models(user: dict = Depends(get_current_user)):
     chosen = judge_models.chosen()
     return {
         "default": judge_models.default_model(),
+        "chat_default": judge_models.chat_model(),
         "judges": {name: chosen.get(name, "") for name in judge_models.JUDGES},
         "installed": judge_models.installed(),
         "passed": judge_models.PASSED,
