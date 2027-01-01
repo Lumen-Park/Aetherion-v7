@@ -3,7 +3,7 @@
 **Effective Date:** [05/23/2026]
 
 **1. Introduction**
-Welcome to Aetherion (“the Service”), an autonomous AI research platform provided by Lumen-Park (“we,” “us,” or “our”). By accessing or using the Service, you agree to be bound by these Terms of Service (“Terms”). If you do not agree, do not use the Service.
+Welcome to Asch (“the Service”), an autonomous AI research platform provided by Lumen-Park (“we,” “us,” or “our”). By accessing or using the Service, you agree to be bound by these Terms of Service (“Terms”). If you do not agree, do not use the Service.
 
 **2. Eligibility**
 You must be at least 18 years old to use the Service. By using the Service, you represent and warrant that you meet this requirement.
@@ -22,7 +22,7 @@ You agree not to:
 We reserve the right to suspend or terminate your access to the Service for any violation of these Terms.
 
 **5. Intellectual Property**
-- **Our IP:** The Aetherion software, including its code, documentation, and related materials, is licensed under the MIT License (or other applicable open‑source license). All rights not expressly granted are reserved.
+- **Our IP:** The Asch software, including its code, documentation, and related materials, is licensed under the MIT License (or other applicable open‑source license). All rights not expressly granted are reserved.
 - **Your Content:** You retain ownership of any content you submit, generate, or store using the Service (“Your Content”). By using the Service, you grant us a limited, worldwide, royalty‑free license to use, reproduce, and display Your Content solely for the purpose of providing and improving the Service.
 
 **6. Third‑Party Services**

@@ -1,4 +1,4 @@
-# Aetherion v7 — Full Codebase Audit: Bug Catalog (Final)
+# Asch v7 — Full Codebase Audit: Bug Catalog (Final)
 
 ## P0 — CRITICAL (Blocks startup or causes crashes)
 
@@ -10,11 +10,11 @@
 | P0-4 | `api/routers/oauth_routes.py` | Double-prefix: router has `prefix="/oauth"` but included with `prefix="/api/oauth"`. Results in `/api/oauth/oauth/login/{provider}` instead of `/api/oauth/login/{provider}`. | Remove prefix from router definition |
 | P0-5 | `api/routers/constitution.py` + `api/routers/council.py` | Both routers use `prefix="/constitution"` and `tags=["Constitution"]`. They have overlapping routes at `/{workspace_id}` GET and PUT — FastAPI will silently overwrite one with the other. | Rename council.py to use `/council` prefix and "Council" tags |
 | P0-6 | `api/routers/compliance.py` + `api/routers/constitution.py` | Both routers use `prefix="/compliance"` and `prefix="/constitution"` respectively, included with `prefix="/api"`. Compliance has `/consent/{workspace_id}` GET and POST — both map to same path. | Verify path uniqueness |
-| P0-7 | `aetherion-mobile/src/api/client.js` | Leading ` ```javascript ` code block marker on line 1 — invalid JavaScript syntax | Remove the opening code fence |
-| P0-8 | `aetherion-mobile/App.js` | Leading ` ```jsx ` code block marker on line 1 — invalid JavaScript syntax | Remove the opening code fence |
-| P0-9 | `aetherion-mobile/src/screens/*.js` (all 6 files) | Leading ` ```jsx ` code block markers — invalid JavaScript syntax | Remove from all files |
-| P0-10 | `aetherion-desktop/main.js` | Leading ` ```javascript ` code block marker — invalid JavaScript syntax | Remove the opening code fence |
-| P0-11 | `aetherion-desktop/preload.js` | Leading ` ```javascript ` code block marker — invalid JavaScript syntax | Remove the opening code fence |
+| P0-7 | `asch-mobile/src/api/client.js` | Leading ` ```javascript ` code block marker on line 1 — invalid JavaScript syntax | Remove the opening code fence |
+| P0-8 | `asch-mobile/App.js` | Leading ` ```jsx ` code block marker on line 1 — invalid JavaScript syntax | Remove the opening code fence |
+| P0-9 | `asch-mobile/src/screens/*.js` (all 6 files) | Leading ` ```jsx ` code block markers — invalid JavaScript syntax | Remove from all files |
+| P0-10 | `asch-desktop/main.js` | Leading ` ```javascript ` code block marker — invalid JavaScript syntax | Remove the opening code fence |
+| P0-11 | `asch-desktop/preload.js` | Leading ` ```javascript ` code block marker — invalid JavaScript syntax | Remove the opening code fence |
 | P0-12 | `api/routers/oauth_routes.py` | `RedirectResponse` imported but never used (dead import) | Remove the import |
 
 ## P1 — HIGH (Functional errors, incorrect behavior)
@@ -39,7 +39,7 @@
 | P2-2 | `dashboard/package.json` | No `"proxy"` field for dev server. API calls from port 3000 to port 8000 will fail in development mode. | Add `"proxy": "http://localhost:8000"` |
 | P2-3 | `dashboard/src/components/AgentCatalog.jsx` | Race condition: `toggleAgent` sends stale state to backend. Multiple rapid toggles can lose updates. | Re-read from server after toggle |
 | P2-4 | `dashboard/src/api/client.js` | `tasksAPI.runPipeline(goal, mode, key)` passes mode but the backend `TaskRequest` model has `goal` and `mode` fields. The POST body sends both — this is actually correct. | No fix needed — confirmed working |
-| P2-5 | `aetherion-mobile/src/api/client.js` | `tasksAPI.runPipeline(goal, idempotencyKey)` only sends `{ goal }` — missing `mode`. Backend defaults to `"pipeline"` so it works but is implicit. | Add `mode` parameter |
+| P2-5 | `asch-mobile/src/api/client.js` | `tasksAPI.runPipeline(goal, idempotencyKey)` only sends `{ goal }` — missing `mode`. Backend defaults to `"pipeline"` so it works but is implicit. | Add `mode` parameter |
 | P2-6 | `agents/interfaces/interfaces.py` | `EmailSender.send_report()` logs warning about plaintext SMTP password but continues execution. Should be a hard failure for remote SMTP. | Raise error for non-localhost remote SMTP |
 | P2-7 | `api/routers/tasks.py` | No idempotency key handling. The `require_idempotency_key` function exists in `api/idempotency.py` but is never used in the tasks router. Duplicate submissions can create duplicate tasks. | Add idempotency middleware to tasks endpoints |
 | P2-8 | `core/auth.py` | `authenticate` method: when auth is disabled, it returns `{"role": "admin", "auth_disabled": True}` which grants admin access to everyone. This is intentional but should be documented as a security risk. | Add warning comment |

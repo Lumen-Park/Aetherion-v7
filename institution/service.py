@@ -8,8 +8,8 @@ from api.dependencies import get_current_user, require_role
 from api.workspace.runtime import tokens
 from institution.registry import CATALOG, run_specialist
 
-app=FastAPI(title='Aetherion College Service')
-COLLEGE=os.getenv('AETHERION_COLLEGE')
+app=FastAPI(title='Asch College Service')
+COLLEGE=os.getenv('ASCH_COLLEGE')
 ACTIVE={key:a for key,a in CATALOG.items() if not COLLEGE or a.college==COLLEGE}
 capacity=asyncio.Semaphore(4)
 

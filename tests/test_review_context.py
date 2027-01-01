@@ -322,12 +322,12 @@ def test_evaluation_records_failures_and_all_seed_consistency():
 def test_authenticated_review_api_and_model_failure_preserve_answers(
     tmp_path, monkeypatch
 ):
-    monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
+    monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
     monkeypatch.setenv(
-        "AETHERION_API_KEYS", "alice:operator,bob:operator,reader:viewer"
+        "ASCH_API_KEYS", "alice:operator,bob:operator,reader:viewer"
     )
-    monkeypatch.setenv("AETHERION_JWT_SECRET", "test-secret-" * 6)
-    monkeypatch.setenv("AETHERION_CONVERSATIONS_DB", str(tmp_path / "api.db"))
+    monkeypatch.setenv("ASCH_JWT_SECRET", "test-secret-" * 6)
+    monkeypatch.setenv("ASCH_CONVERSATIONS_DB", str(tmp_path / "api.db"))
     headers = {"Authorization": "Bearer alice"}
 
     async def broken(messages):

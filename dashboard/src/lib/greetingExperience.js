@@ -1,4 +1,4 @@
-export const GREETING_STORAGE_KEY = "aetherion_greeting_presence_v1";
+export const GREETING_STORAGE_KEY = "asch_greeting_presence_v1";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;

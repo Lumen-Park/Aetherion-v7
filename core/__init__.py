@@ -1,6 +1,18 @@
 """Lazy core exports keep optional integrations optional."""
 
 import importlib
+import os
+
+
+def use_old_settings() -> None:
+    """Asch used to be called Aetherion, so AETHERION_* settings still work."""
+    for name, value in list(os.environ.items()):
+        if name.startswith("AETHERION_"):
+            os.environ.setdefault("ASCH_" + name[len("AETHERION_") :], value)
+
+
+# every entry point imports core before it reads a setting
+use_old_settings()
 
 _EXPORTS = {
     "AuthManager": "core.auth",

@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Asch",
+    "slug": "asch-mobile",
+    "version": "3.4.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0a1628",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.asch.mobile",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "To reach the Asch server on your computer.",
+        "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true }
+      }
+    },
+    "android": {
+      "package": "com.asch.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/monochrome-icon.png",
+        "backgroundColor": "#0a1628"
+      }
+    },
+    "web": { "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      "expo-status-bar",
+      "expo-system-ui",
+      [
+        "expo-splash-screen",
+        {
+          "imageWidth": 220,
+          "image": "./assets/splash-icon-light.png",
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0a1628"
+          }
+        }
+      ],
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
+    ]
+  }
+}

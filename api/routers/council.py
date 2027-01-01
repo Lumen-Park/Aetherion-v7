@@ -3,14 +3,14 @@ Constitution management endpoints with live preview and audit history.
 """
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 from typing import Dict, Any, List, Optional
 from core.workspace import InvalidWorkspaceId, WorkspaceManager, DEFAULT_CONSTITUTION
 from api.dependencies import get_current_user, require_role
-from agents.council.council import AetherionCouncil
+from agents.council.council import JudgePanel
 from core.protocol import LLMWrapper
 
-router = APIRouter(tags=["Council"])
+router = APIRouter(tags=["Judge panel"])
 
 workspace_manager = WorkspaceManager()
 
@@ -18,6 +18,19 @@ workspace_manager = WorkspaceManager()
 class ConstitutionUpdate(BaseModel):
     judges: Dict[str, Dict[str, Any]]
     thresholds: Dict[str, float]
+
+    @model_validator(mode="after")
+    def check_it_can_work(self):
+        # a broken constitution would only show up later, in a failed task
+        if not any(j.get("enabled", True) for j in self.judges.values()):
+            raise ValueError("Keep at least one judge switched on")
+        approved = self.thresholds.get("approved")
+        revision = self.thresholds.get("revision")
+        if approved is None or revision is None or revision > approved:
+            raise ValueError(
+                "The approval score has to be above the revision score"
+            )
+        return self
 
 
 class PreviewRequest(BaseModel):
@@ -36,7 +49,7 @@ class AuditEntry(BaseModel):
 # These two must stay above /{workspace_id}, or it swallows them
 @router.get("/stats")
 def council_stats(user: dict = Depends(get_current_user)):
-    """Totals over the latest council verdicts."""
+    """Totals over the latest judge panel verdicts."""
     from api.tasks.redis_state import verdict_stats
 
     return verdict_stats()
@@ -99,7 +112,7 @@ def preview_constitution(
 ):
     """
     Test a constitution against sample output and goal.
-    Returns the Council's verdict using the provided (or default) constitution.
+    Returns the judge panel's verdict using the provided (or default) constitution.
     """
     constitution = request.constitution or DEFAULT_CONSTITUTION
     llm = LLMWrapper()
@@ -107,7 +120,7 @@ def preview_constitution(
         raise HTTPException(
             status_code=503, detail=f"Ollama is not running at {llm.host}"
         )
-    council = AetherionCouncil(llm=llm)
+    council = JudgePanel(llm=llm)
 
     # Build weights from constitution
     weights = {

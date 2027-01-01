@@ -16,6 +16,7 @@ import useWorkspacePreferences, {
 import { defaultPreferences } from "../lib/workspacePreferences";
 import "./workspace-settings.css";
 import MemorySettings from "./MemorySettings";
+import ThemePicker from "./ThemePicker";
 
 const sections = [
   ["profile", "Profile", UserRound],
@@ -45,8 +46,8 @@ export default function WorkspaceSettings({
     );
   return (
     <Modal
-      title="A space that feels like you."
-      subtitle="Your profile, your preferences, your pace."
+      title="Settings"
+      subtitle="Your profile, how things look, and what is remembered."
       onClose={onClose}
     >
       <div className="ae-settings">
@@ -81,14 +82,14 @@ export default function WorkspaceSettings({
                     : "Profile saved locally"}
               </div>
               <p>
-                Your Chief of Staff and Council use your preferred name
+                Your Chief of Staff and judge panel use your preferred name
                 throughout the workspace.
               </p>
               <button className="ae-settings-primary" onClick={onEditProfile}>
-                Edit profile & Council names <ArrowUpRight size={15} />
+                Edit profile & judge names <ArrowUpRight size={15} />
               </button>
               <div className="ae-settings-card">
-                <span className="ae-settings-label">YOUR COUNCIL</span>
+                <span className="ae-settings-label">Your judge panel</span>
                 <div className="ae-settings-judges">
                   {profile.council.map((name, index) => (
                     <span key={index}>{name}</span>
@@ -114,11 +115,15 @@ export default function WorkspaceSettings({
               <h3>Set the atmosphere.</h3>
               <p>Choose how your workspace looks and moves.</p>
               <fieldset>
+                <legend>Colours</legend>
+                <ThemePicker />
+              </fieldset>
+              <fieldset>
                 <legend>Surface style</legend>
                 <div className="ae-settings-swatches">
                   {[
-                    ["midnight", "Midnight glass"],
-                    ["contrast", "Deep contrast"],
+                    ["midnight", "Standard"],
+                    ["contrast", "Plain"],
                   ].map(([value, label]) => (
                     <button
                       key={value}
@@ -219,7 +224,7 @@ export default function WorkspaceSettings({
                 </select>
               </label>
               <div className="ae-settings-card">
-                <span className="ae-settings-label">ON YOUR DEVICE</span>
+                <span className="ae-settings-label">On your device</span>
                 <p>
                   Dictation:{" "}
                   {window.SpeechRecognition || window.webkitSpeechRecognition
@@ -244,12 +249,12 @@ export default function WorkspaceSettings({
               <h3>Your workspace. Your control.</h3>
               <div className="ae-settings-card">
                 <span className="ae-settings-label">
-                  {local ? "DESIGN PREVIEW" : "AUTHENTICATED WORKSPACE"}
+                  {local ? "Design preview" : "Authenticated workspace"}
                 </span>
                 <p>
                   {local
                     ? "Conversations and saved document revisions live in this browser. Preview responses are illustrative."
-                    : "Conversations and saved documents use your Aetherion server. Appearance and voice preferences are specific to this device."}
+                    : "Conversations and saved documents use your Asch server. Appearance and voice preferences are specific to this device."}
                 </p>
                 <p>
                   Export a conversation from its header or a document from the

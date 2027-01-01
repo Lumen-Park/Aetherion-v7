@@ -20,14 +20,15 @@ class SecretsManager:
         if cls._fernet is not None:
             return cls._fernet
 
-        master_password = os.getenv("AETHERION_MASTER_KEY")
+        master_password = os.getenv("ASCH_MASTER_KEY")
         if not master_password:
             raise RuntimeError(
-                "AETHERION_MASTER_KEY environment variable not set. "
+                "ASCH_MASTER_KEY environment variable not set. "
                 "This key is required to decrypt secrets."
             )
 
         # Use a fixed salt (in production, consider storing salt securely)
+        # old name, or secrets you already encrypted can't be opened
         salt = b"aetherion_salt_2026"
         kdf = PBKDF2(
             algorithm=hashes.SHA256(),

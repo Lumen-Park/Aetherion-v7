@@ -155,7 +155,7 @@ class SafeApply:
             shutil.copy2(file_path, backup_path)
 
         # Write diff to temporary file and apply with patch
-        diff_file = "/tmp/aetherion_diff.patch"
+        diff_file = "/tmp/asch_diff.patch"
         with open(diff_file, "w") as f:
             f.write(proposal.diff)
 
@@ -191,7 +191,7 @@ class AgentForge:
 
     def design_agent(self, requirement: str) -> Dict:
         prompt = f"""
-        Design a new Aetherion agent for this requirement: {requirement}
+        Design a new Asch agent for this requirement: {requirement}
         
         Return JSON with:
         - name: class name

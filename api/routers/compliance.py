@@ -9,7 +9,10 @@ from core.workspace import InvalidWorkspaceId, WorkspaceManager
 import json
 import io
 import tarfile
-import os
+
+import redis
+
+from api.tasks import history
 
 router = APIRouter(prefix="/compliance", tags=["Compliance"])
 workspace_manager = WorkspaceManager()
@@ -54,7 +57,7 @@ async def export_user_data(
             buf,
             media_type="application/x-gzip",
             headers={
-                "Content-Disposition": f"attachment; filename=aetherion_export_{workspace_id}.tar.gz"
+                "Content-Disposition": f"attachment; filename=asch_export_{workspace_id}.tar.gz"
             },
         )
     except InvalidWorkspaceId:
@@ -75,6 +78,10 @@ async def delete_user_data(
     success = workspace_manager.delete_workspace(workspace_id)
     if not success:
         raise HTTPException(status_code=404, detail="Workspace not found")
+    try:
+        history.forget_workspace(workspace_id)
+    except redis.RedisError:
+        pass  # no Redis means no task history either
     return {"status": "deleted", "workspace_id": workspace_id}
 
 

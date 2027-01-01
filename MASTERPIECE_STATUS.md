@@ -1,4 +1,4 @@
-# Aetherion masterpiece implementation
+# Asch masterpiece implementation
 
 This iteration adds a glassmorphism identity surface, an editable Blender Glass Citadel, and a versioned institution catalog.
 
@@ -14,7 +14,7 @@ This iteration adds a glassmorphism identity surface, an editable Blender Glass 
 
 Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for the browser. Configure email/SMS delivery and Google/GitHub OAuth redirect URLs in the identity provider. Set the matching server variables in `deploy/workspace/.env`.
 
-The default verified-identity role is `operator` so a new verified account can start a workspace. Set `AETHERION_IDENTITY_DEFAULT_ROLE=viewer` for invite-only deployments and grant operator access through administrator-controlled app metadata.
+The default verified-identity role is `operator` so a new verified account can start a workspace. Set `ASCH_IDENTITY_DEFAULT_ROLE=viewer` for invite-only deployments and grant operator access through administrator-controlled app metadata.
 
 The identity provider, model server, email/SMS gateway, and hosting account were not available in this environment, so external sign-in delivery and production deployment remain unverified. No model is trained from scratch; “new models” here means new agent and service modules around an administrator-configured provider.
 

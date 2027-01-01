@@ -1,6 +1,6 @@
 """
-Meta-Orchestrator – Supreme Controller of Aetherion v3.4
-Includes Human Override API, Budget Enforcement, Weighted Council, Reputation Feedback,
+Meta-Orchestrator – Supreme Controller of Asch v3.4
+Includes Human Override API, Budget Enforcement, Weighted judge panel, Reputation Feedback,
 Tamper‑Proof Audit Logging, and lazy metrics imports for test compatibility.
 """
 
@@ -16,7 +16,7 @@ from core.auth import AuthManager
 from core.memory import KnowledgeGraph
 from core.protocol import LLMWrapper
 from core.task_state import TaskContext, TaskState, TaskStateManager
-from utils.logger import AetherionLogger
+from utils.logger import AschLogger
 from utils.sandbox import SandboxExecutor
 from utils.tamper_log import TamperProofLogger
 
@@ -47,7 +47,7 @@ class PipelineMode(Enum):
 
 
 class MetaOrchestrator:
-    """Supreme Controller with human override, weighted Council, reputation, and tamper‑proof audit."""
+    """Supreme Controller with human override, weighted judge panel, reputation, and tamper‑proof audit."""
 
     def __init__(self, config: Optional[OrchestratorConfig] = None):
         self.config = config or OrchestratorConfig()
@@ -56,7 +56,7 @@ class MetaOrchestrator:
             confidence_threshold=self.config.confidence_gate
         )
         self.knowledge_graph = KnowledgeGraph()
-        self.logger = AetherionLogger()
+        self.logger = AschLogger()
 
         network_mode = os.getenv("SANDBOX_NETWORK_MODE", "none")
         allowed_domains = [
@@ -79,10 +79,8 @@ class MetaOrchestrator:
 
         self.auth_manager = AuthManager()
 
-        audit_log_path = os.getenv(
-            "AETHERION_AUDIT_LOG_PATH", "./audit/audit.log"
-        )
-        private_key_path = os.getenv("AETHERION_AUDIT_PRIVATE_KEY")
+        audit_log_path = os.getenv("ASCH_AUDIT_LOG_PATH", "./audit/audit.log")
+        private_key_path = os.getenv("ASCH_AUDIT_PRIVATE_KEY")
         self.audit_log = TamperProofLogger(
             log_path=audit_log_path, private_key_path=private_key_path
         )
@@ -97,6 +95,8 @@ class MetaOrchestrator:
 
         self.workspace_constitution = None
         self.workspace_enabled_agents = None
+        # something with start/vote/finish that wants to follow the judge panel
+        self.live_council = None
 
     # ------------------------------------------------------------------
     # Lazy property accessors
@@ -132,9 +132,9 @@ class MetaOrchestrator:
 
     def _get_council(self):
         if self._council is None:
-            from agents.council.council import AetherionCouncil
+            from agents.council.council import JudgePanel
 
-            self._council = AetherionCouncil(llm=self.llm)
+            self._council = JudgePanel(llm=self.llm)
         return self._council
 
     def _get_curator(self):
@@ -142,7 +142,7 @@ class MetaOrchestrator:
             from agents.governance.curator import Curator
 
             self._curator = Curator()
-            if self.workspace_enabled_agents:
+            if self.workspace_enabled_agents is not None:
                 self._curator.set_enabled_agents(self.workspace_enabled_agents)
         return self._curator
 
@@ -537,7 +537,7 @@ class MetaOrchestrator:
         return not any(d in code.lower() for d in dangerous)
 
     # ------------------------------------------------------------------
-    # Council integration (with lazy metrics)
+    # Judge panel integration (with lazy metrics)
     # ------------------------------------------------------------------
     def _council_review(self) -> TaskContext:
         from api.metrics import (
@@ -558,8 +558,10 @@ class MetaOrchestrator:
         sanitized = ctx.__dict__.get("sanitized_output", output)
         ctx = self._transition(TaskState.EVALUATING, {})
 
+        rules = (self.workspace_constitution or {}).get("judges", {})
         weights = {
             judge: self.knowledge_graph.reputation.get_weight(judge)
+            * rules.get(judge, {}).get("weight", 1.0)
             for judge in council.judges
         }
         verdict = council.deliberate(
@@ -567,6 +569,7 @@ class MetaOrchestrator:
             goal,
             weights=weights,
             constitution=self.workspace_constitution,
+            live=self.live_council,
         )
         ctx = self._transition(
             TaskState.COUNCIL,
@@ -655,14 +658,17 @@ class MetaOrchestrator:
     def _execute_invention_pipeline(self) -> TaskContext:
         from mission.invention_pipeline import InventionPipeline
 
-        pipeline = InventionPipeline()
+        pipeline = InventionPipeline(
+            enabled_agents=self.workspace_enabled_agents,
+            constitution=self.workspace_constitution,
+        )
         latex_path = pipeline.run(self.current_context.goal)
         # Store invention blueprint in code_output field for consistency
         ctx = self._transition(
             TaskState.DEVELOPING,
             {"code_output": f"Invention Blueprint: {latex_path}"},
         )
-        # Run through council review
+        # Run through judge panel review
         ctx = self._council_review()
         # Transition to human review
         ctx = self._transition(TaskState.HUMAN_REVIEW, {})
@@ -705,7 +711,9 @@ class MetaOrchestrator:
         operator: str,
         reason: str,
         auth_token: Optional[str] = None,
+        approve: bool = True,
     ) -> bool:
+        """The human's last word: accept the work, or reject it."""
         auth_info = self.auth_manager.authenticate(auth_token)
         if self.auth_manager.auth_enabled and not auth_info:
             self.logger.error(
@@ -730,7 +738,8 @@ class MetaOrchestrator:
             return False
 
         self.logger.info(
-            "Human override accepted",
+            "Human override",
+            approved=approve,
             task_id=task_id,
             operator=operator,
             reason=reason,
@@ -743,6 +752,7 @@ class MetaOrchestrator:
                 "task_id": task_id,
                 "operator": operator,
                 "reason": reason,
+                "approved": approve,
                 "previous_state": ctx.state.name,
                 "auth_info": (
                     auth_info.get("sub", "unknown") if auth_info else "unknown"
@@ -751,7 +761,7 @@ class MetaOrchestrator:
         )
 
         ctx = self._transition(
-            TaskState.APPROVED,
+            TaskState.APPROVED if approve else TaskState.REJECTED,
             {
                 "override": True,
                 "override_operator": operator,
@@ -759,6 +769,7 @@ class MetaOrchestrator:
                 "override_timestamp": time.time(),
             },
         )
-        self._store_successful_output(ctx)
+        if approve:
+            self._store_successful_output(ctx)
         self._transition(TaskState.DONE, {})
         return True

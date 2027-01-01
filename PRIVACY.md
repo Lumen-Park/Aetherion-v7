@@ -3,7 +3,7 @@
 **Effective Date:** 05/23/2026
 
 **1. Introduction**
-Aetherion Labs (“we,” “us,” or “our”) operates the Aetherion platform (“the Service”). This Privacy Policy explains how we collect, use, disclose, and protect your personal information when you use the Service.
+Asch Labs (“we,” “us,” or “our”) operates the Asch platform (“the Service”). This Privacy Policy explains how we collect, use, disclose, and protect your personal information when you use the Service.
 
 **2. Information We Collect**
 - **Account Information:** When you register, we may collect your name, email address, and authentication credentials.

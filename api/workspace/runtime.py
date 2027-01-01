@@ -50,7 +50,7 @@ COUNCIL_JUDGES = (
     "Constraint",
     "Evaluator",
     "Documentation",
-    "Aetherion Prime",
+    "Asch Prime",
 )
 
 MAX_RESEARCH_SOURCE_BYTES = 500_000
@@ -61,7 +61,7 @@ LIVE_RESPONSE_TIMEOUT_SECONDS = 420
 def research_allowlist():
     return tuple(
         item.strip().lower().lstrip("*.")
-        for item in os.getenv("AETHERION_RESEARCH_ALLOWLIST", "").split(",")
+        for item in os.getenv("ASCH_RESEARCH_ALLOWLIST", "").split(",")
         if item.strip()
     )
 
@@ -80,7 +80,7 @@ def validate_research_url(url):
     domains = research_allowlist()
     if not domains:
         raise RuntimeError(
-            "Live web research is not configured. Set AETHERION_RESEARCH_ALLOWLIST."
+            "Live web research is not configured. Set ASCH_RESEARCH_ALLOWLIST."
         )
     if not any(host == domain or host.endswith("." + domain) for domain in domains):
         raise RuntimeError(f"Research domain is not allowlisted: {host}")
@@ -110,7 +110,7 @@ async def fetch_research_sources(urls):
     async with httpx.AsyncClient(
         timeout=httpx.Timeout(12, connect=4),
         follow_redirects=False,
-        headers={"User-Agent": "AetherionResearch/1.0"},
+        headers={"User-Agent": "AschResearch/1.0"},
     ) as client:
         for index, url in enumerate(urls):
             source = {
@@ -166,9 +166,9 @@ def initialize():
 
 
 async def tokens(messages):
-    model = os.getenv("AETHERION_CHAT_MODEL") or os.getenv("OLLAMA_MODEL", "")
+    model = os.getenv("ASCH_CHAT_MODEL") or os.getenv("OLLAMA_MODEL", "")
     if not model:
-        raise RuntimeError("Configure AETHERION_CHAT_MODEL and start Ollama to use live answers.")
+        raise RuntimeError("Configure ASCH_CHAT_MODEL and start Ollama to use live answers.")
     url = (
         os.getenv("OLLAMA_BASE_URL")
         or os.getenv("OLLAMA_HOST")
@@ -226,19 +226,19 @@ def parse_council_vote(raw, judge):
     try:
         value = json.loads(text)
     except json.JSONDecodeError as error:
-        raise RuntimeError(f"{judge} returned an invalid Council vote.") from error
+        raise RuntimeError(f"{judge} returned an invalid judge panel vote.") from error
     verdict = str(value.get("verdict", "")).lower().strip()
     if verdict not in {"approve", "revise", "reject"}:
-        raise RuntimeError(f"{judge} returned an invalid Council verdict.")
+        raise RuntimeError(f"{judge} returned an invalid judge panel verdict.")
     try:
         confidence = float(value.get("confidence"))
     except (TypeError, ValueError) as error:
-        raise RuntimeError(f"{judge} returned an invalid Council confidence.") from error
+        raise RuntimeError(f"{judge} returned an invalid judge panel confidence.") from error
     if not math.isfinite(confidence) or not 0 <= confidence <= 1:
-        raise RuntimeError(f"{judge} returned an invalid Council confidence.")
+        raise RuntimeError(f"{judge} returned an invalid judge panel confidence.")
     reason = str(value.get("reason", "")).strip()
     if not reason or len(reason) > 360:
-        raise RuntimeError(f"{judge} returned an invalid Council reason.")
+        raise RuntimeError(f"{judge} returned an invalid judge panel reason.")
     return {
         "judge": judge,
         "verdict": verdict,
@@ -257,7 +257,7 @@ async def run_council(store, conversation_id, run_id, messages):
         )
         raw = ""
         prompt = (
-            f"You are Council judge {judge}. Review the user's request and the available advisory context. "
+            f"You are panel judge {judge}. Review the user's request and the available advisory context. "
             "You have no tools and must not claim execution, live research, or certainty. "
             "Return exactly one JSON object with verdict (approve, revise, or reject), confidence (0 to 1), "
             "and a short reason under 280 characters. Do not include private chain-of-thought."
@@ -265,7 +265,7 @@ async def run_council(store, conversation_id, run_id, messages):
         async for delta in tokens([{"role": "system", "content": prompt}, *messages]):
             raw += delta
             if len(raw) > 4000:
-                raise RuntimeError(f"{judge} exceeded the Council vote limit.")
+                raise RuntimeError(f"{judge} exceeded the judge panel vote limit.")
         vote = parse_council_vote(raw, judge)
         votes.append(vote)
         store.emit(conversation_id, "council.vote", {**vote, "run_id": run_id})
@@ -399,11 +399,11 @@ async def execute(
                         for item in web_contexts
                     ]
                     messages[-1]["content"] += "\n\n" + "\n\n".join(blocks)
-            system = "You are Aetherion's Chief of Staff. Give a useful, honest answer. You have no tools, web access, or file execution. Never claim to have executed, researched live sources, or received Council approval. Provide concise conclusions and uncertainty, not private deliberation."
+            system = "You are Asch's Chief of Staff. Give a useful, honest answer. You have no tools, web access, or file execution. Never claim to have executed, researched live sources, or received judge panel approval. Provide concise conclusions and uncertainty, not private deliberation."
             if mode == "research":
                 if source_urls:
                     system = (
-                        "You are Aetherion's evidence analyst. Produce a bounded research brief "
+                        "You are Asch's evidence analyst. Produce a bounded research brief "
                         "using only the explicitly attached text and retrieved allowlisted sources "
                         "in this request. Cite supported claims with [Source: title], distinguish "
                         "evidence from inference, identify disagreement, and say when the sources "
@@ -411,7 +411,7 @@ async def execute(
                     )
                 else:
                     system = (
-                        "You are Aetherion's evidence analyst. Produce a bounded research brief "
+                        "You are Asch's evidence analyst. Produce a bounded research brief "
                         "using only the explicitly attached text in this request. You have no web "
                         "access, browsing, or external sources. Cite claims with [Source: filename] "
                         "when supported, distinguish evidence from inference, and say when the "
@@ -437,7 +437,7 @@ async def execute(
                 council = await run_council(store, conversation_id, run_id, messages)
                 messages.append({
                     "role": "assistant",
-                    "content": "Council review summary: " + json.dumps({
+                    "content": "Judge panel review summary: " + json.dumps({
                         "decision": council["decision"],
                         "approvals": council["approvals"],
                         "rejections": council["rejections"],

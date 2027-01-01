@@ -1,15 +1,14 @@
 .aw .ae-studio-panel {
-  --studio-ink: #e2edf9;
-  --studio-muted: #9caec5;
-  --studio-line: #d1e2fb1b;
+  --studio-ink: var(--ink);
+  --studio-muted: var(--muted);
+  --studio-line: var(--tint-strong);
   color: var(--studio-ink);
   min-width: 0;
-  background: linear-gradient(148deg, #29364ac9, #121b2cf7 55%);
-  backdrop-filter: blur(34px);
+  background: var(--raised);
   overflow: hidden;
   box-shadow:
-    -16px 0 65px #03091424,
-    inset 1px 0 #e7f1ff0a;
+    -16px 0 65px var(--shade),
+    inset 1px 0 var(--shine);
 }
 .aw .ae-studio-panel > .ae-studio-header {
   padding: 23px 25px 19px;
@@ -23,15 +22,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 9px;
-  letter-spacing: 0.15em;
-  color: #b2c4dd;
+  font-size: 12px;
+  letter-spacing: normal;
+  color: var(--ink);
 }
 .aw .ae-studio-header h2 {
-  color: #edf4ff;
+  color: var(--ink);
   font-size: 23px;
-  font-weight: 450;
-  letter-spacing: -0.035em;
+  font-weight: 400;
+  letter-spacing: normal;
   margin: 10px 0 0;
   overflow-wrap: anywhere;
   outline: none;
@@ -44,13 +43,13 @@
 .ae-studio-panel .aw-icon {
   width: 34px;
   height: 34px;
-  color: #b2c4da;
+  color: var(--ink);
   border-radius: 9px;
   flex: 0 0 auto;
 }
 .ae-studio-panel button:focus-visible,
 .ae-studio-panel [tabindex]:focus-visible {
-  outline: 2px solid #bbd7fb;
+  outline: 2px solid var(--ink);
   outline-offset: -3px;
 }
 .ae-studio-panel button:disabled {
@@ -62,9 +61,9 @@
   justify-content: space-between;
   gap: 10px;
   padding: 0 25px 21px;
-  color: #98aac2;
-  font-size: 8px;
-  letter-spacing: 0.12em;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: normal;
 }
 .ae-studio-meta > span {
   display: flex;
@@ -74,15 +73,15 @@
 .ae-studio-meta i {
   width: 4px;
   height: 4px;
-  background: #aed5d6;
+  background: var(--ink);
   border-radius: 50%;
 }
 .ae-studio-meta b {
-  letter-spacing: 0;
-  font-size: 10px;
+  letter-spacing: normal;
+  font-size: 12px;
   font-weight: 400;
   padding: 3px 7px;
-  background: #d2e3f20b;
+  background: var(--tint);
   border: 1px solid var(--studio-line);
   border-radius: 5px;
 }
@@ -92,7 +91,7 @@
   gap: 5px;
   border-top: 1px solid var(--studio-line);
   border-bottom: 1px solid var(--studio-line);
-  background: #09142426;
+  background: var(--raised);
 }
 .ae-studio-tabs button {
   display: inline-flex;
@@ -101,40 +100,40 @@
   flex: 1;
   gap: 7px;
   padding: 17px 5px;
-  font-size: 11px;
+  font-size: 13px;
   position: relative;
-  color: #95a8c2;
+  color: var(--muted);
   transition:
     color 0.2s,
     background 0.2s;
 }
 .ae-studio-tabs button:hover {
-  color: #e8f3ff;
-  background: #d0e4ff05;
+  color: var(--ink);
+  background: var(--tint);
 }
 .ae-studio-tabs button[aria-selected="true"] {
-  color: #e3effe;
+  color: var(--ink);
 }
 .ae-studio-tabs button[aria-selected="true"]::after {
   content: "";
   position: absolute;
   height: 2px;
   inset: auto 9px -1px;
-  background: linear-gradient(90deg, #a4bdd660, #d3e6ff, #a4bdd660);
+  background: var(--ink);
   border-radius: 2px;
 }
 .ae-studio-tabs button > i {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #d1b998;
+  background: var(--muted);
 }
 .ae-studio-body {
   flex: 1;
   overflow-y: auto;
   min-height: 0;
   overscroll-behavior: contain;
-  scrollbar-color: #768faa50 transparent;
+  scrollbar-color: var(--line) transparent;
   scrollbar-width: thin;
   padding: 25px;
 }
@@ -146,45 +145,45 @@
 .ae-studio-paper {
   min-height: 100%;
   padding: 30px 28px;
-  background: linear-gradient(130deg, #deeaff07, #8caed603);
-  border: 1px solid #d5e8fc17;
+  background: var(--deep);
+  border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 12px 40px #030b1518;
+  box-shadow: 0 12px 40px var(--shade);
 }
 .ae-studio-paper-caption {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 33px;
-  font-size: 8px;
-  letter-spacing: 0.15em;
-  color: #92a9c6;
+  font-size: 12px;
+  letter-spacing: normal;
+  color: var(--muted);
 }
 .ae-studio-panel .aw-markdown {
-  color: #d9e4f1;
-  font-size: 14px;
+  color: var(--ink);
+  font-size: 15px;
   line-height: 1.9;
   overflow-wrap: anywhere;
 }
 .ae-studio-panel .aw-markdown h1 {
-  font-family: Georgia, serif;
+  font-family: var(--display);
   font-weight: 400;
   font-size: 32px;
   line-height: 1.25;
-  letter-spacing: -0.03em;
-  color: #eaf2fc;
+  letter-spacing: normal;
+  color: var(--ink);
   margin: 0 0 24px;
 }
 .ae-studio-panel .aw-markdown h2 {
   margin: 30px 0 12px;
-  color: #d6e4f5;
+  color: var(--ink);
   font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0;
+  letter-spacing: normal;
 }
 .ae-studio-panel .aw-markdown h3 {
-  font-size: 14px;
-  color: #d6e4f5;
+  font-size: 15px;
+  color: var(--ink);
 }
 .ae-studio-panel .aw-markdown img {
   max-width: 100%;
@@ -192,20 +191,20 @@
 .ae-studio-panel .aw-markdown pre {
   max-width: 100%;
   overflow-x: auto;
-  background: #070d1690;
+  background: var(--raised);
   border-color: var(--studio-line);
-  font-size: 12px;
+  font-size: 13px;
 }
 .ae-studio-panel .aw-markdown a {
-  color: #bbd8ff;
+  color: var(--ink);
   text-underline-offset: 3px;
 }
 .ae-studio-paper-end {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #92a6c0;
-  font-size: 10px;
+  color: var(--muted);
+  font-size: 12px;
   margin-top: 40px;
 }
 .ae-studio-paper-end i {
@@ -216,12 +215,12 @@
 .ae-studio-editor-label {
   display: flex;
   justify-content: space-between;
-  font-size: 9px;
-  color: #9aafca;
+  font-size: 12px;
+  color: var(--muted);
   margin-bottom: 13px;
 }
 .ae-studio-editor-label > span:first-child {
-  letter-spacing: 0.11em;
+  letter-spacing: normal;
 }
 .ae-studio-editor {
   display: block;
@@ -231,12 +230,12 @@
   padding: 20px;
   resize: none;
   outline: none;
-  background: #0a132080;
-  border: 1px solid #c3ddfb26;
+  background: var(--raised);
+  border: 1px solid var(--line);
   border-radius: 11px;
-  color: #d5e4f6;
+  color: var(--ink);
   font-family: Consolas, monospace;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.95;
   tab-size: 2;
   transition:
@@ -244,12 +243,12 @@
     box-shadow 0.2s;
 }
 .ae-studio-editor:focus {
-  border-color: #bbd7fa70;
-  box-shadow: 0 0 0 3px #c2dfff08;
+  border-color: var(--line);
+  box-shadow: 0 0 0 3px var(--line);
 }
 .ae-studio-editor-hint {
-  font-size: 10px;
-  color: #9aafca;
+  font-size: 12px;
+  color: var(--muted);
   margin: 12px 2px 0;
   line-height: 1.6;
 }
@@ -257,8 +256,8 @@
   display: flex;
   gap: 12px;
   justify-content: space-between;
-  color: #a3b8d3;
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 13px;
   margin: 0 0 18px;
 }
 .ae-studio-change-summary > span:last-child {
@@ -266,24 +265,24 @@
   gap: 12px;
 }
 .ae-studio-change-summary b {
-  color: #a8d5c8;
+  color: var(--yes);
   font-weight: 400;
 }
 .ae-studio-change-summary em {
-  color: #e0b6b1;
+  color: var(--ink);
   font-style: normal;
 }
 .ae-studio-diff {
   border: 1px solid var(--studio-line);
   border-radius: 10px;
   overflow: hidden;
-  background: #07132250;
+  background: var(--raised);
 }
 .ae-studio-diff > div {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   padding: 5px 12px 5px 2px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.75;
 }
 .ae-studio-diff > div > span {
@@ -297,31 +296,31 @@
   overflow-wrap: anywhere;
 }
 .ae-studio-diff .is-same {
-  color: #92a7c1;
+  color: var(--muted);
 }
 .ae-studio-diff .is-added {
-  background: #69b59c17;
-  color: #b1ded0;
-  border-left: 2px solid #8bc7b060;
+  background: var(--yes-tint);
+  color: var(--yes);
+  border-left: 2px solid var(--yes-line);
 }
 .ae-studio-diff .is-removed {
-  background: #ba847f14;
-  color: #e3b6b1;
-  border-left: 2px solid #ce999260;
+  background: var(--no-tint);
+  color: var(--ink);
+  border-left: 2px solid var(--no-line);
 }
 .ae-studio-empty {
   text-align: center;
   padding: 65px 18px;
-  color: #9db3cc;
+  color: var(--muted);
 }
 .ae-studio-empty > svg {
   margin: 0 auto 21px;
-  color: #c9dbef;
+  color: var(--ink);
 }
 .aw .ae-studio-empty h3,
 .aw .ae-studio-history-intro h3 {
-  font-family: Georgia, serif;
-  color: #ddeafa;
+  font-family: var(--display);
+  color: var(--ink);
   font-size: 24px;
   font-weight: 400;
   line-height: 1.4;
@@ -329,9 +328,9 @@
 }
 .ae-studio-empty p,
 .ae-studio-history-intro p {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.8;
-  color: #9db3cc;
+  color: var(--muted);
 }
 .ae-studio-history-intro {
   padding: 9px 0 22px;
@@ -349,45 +348,45 @@
   padding: 15px;
   border: 1px solid var(--studio-line);
   border-radius: 10px;
-  background: #c3ddff05;
+  background: var(--tint);
   transition:
     background 0.2s,
     border-color 0.2s;
 }
 .ae-studio-versions > button:hover,
 .ae-studio-versions > .is-selected {
-  background: #c3ddff0e;
-  border-color: #c2dbfd40;
+  background: var(--tint);
+  border-color: var(--line);
 }
 .ae-studio-version-dot {
   width: 6px;
   height: 6px;
-  border: 1px solid #afc8e7;
+  border: 1px solid var(--ink);
   border-radius: 50%;
 }
 .ae-studio-versions b {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  color: #d5e5f7;
+  color: var(--ink);
 }
 .ae-studio-versions small {
   display: block;
   margin-top: 4px;
-  color: #9bafc9;
-  font-size: 10px;
+  color: var(--muted);
+  font-size: 12px;
 }
 .ae-studio-versions > button > span:nth-last-child(2) {
   margin-left: auto;
-  font-size: 10px;
-  color: #9fb7d2;
+  font-size: 12px;
+  color: var(--muted);
 }
 .ae-studio-history-preview {
   margin-top: 24px;
   padding: 20px;
   border: 1px solid var(--studio-line);
   border-radius: 12px;
-  background: #0a142345;
+  background: var(--raised);
 }
 .ae-studio-history-preview > div:first-child {
   display: flex;
@@ -395,25 +394,25 @@
   gap: 10px;
   justify-content: space-between;
   padding-bottom: 20px;
-  font-size: 9px;
-  color: #a9bfda;
+  font-size: 12px;
+  color: var(--muted);
 }
 .ae-studio-history-preview button {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
-  color: #daebff;
+  font-size: 13px;
+  color: var(--ink);
 }
 .ae-studio-recovery,
 .ae-studio-error {
   margin: 16px 25px 0;
   padding: 16px;
-  border: 1px solid #dab79340;
-  background: #d8b5910b;
+  border: 1px solid var(--brass-line);
+  background: var(--brass-tint);
   border-radius: 10px;
-  color: #e0c9b1;
-  font-size: 12px;
+  color: var(--ink);
+  font-size: 13px;
   line-height: 1.7;
 }
 .ae-studio-recovery b {
@@ -424,7 +423,7 @@
 }
 .ae-studio-recovery p {
   margin: 8px 0 13px;
-  color: #bdad9f;
+  color: var(--muted);
 }
 .ae-studio-recovery > div {
   display: flex;
@@ -436,10 +435,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid #dab79330;
+  border: 1px solid var(--brass-line);
   padding: 7px 10px;
   border-radius: 7px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .ae-studio-error button {
   margin-top: 10px;
@@ -447,14 +446,14 @@
 .ae-studio-footer {
   padding: 15px 23px 20px;
   border-top: 1px solid var(--studio-line);
-  background: #0d182879;
+  background: var(--raised);
 }
 .ae-studio-save-line {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: #9eb4cf;
-  font-size: 10px;
+  color: var(--muted);
+  font-size: 12px;
   margin-bottom: 16px;
 }
 .ae-studio-save-line span {
@@ -477,19 +476,19 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 13px;
   padding: 10px 12px;
   min-height: 38px;
   border-radius: 8px;
 }
 .ae-studio-export {
-  color: #c0d3eb;
+  color: var(--ink);
   border: 1px solid var(--studio-line);
 }
 .ae-studio-save {
-  background: linear-gradient(125deg, #e1ecf9, #afc8e3);
-  color: #1c2d42;
-  box-shadow: inset 0 1px #ffffffad;
+  background: var(--ink);
+  color: var(--deep);
+  box-shadow: inset 0 1px var(--shine);
 }
 .ae-studio-skeleton {
   padding: 25px 10px;
@@ -497,7 +496,7 @@
 .ae-studio-skeleton i {
   display: block;
   height: 9px;
-  background: #d4e7ff10;
+  background: var(--tint);
   border-radius: 5px;
   margin-bottom: 20px;
   animation: ae-studio-breathe 1.5s ease-in-out infinite;
@@ -513,8 +512,8 @@
 .ae-studio-skeleton span {
   display: block;
   margin-top: 35px;
-  font-size: 11px;
-  color: #9ab0cb;
+  font-size: 13px;
+  color: var(--muted);
 }
 @keyframes ae-studio-breathe {
   50% {
@@ -532,11 +531,11 @@
     position: fixed;
     inset: 20px 24px 20px max(272px, 12vw);
     z-index: 48;
-    border: 1px solid #c9dffb2e;
+    border: 1px solid var(--line);
     border-radius: 18px;
     box-shadow:
-      -100px 0 200px #030812a8,
-      0 25px 90px #020710ab;
+      -100px 0 200px var(--shade),
+      0 25px 90px var(--shade);
   }
   .ae-studio-panel.is-expanded .ae-studio-paper {
     max-width: 780px;
@@ -568,7 +567,7 @@
     gap: 0;
   }
   .ae-studio-tabs button {
-    font-size: 11px;
+    font-size: 13px;
     padding: 17px 3px;
     gap: 6px;
   }
@@ -579,7 +578,7 @@
     padding: 26px 20px;
   }
   .ae-studio-panel .aw-markdown {
-    font-size: 14px;
+    font-size: 15px;
   }
   .ae-studio-panel .aw-markdown h1 {
     font-size: 30px;
@@ -592,7 +591,7 @@
     padding: 15px 16px max(18px, env(safe-area-inset-bottom));
   }
   .ae-studio-save-line {
-    font-size: 9px;
+    font-size: 12px;
   }
   .ae-studio-recovery,
   .ae-studio-error {
@@ -601,8 +600,8 @@
 }
 .ae-studio-diff-limit {
   padding: 16px;
-  color: #b6bdcd;
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 13px;
   line-height: 1.6;
 }
 @media (prefers-reduced-motion: reduce) {

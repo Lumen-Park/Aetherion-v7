@@ -9,10 +9,10 @@ alerting:
             - alertmanager:9093
 
 rule_files:
-  - "/etc/prometheus/aetherion-alerts.yml"
+  - "/etc/prometheus/asch-alerts.yml"
 
 scrape_configs:
-  - job_name: 'aetherion'
+  - job_name: 'asch'
     static_configs:
       - targets: ['api:8000']
     metrics_path: '/api/metrics'

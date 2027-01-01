@@ -1,11 +1,11 @@
 """
-Council Module – 7-judge panel with pre/post pipeline.
+The judge panel: seven judges with a pre/post pipeline.
 """
 
 from agents.council.council import (
-    AetherionCouncil,
     EdgeCaseGenerator,
     ForensicAnalyst,
+    JudgePanel,
     JudgeVote,
     Juror,
     Liaison,
@@ -14,7 +14,7 @@ from agents.council.council import (
 )
 
 __all__ = [
-    "AetherionCouncil",
+    "JudgePanel",
     "SanitizerAgent",
     "ForensicAnalyst",
     "EdgeCaseGenerator",

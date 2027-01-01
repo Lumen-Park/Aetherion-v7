@@ -11,7 +11,7 @@ We release patches for security vulnerabilities in the following versions:
 
 ## Reporting a Vulnerability
 
-We take the security of Aetherion seriously. If you discover a security vulnerability, we appreciate your help in disclosing it to us responsibly.
+We take the security of Asch seriously. If you discover a security vulnerability, we appreciate your help in disclosing it to us responsibly.
 
 **Please do not open a public GitHub issue.** Instead, email us at:
 
@@ -23,7 +23,7 @@ We take the security of Aetherion seriously. If you discover a security vulnerab
 
 - A clear description of the vulnerability
 - Steps to reproduce the issue
-- The affected component(s) (e.g., sandbox, Council, API, dashboard)
+- The affected component(s) (e.g., sandbox, judge panel, API, dashboard)
 - Any potential impact or exploit scenarios
 - Your suggestions for remediation (if any)
 
@@ -36,12 +36,12 @@ We take the security of Aetherion seriously. If you discover a security vulnerab
 
 ## Security Best Practices for Users
 
-Aetherion is designed with defence‑in‑depth security, but proper configuration is essential:
+Asch is designed with defence‑in‑depth security, but proper configuration is essential:
 
 1. **Always enable gVisor** (`SANDBOX_RUNTIME=runsc`) for maximum container isolation.
 2. **Set up network egress controls** (`SANDBOX_NETWORK_MODE=allow_list`) if agents need external access.
 3. **Use encrypted secrets** via the included `SecretsManager` — never store plain‑text credentials in `.env`.
-4. **Enable authentication** (`AETHERION_REQUIRE_AUTH=true`) and assign the principle of least privilege (viewer → operator → admin).
+4. **Enable authentication** (`ASCH_REQUIRE_AUTH=true`) and assign the principle of least privilege (viewer → operator → admin).
 5. **Deploy behind a reverse proxy** (nginx, Traefik) with HTTPS in production.
 6. **Keep your deployment up to date** with the latest patches.
 
@@ -58,7 +58,7 @@ Aetherion is designed with defence‑in‑depth security, but proper configurati
 | **RBAC (API keys, JWT, OAuth2)**  | Fine‑grained role‑based access control                     |
 | **Idempotency keys**              | Safe‑retry for API calls                                   |
 | **Rate limiting**                 | Per‑IP throttling                                          |
-| **Security Council veto**         | Absolute rejection of unsafe outputs                       |
+| **Security judge veto**         | Absolute rejection of unsafe outputs                       |
 
 ## Disclosure Policy
 
@@ -77,4 +77,4 @@ We thank the following individuals and organisations for responsibly disclosing 
 
 ---
 
-**Aetherion — Governed by reason. Secured by design.**
+**Asch — Governed by reason. Secured by design.**

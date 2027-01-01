@@ -1,22 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: aetherion-api
+  name: asch-api
   labels:
-    app: aetherion-api
+    app: asch-api
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: aetherion-api
+      app: asch-api
   template:
     metadata:
       labels:
-        app: aetherion-api
+        app: asch-api
     spec:
       containers:
         - name: api
-          image: aetherion-api:latest
+          image: asch-api:latest
           ports:
             - containerPort: 8000
           livenessProbe:

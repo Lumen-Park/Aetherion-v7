@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import useTheme from "../hooks/useTheme";
 
 const COLLEGES = [
   "Strategy",
@@ -17,7 +18,6 @@ const COLLEGES = [
   "Evaluation",
 ];
 
-const palette = ["#d5bd8c", "#91b9a8", "#93a9cf", "#c58d83"];
 const aliases = {
   critic: "Evaluation",
   security: "Security",
@@ -25,7 +25,7 @@ const aliases = {
   constraint: "Legal",
   evaluator: "Evaluation",
   documentation: "Research",
-  "aetherion prime": "Strategy",
+  "asch prime": "Strategy",
   "chief of staff": "Strategy",
 };
 
@@ -48,6 +48,7 @@ export default function AgentConstellation({
   const hoveredRef = useRef("");
   const activityRef = useRef(activeAgents);
   const [hovered, setHovered] = useState("");
+  const { mode } = useTheme();
 
   useEffect(() => {
     activityRef.current = activeAgents;
@@ -57,6 +58,17 @@ export default function AgentConstellation({
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return undefined;
+    const css = getComputedStyle(document.documentElement);
+    const [brass, yes, muted, no] = ["brass", "yes", "muted", "no"].map(
+      (name) => css.getPropertyValue(`--${name}`).trim(),
+    );
+    const palette = [brass, yes, muted, no];
+    // #rrggbb and how much you can see of it, 0 to 1
+    const faded = (color, amount) =>
+      color +
+      Math.round(amount * 255)
+        .toString(16)
+        .padStart(2, "0");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pointer = { x: 0, y: 0 };
     const tilt = { x: 0, y: 0 };
@@ -134,8 +146,8 @@ export default function AgentConstellation({
         height / 2,
         height * 0.58,
       );
-      halo.addColorStop(0, "rgba(210, 190, 143, .13)");
-      halo.addColorStop(0.56, "rgba(130, 174, 157, .035)");
+      halo.addColorStop(0, faded(brass, 0.13));
+      halo.addColorStop(0.56, faded(muted, 0.04));
       halo.addColorStop(1, "transparent");
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, width, height);
@@ -167,13 +179,19 @@ export default function AgentConstellation({
         ctx.moveTo(node.x, node.y);
         ctx.lineTo(center[0], center[1]);
         ctx.strokeStyle = status
-          ? `rgba(221, 204, 157, ${status === "working" || status === "voting" ? 0.34 : 0.2})`
-          : `rgba(171, 196, 172, ${0.07 + Math.max(0, 1 - Math.abs(node.depth) / 260) * 0.12})`;
+          ? faded(
+              brass,
+              status === "working" || status === "voting" ? 0.5 : 0.3,
+            )
+          : faded(
+              muted,
+              0.12 + Math.max(0, 1 - Math.abs(node.depth) / 260) * 0.15,
+            );
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(node.x, node.y);
         ctx.lineTo(next.x, next.y);
-        ctx.strokeStyle = "rgba(210, 194, 151, .08)";
+        ctx.strokeStyle = faded(brass, 0.12);
         ctx.stroke();
       });
 
@@ -189,13 +207,13 @@ export default function AgentConstellation({
           const radius = (focus ? 6.2 : live ? 5 : 3.5) * pulse;
           const color =
             focus || live
-              ? "#f0d28b"
+              ? brass
               : status === "completed"
-                ? "#8dbda5"
+                ? yes
                 : palette[node.index % palette.length];
           ctx.beginPath();
           ctx.arc(node.x, node.y, radius * 2.4, 0, Math.PI * 2);
-          ctx.fillStyle = `${color}18`;
+          ctx.fillStyle = faded(color, 0.1);
           ctx.fill();
           ctx.beginPath();
           ctx.arc(node.x, node.y, radius, 0, Math.PI * 2);
@@ -215,14 +233,14 @@ export default function AgentConstellation({
         center[1],
         coreRadius,
       );
-      core.addColorStop(0, "rgba(249, 235, 190, .8)");
-      core.addColorStop(0.35, "rgba(195, 186, 145, .22)");
-      core.addColorStop(1, "rgba(125, 174, 157, 0)");
+      core.addColorStop(0, faded(brass, 0.8));
+      core.addColorStop(0.35, faded(brass, 0.25));
+      core.addColorStop(1, faded(muted, 0));
       ctx.fillStyle = core;
       ctx.beginPath();
       ctx.arc(center[0], center[1], coreRadius, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "rgba(220, 204, 158, .4)";
+      ctx.strokeStyle = faded(brass, 0.4);
       ctx.lineWidth = 0.8;
       ctx.beginPath();
       ctx.arc(center[0], center[1], coreRadius * 0.64, 0, Math.PI * 2);
@@ -236,20 +254,20 @@ export default function AgentConstellation({
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerleave", leave);
     };
-  }, []);
+  }, [mode]);
 
   return (
     <div className="aw-constellation">
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label="Interactive constellation of Aetherion's fourteen colleges"
+        aria-label="Interactive constellation of Asch's fourteen colleges"
       />
       <div className="aw-constellation-meta">
         <span>
           {live
-            ? "LIVE INSTITUTIONAL CONSTELLATION"
-            : "INSTITUTIONAL CONSTELLATION"}
+            ? "Live institutional constellation"
+            : "Institutional constellation"}
         </span>
         <b>{hovered || "Chief of Staff"}</b>
         <small>

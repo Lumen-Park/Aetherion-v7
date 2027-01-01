@@ -1,5 +1,5 @@
 {
-  "name": "aetherion-dashboard",
+  "name": "asch-dashboard",
   "private": true,
   "version": "3.3.0",
   "type": "module",
@@ -10,9 +10,11 @@
     "preview": "vite preview",
     "dev:demo": "vite --mode demo",
     "build:demo": "vite build --mode demo",
-    "format:workspace": "prettier --check src/components/Workspace.jsx src/components/WorkspaceParts.jsx src/components/OrbitalCore.jsx src/components/workspace-premium.css src/APP.jsx"
+    "format:check": "prettier --check src scripts tests"
   },
   "dependencies": {
+    "@fontsource-variable/albert-sans": "^6.0.0",
+    "@fontsource/marcellus": "^6.0.0",
     "@supabase/supabase-js": "^2.116.0",
     "axios": "^1.7.0",
     "libphonenumber-js": "1.13.13",

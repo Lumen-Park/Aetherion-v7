@@ -18,26 +18,29 @@ except ImportError:
 
 
 class AuthManager:
-    """Handles authentication and authorization for Aetherion operations."""
+    """Handles authentication and authorization for Asch operations."""
 
     def __init__(self):
         self.auth_enabled = (
-            os.getenv("AETHERION_REQUIRE_AUTH", "false").lower() == "true"
+            os.getenv("ASCH_REQUIRE_AUTH", "false").lower() == "true"
         )
         self.api_keys = self._load_api_keys()
-        self.jwt_secret = os.getenv("AETHERION_JWT_SECRET", "")
+        self.jwt_secret = os.getenv("ASCH_JWT_SECRET", "")
 
     def _load_api_keys(self) -> Dict[str, Dict[str, Any]]:
         """Load API keys from environment or config file."""
         keys = {}
-        # Format: AETHERION_API_KEYS="key1:admin,key2:operator"
-        key_string = os.getenv("AETHERION_API_KEYS", "")
+        # Format: ASCH_API_KEYS="key1:admin,key2:operator,key3:operator:lab+art"
+        # The last part is which workspaces the key can use besides "default"
+        key_string = os.getenv("ASCH_API_KEYS", "")
         if key_string:
             for item in key_string.split(","):
                 if ":" in item:
-                    key, role = item.split(":", 1)
+                    key, role, *more = item.split(":", 2)
+                    names = more[0].split("+") if more else []
                     keys[self._hash_key(key.strip())] = {
                         "role": role.strip(),
+                        "workspaces": [name.strip() for name in names],
                         "created": datetime.now(timezone.utc).isoformat(),
                     }
         return keys
@@ -139,6 +142,14 @@ class AuthManager:
         required_level = role_hierarchy.get(required_role, 1)
         user_level = role_hierarchy.get(role, 0)
         return user_level >= required_level
+
+    def can_use_workspace(self, user: Dict[str, Any], workspace: str) -> bool:
+        """Admins can use all of them, other people the ones they were given."""
+        if workspace == "default" or self.authorize(user, "admin"):
+            return True
+        # look the key up again: a login token only has its hash
+        key = str(user.get("sub", "")).removeprefix("api-key:")
+        return workspace in self.api_keys.get(key, {}).get("workspaces", [])
 
     @classmethod
     def generate_api_key(cls) -> str:

@@ -3,11 +3,43 @@
 ## Unreleased - cleanup and fixes
 
 ### Added
+- The Asch Network: profiles, rooms, research records, objections, reviews, a
+  feed and a library. See `doc/network.md`.
+- Notifications when a task needs your decision, like "One judge disagrees", and
+  for news from the network. Turn them on with **Notify me**.
+- New logo: the shield with the blue feather, and the gold crest. Seven
+  seats fill in while the judge panel votes.
+- The Judge panel page shows votes live.
+- Pick your colours: white, cream, navy or black, or the same as your device. In
+  the browser, the desktop app and the phone app.
+- The Overview page shows your real tasks.
+- You can reject a result too, not only accept it.
+- The desktop app remembers its server and window, and waits for the server if
+  it isn't running.
+- The phone app is rewritten and asks for your server's address.
 - `python run.py` starts the API, dashboard and worker with one command.
 - `tests/fake_ollama.py`, so you can try everything without a model.
 - Tests that run the whole pipeline and the API.
+- A test of whether one judge with another model catches more mistakes. It didn't,
+  see `evaluation/odd_judge_results/`.
+
+### Changed
+- Judges solve the task themselves before they see the result, then vote. It's
+  slower, because every judge needs two model calls now.
+- Withdrawn records show the date, and every wax seal has its meaning under it.
+- Aetherion is called Asch now, and the Supreme Council is the judge panel. Your
+  old `AETHERION_` settings, saved rules and chats still work.
 
 ### Fixed
+- Only admins can run tasks in every workspace. Other people need access, see
+  `doc/security.md`.
+- A fake http page can't change things on a server that uses https.
+- You get a notification for every task that needs you, not only the newest six.
+- People who signed in with a provider that gave no email all shared one
+  account. Now everyone gets their own.
+- Other websites open in your browser can no longer read the live votes or
+  change anything (they could when login was off).
+- Queued tasks follow the rules and agents you picked. They used to ignore them.
 - Test mode was on in the committed `.env`, so answers were always fake.
 - All 74 agents are registered now. The list used to be empty.
 - Pipeline, lab and invention tasks finish instead of getting stuck.
@@ -17,6 +49,8 @@
 - Clear errors when Ollama or Redis isn't running.
 
 ### Changed
+- The Override page is now part of each task, and Agents and Catalog are one page.
+- The dashboard no longer asks an outside site where you are.
 - `node_modules`, builds, logs, databases and `.env` are no longer in git.
 - The dashboard is built by `run.py` or Docker.
 - Interrupted tasks start over instead of trying to resume.

@@ -1,15 +1,30 @@
 # User Guide
 
-How to install and start Aetherion is in the [README](../README.md).
+How to install and start Asch is in the [README](../README.md).
 
 ## Dashboard
 
-- **AI Workspace** - chat with one agent, a team, or the council.
-- **Launch task** - run a full pipeline, experiment or invention (needs Redis).
-- **Agents** - search all 74 agents.
-- **Council** - how the judges have been voting.
-- **Constitution** - change judge prompts and thresholds, and preview them.
-- **Override** - admins can accept a task the council rejected.
+- **Overview** - what's waiting for you, the last tasks and the last vote.
+- **Chat** - chat with one agent, a team, or the judge panel.
+- **Network** - rooms, research records and people. See
+  [network.md](network.md).
+- **Tasks** - start a task, follow it, then accept or reject the result (needs
+  Redis).
+- **Judge panel** - the votes, live while the judges vote.
+- **Agents** - search all 74 agents and switch them on or off.
+- **Rules** - change the judges, their prompts and the score a result needs.
+
+Click **Notify me** on the Overview to get a notification when a task needs your
+decision, or when something happens in the network. It works while Asch is open
+in a tab or in the desktop app, and only when you're looking at something else.
+Browsers only allow it on https or localhost. The phone app doesn't have it yet.
+
+Pick your **colours** at the bottom of the menu: white, cream, navy, black, or
+the same as your device. On a small screen it's at the bottom of the Overview,
+and in Chat it's under Settings.
+
+New tasks follow the Agents and Rules pages. Tasks that are already running
+keep the old settings.
 
 With login off, click "Continue on this computer". With login on, use an API
 key or one of the providers you configured.
@@ -25,3 +40,9 @@ key or one of the providers you configured.
 | Mission | `python main.py --mode mission` |
 | Autonomous | `python main.py --autonomous` |
 | Override | `python main.py --override TASK_ID your-name "reason"` |
+
+## Desktop and phone
+
+How to start them is in the [README](../README.md). The desktop app shows the
+same pages. The phone app has Overview, Tasks, Judges and Agents. Its colours are at the
+bottom of the Overview.

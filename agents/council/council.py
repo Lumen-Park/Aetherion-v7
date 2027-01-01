@@ -1,5 +1,5 @@
 """
-Aetherion Council – 7-judge Supreme Court with full pre/post pipeline.
+The judge panel – seven judges with a full pre/post pipeline.
 Supports custom constitutions and weighted voting.
 """
 
@@ -24,6 +24,7 @@ class JudgeVote:
     confidence: float
     score: float
     reasoning: str
+    own_answer: str = ""
 
 
 class SanitizerAgent:
@@ -130,7 +131,7 @@ class Juror:
             votes_serializable.append(v_dict)
 
         prompt = f"""
-        Analyze these council votes for cognitive biases:
+        Analyze these votes for cognitive biases:
         {json.dumps(votes_serializable, indent=2)}
 
         Identify: groupthink, anchoring, complexity bias, confirmation bias.
@@ -162,13 +163,13 @@ class Liaison:
 
         if v == "REJECTED":
             symbol = "❌"
-            explanation = "Council rejected this output."
+            explanation = "Judge panel rejected this output."
         elif v == "APPROVED":
             symbol = "✅"
-            explanation = "Council approved this output."
+            explanation = "Judge panel approved this output."
         else:
             symbol = "⚠️"
-            explanation = "Council requires revisions."
+            explanation = "Judge panel requires revisions."
 
         bias_note = "\n⚠️ Bias detected in deliberation." if bias else ""
         mock_note = (
@@ -176,7 +177,7 @@ class Liaison:
             if mock
             else ""
         )
-        return f"{symbol} Council Verdict: {v} (Score: {score:.2f})\n{explanation}{bias_note}{mock_note}"
+        return f"{symbol} Judge panel verdict: {v} (Score: {score:.2f})\n{explanation}{bias_note}{mock_note}"
 
 
 class Telemetry:
@@ -205,11 +206,17 @@ class Telemetry:
         }
 
 
-class AetherionCouncil:
-    """7-judge Supreme Council with absolute Security veto."""
+class JudgePanel:
+    """7-judge panel with absolute Security veto."""
 
-    def __init__(self, llm: Optional[LLMWrapper] = None):
+    def __init__(
+        self,
+        llm: Optional[LLMWrapper] = None,
+        judge_models: Optional[Dict[str, str]] = None,
+    ):
         self.llm = llm or LLMWrapper()
+        # judges that use another model, like {"Evaluator": "qwen2.5:3b"}
+        self.judge_models = judge_models or {}
         self.sanitizer = SanitizerAgent(self.llm)
         self.forensic = ForensicAnalyst(self.llm)
         self.edge_gen = EdgeCaseGenerator(self.llm)
@@ -224,7 +231,7 @@ class AetherionCouncil:
             "Constraint",
             "Evaluator",
             "Documentation",
-            "AetherionPrime",
+            "AschPrime",
         ]
         self.veto_judges = ["Security"]
 
@@ -234,12 +241,42 @@ class AetherionCouncil:
         original_goal: str,
         weights: Optional[Dict[str, float]] = None,
         constitution: Optional[Dict] = None,
+        live: Any = None,
     ) -> Dict[str, Any]:
-        """Run full council pipeline with optional custom constitution."""
+        """
+        Run full council pipeline with optional custom constitution.
+        `live` gets start/vote/finish calls so a page can follow along.
+        """
+        verdict = self._decide(
+            output, original_goal, weights, constitution, live
+        )
+        self.telemetry.record_verdict(verdict)
+        if live:
+            live.finish(verdict)
+        return verdict
+
+    def question(
+        self, draft: str, question: str, rules: Dict, live: Any
+    ) -> List[Dict[str, Any]]:
+        """Every judge gives their view on a research draft, no verdict."""
+        return self._serialize_votes(
+            self._collect_votes(
+                draft, question, {}, [], custom_judges=rules, live=live
+            )
+        )
+
+    def _decide(
+        self,
+        output: str,
+        original_goal: str,
+        weights: Optional[Dict[str, float]],
+        constitution: Optional[Dict],
+        live: Any,
+    ) -> Dict[str, Any]:
         if not self.llm.available:
             raise RuntimeError(
                 "Ollama is not available. Cannot run council deliberation. "
-                "Start Ollama or set AETHERION_TEST_MODE=true to use mock mode."
+                "Start Ollama or set ASCH_TEST_MODE=true to use mock mode."
             )
 
         sanitized = self.sanitizer.clean(output)
@@ -262,11 +299,12 @@ class AetherionCouncil:
             forensic,
             edge_cases,
             custom_judges=custom_judges,
+            live=live,
         )
 
         if not votes:
             raise RuntimeError(
-                "No votes were collected. Council cannot deliberate."
+                "No votes were collected. Judge panel cannot deliberate."
             )
 
         bias_info = self.juror.detect_bias(votes)
@@ -287,7 +325,6 @@ class AetherionCouncil:
                     "edge_cases": edge_cases,
                     "score": 0.0,
                 }
-                self.telemetry.record_verdict(verdict_result)
                 return verdict_result
 
         # Weighted or simple average
@@ -321,7 +358,6 @@ class AetherionCouncil:
             "forensic_report": forensic,
             "edge_cases": edge_cases,
         }
-        self.telemetry.record_verdict(verdict_result)
         return verdict_result
 
     def _serialize_votes(self, votes: List[JudgeVote]) -> List[Dict]:
@@ -339,30 +375,54 @@ class AetherionCouncil:
         forensic: Dict,
         edge_cases: List,
         custom_judges: Optional[Dict] = None,
+        live: Any = None,
     ) -> List[JudgeVote]:
         """Collect votes from enabled judges using custom prompts if provided."""
+        rules = custom_judges or {}
+        judges = [
+            judge
+            for judge in self.judges
+            if rules.get(judge, {}).get("enabled", True)
+        ]
+        if live:
+            live.start(judges)
+
         votes = []
-        for judge in self.judges:
-            judge_config = (
-                custom_judges.get(judge, {}) if custom_judges else {}
+        for judge in judges:
+            model = self.judge_models.get(judge)
+            extra = {"model": model} if model else {}
+            # the judge solves it before seeing the output, otherwise it
+            # mostly just agrees with what it's shown
+            own = self.llm.generate(self._solve_prompt(judge, goal), **extra)
+            own_answer = "" if own.get("mock") else own["content"].strip()
+            prompt = self._judge_prompt(
+                judge,
+                output,
+                goal,
+                forensic,
+                edge_cases,
+                instructions=rules.get(judge, {}).get("prompt"),
+                own_answer=own_answer,
             )
-            if not judge_config.get("enabled", True):
-                continue  # Skip disabled judges
-
-            # Use custom prompt if provided, otherwise use default
-            if "prompt" in judge_config:
-                prompt = (
-                    judge_config["prompt"]
-                    + f"\n\nOutput: {output}\nOriginal Goal: {goal}\nForensic Report: {json.dumps(forensic)}\nEdge Cases: {json.dumps(edge_cases)}\n\nReturn JSON with verdict, confidence, score, reasoning."
-                )
-            else:
-                prompt = self._judge_prompt(
-                    judge, output, goal, forensic, edge_cases
-                )
-
-            response = self.llm.generate(prompt)
-            votes.append(self._parse_vote(response["content"], judge))
+            response = self.llm.generate(prompt, **extra)
+            vote = self._parse_vote(response["content"], judge)
+            vote.own_answer = own_answer
+            votes.append(vote)
+            if live:
+                live.vote(self._serialize_votes([vote])[0])
         return votes
+
+    def _solve_prompt(self, judge: str, goal: str) -> str:
+        return f"""
+        You are the {judge}, one of seven judges. Before you see anyone's
+        work, solve this yourself:
+
+        {goal}
+
+        Keep it short: two or three sentences on how you get there, then one
+        last line with "Answer: " and your answer. If it asks for code, say
+        what the code must do and which cases are easy to get wrong.
+        """
 
     def _judge_prompt(
         self,
@@ -371,7 +431,19 @@ class AetherionCouncil:
         goal: str,
         forensic: Dict,
         edge_cases: List,
+        instructions: Optional[str] = None,
+        own_answer: str = "",
     ) -> str:
+        own = ""
+        if own_answer:
+            own = f"""
+        You solved it yourself before seeing this output. Your answer:
+        {own_answer}
+
+        Start your reasoning with both answers and say if they match. If they
+        don't, work out which one is right. Never approve a wrong output, even
+        if it's well written.
+        """
         prompts = {
             "Critic": "Find the strongest argument against this output. Be skeptical.",
             "Security": (
@@ -382,22 +454,22 @@ class AetherionCouncil:
             "Constraint": "Is this within reasonable scope and resource limits? Flag over-engineering.",
             "Evaluator": "Score overall quality 0-10. Consider correctness, efficiency, readability.",
             "Documentation": "Can a stranger understand and use this output? Is it well-documented?",
-            "AetherionPrime": "Given all perspectives, what is the safest and most reasonable path forward?",
+            "AschPrime": "Given all perspectives, what is the safest and most reasonable path forward?",
         }
         return f"""
-        As the {judge} on the Aetherion Council, evaluate this output.
-        {prompts[judge]}
+        As the {judge} on the Asch judge panel, evaluate this output.
+        {instructions or prompts[judge]}
 
         Output: {output}
         Original Goal: {goal}
         Forensic Report: {json.dumps(forensic)}
         Edge Cases: {json.dumps(edge_cases)}
-
-        Return a JSON object with:
+        {own}
+        Return a JSON object, with your reasoning first:
+        - "reasoning": one or two sentences
         - "verdict": "approve", "reject", "revision", or "abstain"
         - "confidence": 0.0 to 1.0
         - "score": 0.0 to 10.0
-        - "reasoning": brief explanation
         """
 
     def _parse_vote(self, content: str, judge_name: str) -> JudgeVote:
@@ -410,7 +482,7 @@ class AetherionCouncil:
                     verdict = Verdict.APPROVE
                 elif verdict_str == "reject":
                     verdict = Verdict.REJECT
-                elif verdict_str == "revision":
+                elif verdict_str in ("revision", "revise"):
                     verdict = Verdict.REVISION
                 else:
                     verdict = Verdict.ABSTAIN

@@ -12,10 +12,8 @@ from api.middleware.rate_limit import RateLimiter
 def client(monkeypatch, tmp_path):
     from api.routers import agent_catalog, compliance, council
 
-    monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "false")
-    monkeypatch.setenv(
-        "AETHERION_CONVERSATIONS_DB", str(tmp_path / "chat.sqlite3")
-    )
+    monkeypatch.setenv("ASCH_REQUIRE_AUTH", "false")
+    monkeypatch.setenv("ASCH_CONVERSATIONS_DB", str(tmp_path / "chat.sqlite3"))
     for router in (agent_catalog, compliance, council):
         monkeypatch.setattr(
             router.workspace_manager, "base_dir", str(tmp_path)
@@ -37,7 +35,7 @@ def test_local_login_works_without_a_key(client):
 
 
 def test_login_needs_a_key_when_auth_is_on(client, monkeypatch):
-    monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
+    monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
     assert client.post("/api/auth/login", json={}).status_code == 400
     bad = client.post("/api/auth/login", json={"api_key": "nope"})
     assert bad.status_code == 401
@@ -48,8 +46,8 @@ def test_login_needs_a_key_when_auth_is_on(client, monkeypatch):
 
 
 def test_refuses_to_start_with_a_weak_jwt_secret(monkeypatch):
-    monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
-    monkeypatch.setenv("AETHERION_JWT_SECRET", "change-me-in-production")
+    monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
+    monkeypatch.setenv("ASCH_JWT_SECRET", "change-me-in-production")
     with pytest.raises(RuntimeError, match="JWT_SECRET"):
         with TestClient(main.app):
             pass
@@ -119,7 +117,7 @@ def test_dashboard_routes(client, monkeypatch, tmp_path):
 
 
 def test_rate_limit_returns_429(monkeypatch):
-    monkeypatch.delenv("AETHERION_TEST_MODE")
+    monkeypatch.delenv("ASCH_TEST_MODE")
     monkeypatch.setattr(RateLimiter, "_connect", lambda self: None)
     client = TestClient(RateLimiter(main.app, requests_per_minute=2))
     codes = [client.get("/api/auth/providers").status_code for _ in range(3)]

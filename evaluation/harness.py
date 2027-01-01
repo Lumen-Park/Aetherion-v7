@@ -125,7 +125,7 @@ async def evaluate(cases, configurations, seeds, executor):
         )
     return {
         "schema_version": 1,
-        "suite": "aetherion-smoke-v1",
+        "suite": "asch-smoke-v1",
         "limitations": "Small local suite; not a general capability claim or external benchmark score.",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "seeds": seeds,

@@ -1,65 +1,76 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Mail,
-  Smartphone,
-  KeyRound,
-  ShieldCheck,
-  ChevronLeft,
-  LoaderCircle,
-  Globe2,
-  Sun,
-  Moon,
-  Pause,
-  Play,
-  Sparkles,
-  Layers3,
-  Orbit,
-} from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { authAPI, apiClient } from "../api/client";
 import { identity } from "../api/identity";
+import { PUBLIC_DEMO } from "../api/session";
 import {
   countries,
   normalizePhone,
   regionName,
   suggestedCountry,
 } from "../lib/experience";
-import useLocalMoment from "../hooks/useLocalMoment";
-import useGreetingExperience from "../hooks/useGreetingExperience";
-import CountryPicker from "./CountryPicker";
-import GlassSculpture from "./GlassSculpture";
+import crest from "../brand/crest.webp";
+import crestLight from "../brand/crest-light.webp";
+import useTheme from "../hooks/useTheme";
 import { BrandLockup } from "./BrandMark";
-import "./login-glass.css";
+import CountryPicker from "./CountryPicker";
+import "./login.css";
 
-const chapters = [
-  {
-    id: "01",
-    icon: Sparkles,
-    title: "Start with a conversation.",
-    text: "A question, a research brief, an ambitious idea. Your Chief of Staff connects your intent to the right specialist perspectives.",
-    label: "ORCHESTRATION",
-    cards: ["Your idea", "Chief of Staff", "A considered plan"],
+const DEMO = import.meta.env.VITE_PUBLIC_DEMO === "true";
+
+const FIELDS = {
+  email: {
+    tab: "Email",
+    label: "Email address",
+    type: "email",
+    autoComplete: "email",
+    placeholder: "you@example.com",
+    note: "We send you a code, so there is no password to remember.",
+    button: "Send me a code",
   },
-  {
-    id: "02",
-    icon: Orbit,
-    title: "Bring different minds together.",
-    text: "Explore 14 colleges and 74 specialist definitions. Research, engineering, creative work and analysis share one conversation workspace.",
-    label: "SPECIALIST COLLEGES",
-    cards: ["Research", "Engineering", "Creative thinking"],
+  phone: {
+    tab: "Phone",
+    label: "Phone number",
+    type: "tel",
+    inputMode: "tel",
+    autoComplete: "tel-national",
+    placeholder: "Your mobile number",
+    button: "Text me a code",
   },
-  {
-    id: "03",
-    icon: ShieldCheck,
-    title: "Keep the final say.",
-    text: "Seven advisory judges review the work. Inspect their verdicts, surface disagreement, and make the human decision at the checkpoint.",
-    label: "COUNCIL REVIEW",
-    cards: ["Seven perspectives", "A traceable verdict", "Your decision"],
+  key: {
+    tab: "Access key",
+    label: "Access key",
+    type: "password",
+    autoComplete: "current-password",
+    note: "One of the keys in ASCH_API_KEYS on the server.",
+    button: "Sign in",
   },
-];
+};
+
+/** The crest: seven stars for seven judges, and one feather that disagrees. */
+function Opening() {
+  const { mode } = useTheme();
+  return (
+    <section className="login-opening">
+      <img
+        src={mode === "light" ? crestLight : crest}
+        alt="Asch crest: Consensus non veritas"
+      />
+      <h1>
+        Seven judges check the work.
+        <br />
+        You have the last word.
+      </h1>
+      <p>
+        Give Asch a goal. Its experts research it, write it and test it, then
+        the judge panel votes. It all runs on your own machine.
+      </p>
+    </section>
+  );
+}
+
 export default function Login({ onLogin }) {
-  const [method, setMethod] = useState("email"),
+  const [method, setMethod] = useState(identity ? "email" : "key"),
     [intent, setIntent] = useState("signin");
   const [value, setValue] = useState(""),
     [code, setCode] = useState(""),
@@ -69,44 +80,22 @@ export default function Login({ onLogin }) {
     [cooldown, setCooldown] = useState(0);
   const [country, setCountry] = useState(() => {
     try {
-      const saved = localStorage.getItem("aetherion_phone_country");
+      const saved = localStorage.getItem("asch_phone_country");
       if (countries.some((c) => c.code === saved)) return saved;
     } catch {}
     return suggestedCountry(navigator.languages);
   });
   const [regionSource, setRegionSource] = useState("device");
-  const [motion, setMotion] = useState(true),
-    [reduced, setReduced] = useState(
-      () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-    ),
-    [visible, setVisible] = useState(!document.hidden);
-  const page = useRef(null),
-    card = useRef(null),
-    callback = useRef(onLogin),
+  const callback = useRef(onLogin),
     countryTouched = useRef(false),
     lock = useRef(false),
     input = useRef(null);
-  const moment = useLocalMoment(),
-    moving = motion && !reduced && visible,
-    DayIcon = moment.period === "evening" ? Moon : Sun;
-  const greeting = useGreetingExperience({ freeze: Boolean(value || code) });
   callback.current = onLogin;
-  useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)"),
-      update = () => setReduced(media.matches),
-      visibility = () => setVisible(!document.hidden);
-    media.addEventListener("change", update);
-    document.addEventListener("visibilitychange", visibility);
-    return () => {
-      media.removeEventListener("change", update);
-      document.removeEventListener("visibilitychange", visibility);
-    };
-  }, []);
   useEffect(() => {
     const controller = new AbortController();
     let saved;
     try {
-      saved = localStorage.getItem("aetherion_phone_country");
+      saved = localStorage.getItem("asch_phone_country");
     } catch {}
     if (countries.some((item) => item.code === saved)) {
       setRegionSource("saved");
@@ -142,29 +131,13 @@ export default function Login({ onLogin }) {
   useEffect(() => {
     if (sent) input.current?.focus({ preventScroll: true });
   }, [sent]);
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.12 },
-    );
-    page.current
-      .querySelectorAll(".gl-reveal")
-      .forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
   const setRegion = (next) => {
     countryTouched.current = true;
     setCountry(next);
     setRegionSource("chosen");
     setError("");
     try {
-      localStorage.setItem("aetherion_phone_country", next);
+      localStorage.setItem("asch_phone_country", next);
     } catch {}
   };
   const accept = async (session) => {
@@ -202,13 +175,15 @@ export default function Login({ onLogin }) {
       alive = false;
     };
   }, []);
-  const [localMode, setLocalMode] = useState(false);
+  // null until the server answered
+  const [localMode, setLocalMode] = useState(DEMO ? false : null);
   useEffect(() => {
+    if (DEMO) return;
     // the server says if it runs without accounts (just you, on your machine)
     authAPI
       .providers()
       .then(({ data }) => setLocalMode(data.auth_required === false))
-      .catch(() => {});
+      .catch(() => setLocalMode(false));
   }, []);
   const openLocal = async () => {
     try {
@@ -219,7 +194,10 @@ export default function Login({ onLogin }) {
         remember: false,
       });
     } catch (e) {
-      setError(e.response?.data?.detail || "Unable to reach the server.");
+      setError(
+        e.response?.data?.detail ||
+          "The server isn't answering. Check that run.py is still running.",
+      );
     }
   };
   const requestCode = async (target) => {
@@ -338,421 +316,196 @@ export default function Login({ onLogin }) {
     setSent(null);
     setError("");
   };
+  const field = sent
+    ? {
+        label: "Code",
+        type: "text",
+        inputMode: "numeric",
+        autoComplete: "one-time-code",
+        pattern: "[0-9]{6,8}",
+        minLength: 6,
+        maxLength: 8,
+        note: "Keep this page open while you look for it.",
+        button: "Sign in",
+      }
+    : FIELDS[method];
+  const { label, note, button, tab, ...inputProps } = field;
+  const hint =
+    method === "phone" && !sent
+      ? `${regionName(country)}${regionSource === "chosen" || regionSource === "saved" ? "" : ", guessed from your settings"}.`
+      : note;
+  const signup = intent === "signup";
+
+  const form = (
+    <form onSubmit={submit}>
+      <label htmlFor="login-field">{label}</label>
+      <div className={method === "phone" && !sent ? "login-phone" : ""}>
+        {method === "phone" && !sent && (
+          <CountryPicker value={country} onChange={setRegion} disabled={busy} />
+        )}
+        <input
+          ref={input}
+          id="login-field"
+          className="field"
+          {...inputProps}
+          disabled={busy}
+          aria-invalid={Boolean(error)}
+          aria-describedby="login-hint"
+          value={sent ? code : value}
+          onChange={(event) => {
+            if (sent) setCode(event.target.value.replace(/\D/g, ""));
+            else {
+              if (method === "phone") countryTouched.current = true;
+              setValue(event.target.value);
+            }
+            setError("");
+          }}
+          required
+        />
+      </div>
+      <p id="login-hint" className="login-hint">
+        {hint}
+      </p>
+      <button
+        className="btn-primary w-full"
+        disabled={busy || (!sent && cooldown > 0 && method !== "key")}
+      >
+        {busy
+          ? "One moment"
+          : cooldown && !sent && method !== "key"
+            ? `Send again in ${cooldown}s`
+            : button}
+      </button>
+    </form>
+  );
+
   return (
-    <main
-      ref={page}
-      className={`gl-login ${moving ? "gl-motion" : "gl-still"}`}
-    >
-      <div className="gl-aurora" aria-hidden="true" />
-      <div className="gl-grid" aria-hidden="true" />
-      <header className="gl-header">
-        <a href={import.meta.env.BASE_URL} className="gl-wordmark">
-          <BrandLockup />
-        </a>
-        <nav aria-label="Introduction">
-          <a href="#gl-institution">The institution</a>
-          <a href="#gl-access">
-            Your workspace <ArrowUpRight size={13} />
-          </a>
-        </nav>
-        <button
-          className="gl-motion-toggle"
-          onClick={() => setMotion((v) => !v)}
-          disabled={reduced}
-          aria-pressed={moving}
-          aria-label={moving ? "Pause motion" : "Enable motion"}
-        >
-          {moving ? <Pause size={13} /> : <Play size={13} />}
-          <span>
-            {reduced
-              ? "Reduced motion"
-              : moving
-                ? "Pause motion"
-                : "Enable motion"}
-          </span>
-        </button>
+    <main className="login">
+      <header>
+        <BrandLockup />
       </header>
-      <div className="gl-hero">
-        <section className="gl-stage" aria-label="Aetherion introduction">
-          <div className="gl-stage-caption">
-            <span className="gl-dot" /> THOUGHTFUL BY NATURE. EXTRAORDINARY BY
-            DESIGN.
-          </div>
-          <h1>
-            Ideas, in their
-            <br />
-            <em>best light.</em>
-          </h1>
-          <p className="gl-intro">
-            A personal space for research, creation and considered decisions.
-            <br />
-            Start with a conversation. See where it takes you.
+      <Opening />
+      <section className="login-access" aria-label="Sign in">
+        {error && (
+          <p className="login-error" role="alert">
+            {error}
           </p>
-          <a className="gl-mobile-entry" href="#gl-access">
-            Enter your workspace <ArrowDown size={15} />
-          </a>
-          <GlassSculpture moving={moving} />
-        </section>
-        <section
-          className="gl-access"
-          id="gl-access"
-          aria-label="Account access"
-        >
-          <div
-            className="gl-card"
-            ref={card}
-            onPointerMove={(e) => {
-              if (!moving || e.pointerType === "touch") return;
-              const r = e.currentTarget.getBoundingClientRect();
-              card.current.style.setProperty(
-                "--px",
-                `${((e.clientX - r.left) / r.width) * 100}%`,
-              );
-              card.current.style.setProperty(
-                "--py",
-                `${((e.clientY - r.top) / r.height) * 100}%`,
-              );
-            }}
-          >
-            <div className="gl-card-top">
-              <span className="gl-lock">
-                <DayIcon size={20} />
-              </span>
-              <span>
-                {moment.time}
-                <small>YOUR LOCAL TIME</small>
-              </span>
-              <i />
-            </div>
-            {!sent && (
-              <p className="gl-greeting">
-                {greeting.greeting}. {greeting.prompt}
-              </p>
-            )}
-            <h2>
-              {sent
-                ? sent.method === "phone"
-                  ? "Check your messages."
-                  : "Check your inbox."
-                : intent === "signup"
-                  ? "Make yourself at home."
-                  : "Welcome back."}
-            </h2>
-            <p className="gl-subtitle">
-              {sent
-                ? `Enter the verification code sent to ${sent.display}.`
-                : intent === "signup"
-                  ? "A little curiosity is all you need to begin."
-                  : "A fresh thought, or right where you left off."}
+        )}
+        {DEMO ? (
+          <>
+            <h2>Try the demo</h2>
+            <p className="login-hint">
+              The answers are examples. Install Asch to get real ones.
             </p>
-            {!sent && (
+            <button
+              className="btn-primary w-full"
+              onClick={() =>
+                callback.current({
+                  token: PUBLIC_DEMO,
+                  workspace: "asch-prime",
+                  remember: false,
+                })
+              }
+            >
+              Open the demo
+            </button>
+          </>
+        ) : localMode ? (
+          <>
+            <h2>Welcome</h2>
+            <p className="login-hint">
+              This copy runs without accounts, so you can go right in.
+            </p>
+            <button className="btn-primary w-full" onClick={openLocal}>
+              Continue on this computer
+            </button>
+          </>
+        ) : sent ? (
+          <>
+            <h2>
+              {sent.method === "phone"
+                ? "Check your messages"
+                : "Check your inbox"}
+            </h2>
+            <p className="login-hint">The code went to {sent.display}.</p>
+            {form}
+            <div className="login-links">
+              <button
+                disabled={busy}
+                onClick={() => {
+                  setSent(null);
+                  setCode("");
+                  setError("");
+                }}
+              >
+                <ChevronLeft size={16} aria-hidden="true" /> Change{" "}
+                {sent.method}
+              </button>
+              <button disabled={cooldown > 0 || busy} onClick={resend}>
+                {cooldown ? `Resend in ${cooldown}s` : "Resend code"}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2>{signup ? "Create an account" : "Sign in"}</h2>
+            {identity && (
               <>
-                <div
-                  className="gl-intent"
-                  role="group"
-                  aria-label="Account action"
-                >
+                <div className="login-social">
                   <button
-                    type="button"
-                    disabled={busy}
-                    aria-pressed={intent === "signin"}
-                    onClick={() => {
-                      setIntent("signin");
-                      setError("");
-                    }}
-                  >
-                    Sign in
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    aria-pressed={intent === "signup"}
-                    onClick={() => {
-                      setIntent("signup");
-                      if (method === "key") choose("email");
-                      setError("");
-                    }}
-                  >
-                    Create account
-                  </button>
-                </div>
-                <div className="gl-social">
-                  <button
-                    aria-label="Continue with Google"
+                    className="btn-secondary"
                     onClick={() => social("google")}
                     disabled={busy}
                   >
-                    <span className="gl-google" aria-hidden="true">
-                      G
-                    </span>
-                    Google
+                    Use Google
                   </button>
                   <button
-                    aria-label="Continue with GitHub"
+                    className="btn-secondary"
                     onClick={() => social("github")}
                     disabled={busy}
                   >
-                    <span className="gl-github-label">GitHub</span>
+                    Use GitHub
                   </button>
                 </div>
-                <div className="gl-divider">
-                  <span>
-                    or{" "}
-                    {intent === "signup"
-                      ? "create an account with"
-                      : "sign in with"}
-                  </span>
-                </div>
                 <div
-                  className="gl-tabs"
+                  className="login-tabs"
                   role="group"
-                  aria-label="Sign-in method"
+                  aria-label="Sign in with"
                 >
-                  {[
-                    ["email", Mail, "Email"],
-                    ["phone", Smartphone, "Phone"],
-                    ...(intent === "signin"
-                      ? [["key", KeyRound, "Access key"]]
-                      : []),
-                  ].map(([id, Icon, label]) => (
-                    <button
-                      type="button"
-                      key={id}
-                      disabled={busy}
-                      aria-pressed={method === id}
-                      onClick={() => choose(id)}
-                    >
-                      <Icon size={14} />
-                      {label}
-                    </button>
-                  ))}
+                  {Object.entries(FIELDS)
+                    .filter(([id]) => id !== "key" || !signup)
+                    .map(([id, item]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        disabled={busy}
+                        aria-pressed={method === id}
+                        onClick={() => choose(id)}
+                      >
+                        {item.tab}
+                      </button>
+                    ))}
                 </div>
               </>
             )}
-            <form onSubmit={submit}>
-              <label htmlFor="gl-identity">
-                {sent
-                  ? "Verification code"
-                  : method === "phone"
-                    ? "Phone number"
-                    : method === "key"
-                      ? "Workspace access key"
-                      : "Email address"}
-              </label>
-              <div
-                className={
-                  method === "phone" && !sent ? "gl-phone-field" : undefined
-                }
-              >
-                {method === "phone" && !sent && (
-                  <CountryPicker
-                    value={country}
-                    onChange={setRegion}
-                    disabled={busy}
-                  />
-                )}
-                <input
-                  ref={input}
-                  id="gl-identity"
-                  type={
-                    sent
-                      ? "text"
-                      : method === "email"
-                        ? "email"
-                        : method === "key"
-                          ? "password"
-                          : "tel"
-                  }
-                  autoComplete={
-                    sent
-                      ? "one-time-code"
-                      : method === "phone"
-                        ? "tel-national"
-                        : method === "email"
-                          ? "email"
-                          : "current-password"
-                  }
-                  inputMode={
-                    sent ? "numeric" : method === "phone" ? "tel" : undefined
-                  }
-                  pattern={sent ? "[0-9]{6,8}" : undefined}
-                  minLength={sent ? 6 : undefined}
-                  maxLength={sent ? 8 : method === "phone" ? 40 : 320}
-                  disabled={busy}
-                  aria-invalid={!!error}
-                  aria-describedby="gl-field-note"
-                  value={sent ? code : value}
-                  onChange={(e) => {
-                    if (sent) setCode(e.target.value.replace(/\D/g, ""));
-                    else {
-                      if (method === "phone") countryTouched.current = true;
-                      setValue(e.target.value);
-                    }
-                    setError("");
-                  }}
-                  placeholder={
-                    sent
-                      ? "Enter your code"
-                      : method === "phone"
-                        ? "Your mobile number"
-                        : method === "key"
-                          ? "Your administrator-issued key"
-                          : "you@example.com"
-                  }
-                  required
-                />
-              </div>
-              <p className="gl-field-note" id="gl-field-note">
-                {sent
-                  ? "Keep this page open while you check your code."
-                  : method === "phone"
-                    ? `${regionName(country)} · ${regionSource === "network" ? "Suggested from your network" : regionSource === "device" ? "Suggested region" : "Your selected region"}. Change anytime.`
-                    : method === "key"
-                      ? "Use the access key supplied by your administrator."
-                      : "We’ll send you a code. One less password to remember."}
-              </p>
-              {error && (
-                <div className="gl-error" role="alert">
-                  {error}
-                </div>
-              )}
-              <button
-                className="gl-primary"
-                disabled={busy || (!sent && cooldown > 0 && method !== "key")}
-              >
-                {busy && <LoaderCircle className="gl-spinner" size={18} />}
-                {busy
-                  ? "Connecting…"
-                  : sent
-                    ? "Verify and continue"
-                    : method === "key"
-                      ? "Open workspace"
-                      : cooldown
-                        ? `Send again in ${cooldown}s`
-                        : method === "phone"
-                          ? "Continue with phone"
-                          : "Continue with email"}
-                <ArrowUpRight size={17} />
-              </button>
-            </form>
-            {sent && (
-              <div className="gl-code-actions">
+            {form}
+            {identity && (
+              <div className="login-links">
                 <button
                   disabled={busy}
                   onClick={() => {
-                    setSent(null);
-                    setCode("");
+                    setIntent(signup ? "signin" : "signup");
+                    if (!signup && method === "key") choose("email");
                     setError("");
                   }}
                 >
-                  <ChevronLeft size={14} />
-                  Change {sent.method}
-                </button>
-                <button disabled={cooldown > 0 || busy} onClick={resend}>
-                  {cooldown ? `Resend in ${cooldown}s` : "Resend code"}
+                  {signup ? "I already have an account" : "Create an account"}
                 </button>
               </div>
             )}
-            {localMode && (
-              <button type="button" className="gl-demo" onClick={openLocal}>
-                Continue on this computer <ArrowUpRight size={14} />
-              </button>
-            )}
-            {!identity && !localMode && (
-              <p className="gl-setup">
-                <i /> Account access awaits provider setup.
-              </p>
-            )}
-            {import.meta.env.VITE_PUBLIC_DEMO === "true" && (
-              <button
-                className="gl-demo"
-                onClick={() =>
-                  callback.current({
-                    token: "public-demo",
-                    workspace: "aetherion-prime",
-                    remember: false,
-                  })
-                }
-              >
-                Explore the design preview <ArrowUpRight size={14} />
-              </button>
-            )}
-            <div className="gl-card-footer">
-              <ShieldCheck size={13} />
-              You’re always in control.
-            </div>
-          </div>
-          <p className="gl-access-caption">
-            <Globe2 size={12} /> A global perspective. A personal workspace.
-          </p>
-        </section>
-      </div>
-      <a className="gl-scroll-cue" href="#gl-institution">
-        <span>THERE’S A WHOLE INSTITUTION BEHIND THE CONVERSATION</span>
-        <ArrowDown size={16} />
-      </a>
-      <section
-        className="gl-institution"
-        id="gl-institution"
-        aria-labelledby="gl-institution-title"
-      >
-        <div className="gl-section-heading gl-reveal">
-          <span className="gl-eyebrow">THOUGHTFULLY CONNECTED</span>
-          <h2 id="gl-institution-title">
-            One space.
-            <br />
-            <em>Extraordinary breadth.</em>
-          </h2>
-          <p>
-            Three layers of intelligence, with you at the center.
-            <br />
-            Explore the structure behind Aetherion.
-          </p>
-        </div>
-        <div className="gl-chapters">
-          {chapters.map(({ id, icon: Icon, title, text, label, cards }) => (
-            <article className="gl-chapter gl-reveal" key={id}>
-              <div className="gl-chapter-head">
-                <span>
-                  {id} / {label}
-                </span>
-                <Icon size={20} />
-              </div>
-              <div className="gl-layer-art" aria-hidden="true">
-                {cards.map((item, i) => (
-                  <div key={item} style={{ "--layer": i }}>
-                    <span>0{i + 1}</span>
-                    {item}
-                    <i />
-                  </div>
-                ))}
-              </div>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </article>
-          ))}
-        </div>
-        <div className="gl-return gl-reveal">
-          <Layers3 size={25} />
-          <p>
-            The next chapter starts
-            <br />
-            <em>with your first thought.</em>
-          </p>
-          <a href="#gl-access">
-            Enter your workspace <ArrowUpRight size={18} />
-          </a>
-        </div>
+          </>
+        )}
       </section>
-      <footer className="gl-footer">
-        <a href={import.meta.env.BASE_URL} className="gl-wordmark">
-          <BrandLockup caption="" />
-        </a>
-        <span>HUMAN CURIOSITY. INSTITUTIONAL INTELLIGENCE.</span>
-        <span>
-          {moment.date} · {moment.zone.replaceAll("_", " ")}
-        </span>
-      </footer>
     </main>
   );
 }

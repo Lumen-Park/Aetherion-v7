@@ -35,7 +35,7 @@ VALID_TRANSITIONS: Dict[TaskState, Set[TaskState]] = {
     TaskState.QUEUED: {TaskState.REFINING, TaskState.DEVELOPING},
     TaskState.REFINING: {TaskState.CURATING},
     TaskState.CURATING: {TaskState.RESEARCHING},
-    # research-only tasks have no code, so they go straight to the council
+    # research-only tasks have no code, so they go straight to the judge panel
     TaskState.RESEARCHING: {TaskState.DEVELOPING, TaskState.SANITIZING},
     TaskState.DEVELOPING: {
         TaskState.REVIEWING,
@@ -114,9 +114,9 @@ class TaskStateManager:
 
     def _get_logger(self):
         if self.logger is None:
-            from utils.logger import AetherionLogger
+            from utils.logger import AschLogger
 
-            self.logger = AetherionLogger()
+            self.logger = AschLogger()
         return self.logger
 
     def start_task(self, task_id: str, goal: str) -> TaskContext:

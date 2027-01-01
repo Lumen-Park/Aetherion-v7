@@ -1,6 +1,6 @@
 services:
   alertmanager:
-    container_name: aetherion-alertmanager
+    container_name: asch-alertmanager
     image: prom/alertmanager:latest
     ports:
     - 9093:9093
@@ -11,7 +11,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.api
-    container_name: aetherion-api
+    container_name: asch-api
     depends_on:
       chromadb:
         condition: service_started
@@ -20,15 +20,15 @@ services:
     environment:
     - OLLAMA_HOST=http://ollama:11434
     - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3}
-    - AETHERION_API_KEYS=${AETHERION_API_KEYS:-}
+    - ASCH_API_KEYS=${ASCH_API_KEYS:-${AETHERION_API_KEYS:-}}
     - CHROMA_HOST=chromadb
     - CHROMA_PORT=8000
-    - AETHERION_REQUIRE_AUTH=${AETHERION_REQUIRE_AUTH:-false}
-    - AETHERION_JWT_SECRET=${AETHERION_JWT_SECRET:-}
-    - AETHERION_OAUTH_PROVIDERS=${AETHERION_OAUTH_PROVIDERS:-}
-    - AETHERION_OAUTH_GOOGLE_CLIENT_ID=${AETHERION_OAUTH_GOOGLE_CLIENT_ID:-}
-    - AETHERION_OAUTH_GOOGLE_CLIENT_SECRET=${AETHERION_OAUTH_GOOGLE_CLIENT_SECRET:-}
-    - AETHERION_AUDIT_PRIVATE_KEY=${AETHERION_AUDIT_PRIVATE_KEY:-/app/audit/audit_private.pem}
+    - ASCH_REQUIRE_AUTH=${ASCH_REQUIRE_AUTH:-${AETHERION_REQUIRE_AUTH:-false}}
+    - ASCH_JWT_SECRET=${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:-}}
+    - ASCH_OAUTH_PROVIDERS=${ASCH_OAUTH_PROVIDERS:-${AETHERION_OAUTH_PROVIDERS:-}}
+    - ASCH_OAUTH_GOOGLE_CLIENT_ID=${ASCH_OAUTH_GOOGLE_CLIENT_ID:-${AETHERION_OAUTH_GOOGLE_CLIENT_ID:-}}
+    - ASCH_OAUTH_GOOGLE_CLIENT_SECRET=${ASCH_OAUTH_GOOGLE_CLIENT_SECRET:-${AETHERION_OAUTH_GOOGLE_CLIENT_SECRET:-}}
+    - ASCH_AUDIT_PRIVATE_KEY=${ASCH_AUDIT_PRIVATE_KEY:-${AETHERION_AUDIT_PRIVATE_KEY:-/app/audit/audit_private.pem}}
     - SANDBOX_NETWORK_MODE=${SANDBOX_NETWORK_MODE:-none}
     - SANDBOX_ALLOWED_DOMAINS=${SANDBOX_ALLOWED_DOMAINS:-}
     - SANDBOX_ALLOWED_CIDRS=${SANDBOX_ALLOWED_CIDRS:-}
@@ -49,19 +49,19 @@ services:
       context: .
       dockerfile: Dockerfile.api
     command: celery -A api.celery_app worker --loglevel=info --concurrency=4
-    container_name: aetherion-celery-worker
+    container_name: asch-celery-worker
     depends_on:
     - redis
     - api
     environment:
     - OLLAMA_HOST=http://ollama:11434
     - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3}
-    - AETHERION_API_KEYS=${AETHERION_API_KEYS:-}
+    - ASCH_API_KEYS=${ASCH_API_KEYS:-${AETHERION_API_KEYS:-}}
     - CHROMA_HOST=chromadb
     - CHROMA_PORT=8000
-    - AETHERION_REQUIRE_AUTH=${AETHERION_REQUIRE_AUTH:-false}
-    - AETHERION_JWT_SECRET=${AETHERION_JWT_SECRET:-}
-    - AETHERION_AUDIT_PRIVATE_KEY=${AETHERION_AUDIT_PRIVATE_KEY:-/app/audit/audit_private.pem}
+    - ASCH_REQUIRE_AUTH=${ASCH_REQUIRE_AUTH:-${AETHERION_REQUIRE_AUTH:-false}}
+    - ASCH_JWT_SECRET=${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:-}}
+    - ASCH_AUDIT_PRIVATE_KEY=${ASCH_AUDIT_PRIVATE_KEY:-${AETHERION_AUDIT_PRIVATE_KEY:-/app/audit/audit_private.pem}}
     - SANDBOX_NETWORK_MODE=${SANDBOX_NETWORK_MODE:-none}
     - SANDBOX_ALLOWED_DOMAINS=${SANDBOX_ALLOWED_DOMAINS:-}
     - SANDBOX_ALLOWED_CIDRS=${SANDBOX_ALLOWED_CIDRS:-}
@@ -78,13 +78,13 @@ services:
     build:
       context: .
       dockerfile: agents/services/Dockerfile.agent
-    container_name: aetherion-chemistagent
+    container_name: asch-chemistagent
     environment:
-    - AETHERION_AGENT=ChemistAgent
+    - ASCH_AGENT=ChemistAgent
     - OLLAMA_HOST=http://ollama:11434
     restart: unless-stopped
   chromadb:
-    container_name: aetherion-chromadb
+    container_name: asch-chromadb
     environment:
     - IS_PERSISTENT=TRUE
     - ANONYMIZED_TELEMETRY=FALSE
@@ -98,14 +98,14 @@ services:
     build:
       context: ./dashboard
       dockerfile: Dockerfile
-    container_name: aetherion-dashboard
+    container_name: asch-dashboard
     depends_on:
     - api
     ports:
     - 3000:80
     restart: unless-stopped
   grafana:
-    container_name: aetherion-grafana
+    container_name: asch-grafana
     depends_on:
     - prometheus
     - loki
@@ -119,7 +119,7 @@ services:
     - ./grafana/provisioning:/etc/grafana/provisioning
   loki:
     command: -config.file=/etc/loki/local-config.yaml
-    container_name: aetherion-loki
+    container_name: asch-loki
     image: grafana/loki:2.9.0
     ports:
     - 3100:3100
@@ -127,7 +127,7 @@ services:
     volumes:
     - loki_data:/loki
   nginx:
-    container_name: aetherion-nginx
+    container_name: asch-nginx
     depends_on:
     - api
     - dashboard
@@ -140,7 +140,7 @@ services:
     - ./nginx.conf:/etc/nginx/nginx.conf:ro
     - ./ssl:/etc/nginx/ssl:ro
   ollama:
-    container_name: aetherion-ollama
+    container_name: asch-ollama
     environment:
     - OLLAMA_KEEP_ALIVE=24h
     image: ollama/ollama:latest
@@ -166,32 +166,32 @@ services:
     build:
       context: .
       dockerfile: agents/services/Dockerfile.agent
-    container_name: aetherion-physicistagent
+    container_name: asch-physicistagent
     environment:
-    - AETHERION_AGENT=PhysicistAgent
+    - ASCH_AGENT=PhysicistAgent
     - OLLAMA_HOST=http://ollama:11434
     restart: unless-stopped
   prometheus:
-    container_name: aetherion-prometheus
+    container_name: asch-prometheus
     image: prom/prometheus:latest
     ports:
     - 9090:9090
     restart: unless-stopped
     volumes:
     - ./prometheus.yml:/etc/prometheus/prometheus.yml
-    - ./aetherion-alerts.yml:/etc/prometheus/aetherion-alerts.yml
+    - ./asch-alerts.yml:/etc/prometheus/asch-alerts.yml
   promtail:
     command: -config.file=/etc/promtail/config.yml
-    container_name: aetherion-promtail
+    container_name: asch-promtail
     depends_on:
     - loki
     image: grafana/promtail:2.9.0
     restart: unless-stopped
     volumes:
-    - ./logs:/var/log/aetherion:ro
+    - ./logs:/var/log/asch:ro
     - ./promtail-config.yml:/etc/promtail/config.yml
   redis:
-    container_name: aetherion-redis
+    container_name: asch-redis
     image: redis:alpine
     ports:
     - 6379:6379

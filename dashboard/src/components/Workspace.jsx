@@ -33,7 +33,6 @@ import {
   Activity,
   LockKeyhole,
 } from "lucide-react";
-import OrbitalCore from "./OrbitalCore";
 import { BrandLockup, ThinkingSignature } from "./BrandMark";
 import WorkspaceWelcome from "./WorkspaceWelcome";
 import AgentConstellation from "./AgentConstellation";
@@ -52,8 +51,8 @@ import {
   makeDemo,
 } from "./WorkspaceParts";
 import "./workspace-premium.css";
-const STORE = "aetherion_conversations_v1",
-  PROFILE = "aetherion_operator_profile";
+const STORE = "asch_conversations_v1",
+  PROFILE = "asch_operator_profile";
 const modes = [
   {
     id: "quick",
@@ -75,7 +74,7 @@ const modes = [
   },
   {
     id: "council",
-    name: "Council",
+    name: "Judge panel",
     icon: ShieldCheck,
     description: "Review through seven perspectives",
   },
@@ -91,8 +90,7 @@ const principles = [
 ];
 export default function Workspace({ onLogout }) {
   const token =
-    localStorage.getItem("aetherion_token") ||
-    sessionStorage.getItem("aetherion_token");
+    localStorage.getItem("asch_token") || sessionStorage.getItem("asch_token");
   return token === "public-demo" ? (
     <DemoWorkspace onLogout={onLogout} />
   ) : (
@@ -119,7 +117,7 @@ function DemoWorkspace({ onLogout }) {
       : [createChat()];
   });
   const [activeId, setActiveId] = useState(() =>
-    read("aetherion_active_chat", null),
+    read("asch_active_chat", null),
   );
   const active =
     conversations.find((c) => c.id === activeId) || conversations[0];
@@ -178,7 +176,7 @@ function DemoWorkspace({ onLogout }) {
       );
   }, [conversations]);
   useEffect(() => {
-    save("aetherion_active_chat", active.id);
+    save("asch_active_chat", active.id);
     setAttachments([]);
     setArtifactId(null);
   }, [active.id]);
@@ -326,7 +324,7 @@ function DemoWorkspace({ onLogout }) {
       active.messages
         .map(
           (m) =>
-            `## ${m.role === "user" ? profile.nickname : "Aetherion"}\n\n${m.content}`,
+            `## ${m.role === "user" ? profile.nickname : "Asch"}\n\n${m.content}`,
         )
         .join("\n\n"),
       `${active.title.replace(/[^a-z0-9]/gi, "-") || "conversation"}.md`,
@@ -396,7 +394,7 @@ function DemoWorkspace({ onLogout }) {
         >
           <Search size={16} /> Search anything <kbd>⌘ K</kbd>
         </button>
-        <div className="aw-nav-label">WORKSPACE</div>
+        <div className="aw-nav-label">Workspace</div>
         <button
           className={`aw-nav ${!panel ? "selected" : ""}`}
           onClick={() => {
@@ -423,7 +421,7 @@ function DemoWorkspace({ onLogout }) {
             setMobileSidebar(false);
           }}
         >
-          <ShieldCheck size={17} /> Council chamber
+          <ShieldCheck size={17} /> Judge panel chamber
         </button>
         <button
           className={`aw-nav ${panel === "constitution" ? "selected" : ""}`}
@@ -435,7 +433,7 @@ function DemoWorkspace({ onLogout }) {
           <LockKeyhole size={17} /> Constitution
         </button>
         <div className="aw-nav-label aw-history-label">
-          RECENT CONVERSATIONS <MoreHorizontal size={15} />
+          Recent conversations <MoreHorizontal size={15} />
         </div>
         <div className="aw-history">
           {filtered
@@ -469,13 +467,9 @@ function DemoWorkspace({ onLogout }) {
         </div>
         <div className="aw-preview-note">
           <span>
-            <i /> DESIGN PREVIEW
+            <i /> Design preview
           </span>
-          <p>
-            A space for ambitious ideas.
-            <br />
-            You direct. We bring it together.
-          </p>
+          <p>The answers here are examples. Install Asch to get real ones.</p>
           <button onClick={() => setModal({ type: "about" })}>
             About this workspace <ArrowUpRight size={14} />
           </button>
@@ -519,7 +513,7 @@ function DemoWorkspace({ onLogout }) {
       <main className="aw-main">
         <p className="aw-sr-only" role="status" aria-live="polite">
           {currentStream
-            ? "Aetherion is composing a preview response."
+            ? "Asch is composing a preview response."
             : active.messages.length
               ? "Response ready. You can edit, copy, retry, or branch."
               : "New conversation ready."}
@@ -570,17 +564,6 @@ function DemoWorkspace({ onLogout }) {
         <div className="aw-scroll" ref={scroll}>
           {!active.messages.length ? (
             <section className="aw-empty">
-              <div className="aw-orbital-stage">
-                <div className="aw-orbit-caption left">
-                  <span>AE / 01</span>
-                  <i /> THE AETHERION SIGNATURE
-                </div>
-                <OrbitalCore />
-                <div className="aw-orbit-caption right">
-                  <span>A SPACE FOR IDEAS</span>
-                  <i /> MADE TO BECOME MORE
-                </div>
-              </div>
               <WorkspaceWelcome
                 nickname={profile.nickname}
                 freeze={Boolean(active.draft?.trim())}
@@ -592,11 +575,11 @@ function DemoWorkspace({ onLogout }) {
                     <i />
                     <i />
                   </span>
-                  Meet your Council <ArrowUpRight size={13} />
+                  Meet your judge panel <ArrowUpRight size={13} />
                 </button>
                 <span />
                 <button onClick={() => openPanel("constitution")}>
-                  <ShieldCheck size={14} /> Governed by design
+                  <ShieldCheck size={14} /> Read the rules
                 </button>
               </div>
             </section>
@@ -716,8 +699,8 @@ function DemoWorkspace({ onLogout }) {
             )}
             <textarea
               ref={composer}
-              aria-label="Message Aetherion"
-              placeholder="An idea, a question, a little ambition…"
+              aria-label="Message Asch"
+              placeholder="Write a message"
               value={draft}
               onChange={(e) =>
                 patchActive((c) => ({ ...c, draft: e.target.value }))
@@ -843,7 +826,7 @@ function DemoWorkspace({ onLogout }) {
                 },
                 {
                   icon: ShieldCheck,
-                  label: "Ask the Council",
+                  label: "Ask the judge panel",
                   mode: "council",
                   prompt:
                     "Review my next product decision from seven different perspectives.",
@@ -951,12 +934,12 @@ function DemoWorkspace({ onLogout }) {
         <aside className="aw-panel">
           <header>
             <div>
-              <span className="aw-kicker">THE INNER WORKINGS</span>
+              <span className="aw-kicker">The inner workings</span>
               <h2>
                 {
                   {
                     activity: "Mission activity",
-                    council: "Council chamber",
+                    council: "Judge panel chamber",
                     artifact: "Artifact studio",
                     constitution: "Constitution",
                   }[panel]
@@ -987,7 +970,7 @@ function DemoWorkspace({ onLogout }) {
                 </div>
                 <AgentConstellation />
                 <div className="aw-section-label">
-                  ACTIVITY <span>LOCAL PREVIEW</span>
+                  Activity <span>Local preview</span>
                 </div>
                 {activity.length ? (
                   activity.map((a, i) => (
@@ -1027,7 +1010,7 @@ function DemoWorkspace({ onLogout }) {
                   className="aw-panel-link"
                   onClick={() => setPanel("council")}
                 >
-                  <ShieldCheck size={16} /> Open Council chamber{" "}
+                  <ShieldCheck size={16} /> Open judge panel chamber{" "}
                   <ArrowUpRight size={14} />
                 </button>
               </>
@@ -1063,7 +1046,7 @@ function DemoWorkspace({ onLogout }) {
                 </div>
                 <div className="aw-section-label">
                   COUNCIL MEMBERS{" "}
-                  <span>{hasCouncil ? "DEMO VOTES" : "STANDING BY"}</span>
+                  <span>{hasCouncil ? "Demo votes" : "Standing by"}</span>
                 </div>
                 {profile.council.map((name, i) => (
                   <div className="aw-judge-row" key={i}>
@@ -1119,7 +1102,7 @@ function DemoWorkspace({ onLogout }) {
                   </div>
                 )}
                 <button className="aw-panel-link" onClick={openProfile}>
-                  <Settings2 size={15} /> Personalize your Council{" "}
+                  <Settings2 size={15} /> Personalize your judge panel{" "}
                   <ArrowUpRight size={14} />
                 </button>
               </>
@@ -1136,7 +1119,7 @@ function DemoWorkspace({ onLogout }) {
                 </div>
                 <div className="aw-constitution-status">
                   <ShieldCheck size={17} /> Design principles{" "}
-                  <span>PREVIEW</span>
+                  <span>Preview</span>
                 </div>
                 {principles.map((p, i) => (
                   <div className="aw-principle" key={p}>
@@ -1195,12 +1178,12 @@ function DemoWorkspace({ onLogout }) {
               search: "Find a conversation.",
               manage: "Conversation settings",
               edit: "Refine the answer.",
-              about: "Aetherion, reimagined.",
+              about: "Asch, reimagined.",
             }[modal.type]
           }
           subtitle={
             modal.type === "profile"
-              ? "Your name. Your Council. Your institution."
+              ? "Your name. Your judge panel. Your institution."
               : modal.type === "about"
                 ? "An interactive design preview of the conversation-first workspace."
                 : ""
@@ -1225,7 +1208,11 @@ function DemoWorkspace({ onLogout }) {
                 <div className="aw-command-actions">
                   {[
                     ["New conversation", Plus, () => newChat()],
-                    ["Council chamber", ShieldCheck, () => setPanel("council")],
+                    [
+                      "Judge panel chamber",
+                      ShieldCheck,
+                      () => setPanel("council"),
+                    ],
                     ["Artifact studio", FileText, () => setPanel("artifact")],
                     ["Personalize workspace", Settings2, () => openProfile()],
                   ].map(([label, Icon, action]) => (
@@ -1290,7 +1277,7 @@ function DemoWorkspace({ onLogout }) {
                   />
                 </label>
               </div>
-              <div className="aw-section-label">YOUR SEVEN COUNCIL MEMBERS</div>
+              <div className="aw-section-label">Your seven judges</div>
               <div className="aw-profile-fields">
                 {profileDraft.council.map((name, i) => (
                   <label key={i}>
@@ -1397,7 +1384,7 @@ function DemoWorkspace({ onLogout }) {
               <p>
                 This workspace combines a responsive orbital sculpture,
                 persistent conversations, an editable artifact studio, and a
-                seven-member Council view.
+                seven-member judge panel view.
               </p>
               <p>
                 <b>Working locally:</b> drafts, search, streaming

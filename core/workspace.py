@@ -54,7 +54,7 @@ DEFAULT_CONSTITUTION = {
             "enabled": True,
             "weight": 1.0,
         },
-        "AetherionPrime": {
+        "AschPrime": {
             "prompt": "Given all perspectives, what is the safest and most reasonable path forward?",
             "enabled": True,
             "weight": 1.0,
@@ -110,7 +110,11 @@ class WorkspaceManager:
         path = self._get_constitution_path(workspace_id)
         if os.path.exists(path):
             with open(path, "r") as f:
-                return json.load(f)
+                constitution = json.load(f)
+            judges = constitution.get("judges", {})
+            if "AetherionPrime" in judges:  # saved before the rename
+                judges.setdefault("AschPrime", judges.pop("AetherionPrime"))
+            return constitution
         return DEFAULT_CONSTITUTION.copy()
 
     def update_constitution(

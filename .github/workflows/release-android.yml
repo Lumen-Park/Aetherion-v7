@@ -18,14 +18,14 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: aetherion-mobile/package-lock.json
+          cache-dependency-path: asch-mobile/package-lock.json
 
       - name: Install dependencies
-        working-directory: aetherion-mobile
+        working-directory: asch-mobile
         run: npm ci
 
       - name: Build Android APK
-        working-directory: aetherion-mobile
+        working-directory: asch-mobile
         run: npx eas-cli build --platform android --profile production --non-interactive --wait
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -33,14 +33,14 @@ jobs:
       - name: Download APK from Expo
         run: |
           # Wait for build to finish and get the URL
-          BUILD_URL=$(cd aetherion-mobile && npx eas-cli build:list --platform android --status finished --limit 1 --json --non-interactive | jq -r '.[0].artifacts.applicationUrl')
+          BUILD_URL=$(cd asch-mobile && npx eas-cli build:list --platform android --status finished --limit 1 --json --non-interactive | jq -r '.[0].artifacts.applicationUrl')
           test -n "$BUILD_URL" && test "$BUILD_URL" != "null"
-          curl -L "$BUILD_URL" -o aetherion-android.apk
+          curl -L "$BUILD_URL" -o asch-android.apk
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: aetherion-android.apk
+          files: asch-android.apk
           draft: false
           prerelease: false
         env:

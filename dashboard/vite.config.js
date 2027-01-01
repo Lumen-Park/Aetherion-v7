@@ -1,8 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+// GitHub Pages serves the demo from a folder named after the repo
+const repo = process.env.GITHUB_REPOSITORY?.split('/')[1];
+
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS ? '/Aetherion-v7/' : '/',
+  base: process.env.GITHUB_ACTIONS && repo ? `/${repo}/` : '/',
   plugins: [react()],
   server: {
     host: '0.0.0.0',
@@ -11,7 +14,8 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://localhost:8000',
-        changeOrigin: true,
+        ws: true,
+        changeOrigin: false, // the server compares Host and Origin
       },
     },
   },

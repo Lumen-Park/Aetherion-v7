@@ -1,5 +1,5 @@
 """
-Aetherion Logger – JSON structured logs for observability.
+Asch Logger – JSON structured logs for observability.
 Includes log rotation to prevent unbounded disk usage.
 """
 
@@ -8,7 +8,7 @@ import os
 import time
 
 
-class AetherionLogger:
+class AschLogger:
     MAX_LOG_SIZE = 10 * 1024 * 1024  # 10 MB
     MAX_LOG_FILES = 10
 
@@ -16,11 +16,11 @@ class AetherionLogger:
         self.log_dir = log_dir
         os.makedirs(log_dir, exist_ok=True)
         self._rotate_if_needed()
-        self.log_file = os.path.join(log_dir, "aetherion.jsonl")
+        self.log_file = os.path.join(log_dir, "asch.jsonl")
         open(self.log_file, "a").close()
 
     def _rotate_if_needed(self):
-        current = os.path.join(self.log_dir, "aetherion.jsonl")
+        current = os.path.join(self.log_dir, "asch.jsonl")
         if not os.path.exists(current):
             return
         size = os.path.getsize(current)
@@ -38,7 +38,7 @@ class AetherionLogger:
         self._cleanup_rotated()
 
     def _cleanup_rotated(self):
-        current = os.path.join(self.log_dir, "aetherion.jsonl")
+        current = os.path.join(self.log_dir, "asch.jsonl")
         for i in range(self.MAX_LOG_FILES + 1, 100):
             path = f"{current}.{i}"
             if os.path.exists(path):

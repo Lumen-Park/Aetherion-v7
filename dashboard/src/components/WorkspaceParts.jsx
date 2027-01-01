@@ -23,7 +23,7 @@ export const defaults = [
   "Constraint",
   "Evaluator",
   "Documentation",
-  "Aetherion Prime",
+  "Asch Prime",
 ];
 export const uid = () => crypto.randomUUID();
 export const read = (key, fallback) => {
@@ -116,7 +116,7 @@ export function Modal({ title, subtitle, onClose, children }) {
       >
         <header>
           <div>
-            <span className="aw-kicker">YOUR WORKSPACE</span>
+            <span className="aw-kicker">Your workspace</span>
             <h2>{title}</h2>
             <p>{subtitle}</p>
           </div>
@@ -135,9 +135,9 @@ export function CouncilCard({ names, onOpen }) {
       <div className="aw-card-heading">
         <span>
           <ShieldCheck size={16} />
-          Council deliberation
+          Judge panel deliberation
         </span>
-        <small>DEMO VERDICT</small>
+        <small>Demo verdict</small>
       </div>
       <div className="aw-vote-avatars">
         {names.map((name, i) => (
@@ -189,8 +189,8 @@ export function Answer({
       </div>
       <div className="aw-answer-body">
         <div className="aw-author">
-          <strong>Aetherion</strong>
-          <span>CHIEF OF STAFF</span>
+          <strong>Asch</strong>
+          <span>Chief of staff</span>
           <small>
             {message.streaming
               ? "Composing…"
@@ -278,7 +278,7 @@ export const makeDemo = (prompt, mode, nickname) => {
     quick: `${intro}\n\nStart by defining one useful outcome and the smallest reversible step that gets you there. Validate that step before expanding the scope.\n\n**Next step:** write down what success looks like, who it serves, and how you will test it.\n\n*Illustrative response: connect the orchestration backend for a real answer.*`,
     standard: `${intro}\n\n## A clear path from idea to outcome\n\n1. **Frame the mission.** Define the user need, constraints, and a measurable outcome.\n2. **Assemble the team.** Assign strategy, implementation, and independent review.\n3. **Build a complete first slice.** Make it usable, testable, and easy to revise.\n4. **Review before release.** Check accessibility, security, and the original success criteria.\n\nI’ve prepared an editable mission brief in the artifact studio.\n\n*Preview only: no agents or external tools have been executed.*`,
     research: `${intro}\n\n## Research plan\n\n- **Define the question:** identify the decision this research should support.\n- **Gather evidence:** prioritize primary sources, record dates, and compare independent findings.\n- **Resolve disagreement:** document competing claims and the strength of each source.\n- **Synthesize:** attach citations to claims and make remaining uncertainty explicit.\n\n### Evidence status\n\nNo sources have been retrieved in this design preview. The research brief is ready to edit; verified citations require a connected research service.`,
-    council: `${intro}\n\n## Recommendation: a bounded pilot\n\nThis sample Council review illustrates approval and dissent together. Six members support a pilot; the Constraint member requests a narrower scope.\n\n**Proposed condition:** agree on a rollback point and human review before expanding the mission.\n\nOpen the Council chamber to inspect each position and record a **local demo decision**.\n\n*These votes are illustrative. No live Council has reviewed this request.*`,
+    council: `${intro}\n\n## Recommendation: a bounded pilot\n\nThis sample judge panel review illustrates approval and dissent together. Six members support a pilot; the Constraint member requests a narrower scope.\n\n**Proposed condition:** agree on a rollback point and human review before expanding the mission.\n\nOpen the judge panel chamber to inspect each position and record a **local demo decision**.\n\n*These votes are illustrative. No live judge panel has reviewed this request.*`,
   }[mode];
   return {
     content,

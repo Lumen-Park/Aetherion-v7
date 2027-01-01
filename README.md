@@ -1,16 +1,18 @@
-# Aetherion v7
+![Asch: Consensus non veritas](doc/images/brand/asch-banner-github-social-preview.png)
 
-[![CI](https://github.com/Lumen-Park/Aetherion-v7/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/Lumen-Park/Aetherion-v7/actions/workflows/main.yml)
+# Asch v7
+
+[![CI](https://github.com/Lumen-Park/Asch/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/Lumen-Park/Asch/actions/workflows/main.yml)
 
 A bunch of AI agents that work together on your own computer, using
 [Ollama](https://ollama.com). You give it a goal, it picks some of its 74
-"specialist" agents, they research it and write code, and then a council of
+"specialist" agents, they research it and write code, and then a judge panel of
 7 judges votes on the result. You always get the last word.
 
 The agents are all the same local model with different prompts, so don't treat
 the answers as expert advice. Check them yourself.
 
-![The workspace](artifacts/signature-workspace.png)
+![The judge panel votes on a task](doc/images/task.png)
 
 ## Quick start
 
@@ -18,8 +20,8 @@ You need Python 3.10+, [Node.js](https://nodejs.org) 22+ and
 [Ollama](https://ollama.com/download).
 
 ```bash
-git clone https://github.com/Lumen-Park/Aetherion-v7.git
-cd Aetherion-v7
+git clone https://github.com/Lumen-Park/Asch.git
+cd Asch
 
 python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
@@ -34,7 +36,7 @@ Then open http://127.0.0.1:8000 and click **Continue on this computer**.
 The first start builds the dashboard, so give it a minute. After you change
 something in `dashboard/`, use `python run.py --build`.
 
-**Redis** is only needed for the "Launch task" page. If it's running,
+**Redis** is needed for the Tasks page and the live votes. If it's running,
 `run.py` starts a worker for you. Easiest way to get it:
 
 ```bash
@@ -62,6 +64,50 @@ docker compose exec ollama ollama pull llama3
 Inside Docker the agents' code only gets the syntax check, because the
 containers can't start other containers.
 
+## Desktop app
+
+It's the same dashboard in its own window. Start the server first
+(`python run.py`), then:
+
+```bash
+cd asch-desktop
+npm install
+npm start
+```
+
+`npm run build` makes an installer. If the server runs on another computer, use
+**File > Change server** (press Alt to see the menu).
+
+## Phone app
+
+![Overview, a live vote and a decision on a phone](doc/images/phone.png)
+
+```bash
+python run.py --host 0.0.0.0     # so your phone can reach it
+
+cd asch-mobile
+npm install
+npx expo start
+```
+
+Scan the code with [Expo Go](https://expo.dev/go) and type in your computer's
+address, like `192.168.1.5:8000`. Your phone has to be on the same wifi.
+`0.0.0.0` opens the server to everyone on that wifi, so turn login on first
+(see Settings).
+
+## The Asch Network
+
+![A reviewed research record with an open objection](doc/images/network.png)
+
+A place to do research with other people. Open a room with a question, and
+everyone answers it **before** they see what the others said. Then you write a
+draft together, the seven judges question it, and you publish it. Anyone can
+object. An objection can be answered, but nobody can delete it.
+
+It works for people who log in to the same server. Servers that talk to each
+other, university logins and checked profiles are planned, not built. How it
+works and how to invite people: [doc/network.md](doc/network.md).
+
 ## Using the terminal
 
 ```bash
@@ -84,12 +130,12 @@ Copy `.env.example` to `.env` and change what you need. The main ones:
 |---|---|---|
 | `OLLAMA_MODEL` | `llama3` | which model to use |
 | `OLLAMA_HOST` | `http://localhost:11434` | where Ollama runs |
-| `AETHERION_REQUIRE_AUTH` | `false` | turn login on |
-| `AETHERION_TEST_MODE` | `false` | `true` gives fake answers, keep it off |
+| `ASCH_REQUIRE_AUTH` | `false` | turn login on |
+| `ASCH_TEST_MODE` | `false` | `true` gives fake answers, keep it off |
 
 **Careful:** with login off, everyone who can reach the port is an admin.
 That's fine on your own computer. Before you put it on a network, turn login
-on, set `AETHERION_JWT_SECRET` (32+ random characters) and make a key with
+on, set `ASCH_JWT_SECRET` (32+ random characters) and make a key with
 `python scripts/generate_api_key.py`. Never commit your `.env`.
 
 ## How a task goes
@@ -106,15 +152,17 @@ that, and the override gets logged.
 
 | Folder | What's in it |
 |---|---|
-| `agents/` | the agents, the council, and the orchestrator that runs them |
+| `agents/` | the agents, the judge panel, and the orchestrator that runs them |
 | `core/` | talking to Ollama, memory, login, task states |
 | `api/` | FastAPI backend and the Celery worker |
 | `dashboard/` | React website |
 | `institution/` | the agent catalog |
+| `network/` | people, rooms and research records |
 | `utils/` | Docker sandbox, logs, secrets |
 | `tests/` | tests |
 | `doc/` | more docs |
-| `aetherion-desktop/`, `aetherion-mobile/` | early desktop and phone apps |
+| `asch-desktop/` | desktop app (Electron) |
+| `asch-mobile/` | phone app (Expo) |
 
 ## Tests
 
@@ -123,7 +171,7 @@ pip install -r requirements-dev.txt
 pytest -n auto -m "not integration"     # fast, needs nothing else
 pytest -m integration                   # needs Docker
 
-cd dashboard && npm ci && npm test
+cd dashboard && npm ci && npm test      # same for the desktop and phone app
 ```
 
 No model on your computer? Run `python tests/fake_ollama.py` in one terminal
@@ -132,11 +180,11 @@ canned answers.
 
 ## Not finished yet
 
-- The chart, activity list and pipeline rings on the Overview page show sample
-  data (they're labelled).
-- "Live Deliberation" on the Council page connects, but doesn't show votes yet.
-- The constitution and catalog pages save your changes, but queued tasks don't
-  use them yet.
+- The network runs on one server. See the "planned" list in
+  [doc/network.md](doc/network.md).
+- The network, chat and changing the rules only work on the website and in the desktop app,
+  not in the phone app.
+- Task history is kept for 7 days.
 - A task that gets interrupted starts over, it can't continue halfway.
 
 ## Something broken?
@@ -145,19 +193,20 @@ canned answers.
 |---|---|
 | "Ollama is not running" | `ollama serve` |
 | model not found | `ollama pull llama3` |
-| "Launch task" says Redis is missing | start Redis, then restart `run.py` |
+| The Tasks page says Redis is missing | start Redis, then restart `run.py` |
 | "dashboard isn't built" page | install Node.js, then `python run.py --build` |
-| every answer starts with `[MOCK]` | set `AETHERION_TEST_MODE=false` in `.env` |
+| every answer starts with `[MOCK]` | set `ASCH_TEST_MODE=false` in `.env` |
 
 ## More docs
 
 [API](API_REFERENCE.md) · [User guide](doc/user-guide.md) ·
-[Deployment](doc/deployment.md) · [Council reviews](COUNCIL_REVIEW.md) ·
+[Deployment](doc/deployment.md) · [Judge panel reviews](JUDGE_PANEL_REVIEW.md) ·
 [Live workspace](LIVE_WORKSPACE.md) · [Security](SECURITY.md) ·
+[Network](doc/network.md) · [Pictures](doc/brand.md) ·
 [Changelog](doc/changelog.md)
 
 ## License
 
-Aetherion Academic Evaluation License v1.0: free for personal, non-commercial
+Asch Academic Evaluation License v1.0: free for personal, non-commercial
 study and research, no commercial use. Read [LICENSE](LICENSE) for the real
 rules.

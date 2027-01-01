@@ -1,13 +1,13 @@
 # Deployment Guide
 
-Aetherion is distributed as a self‑contained Docker stack and optionally as
+Asch is distributed as a self‑contained Docker stack and optionally as
 Kubernetes manifests. The recommended method for most users is Docker Compose.
 
 ## Docker Compose (One‑Command Deployment)
 
 ```bash
-git clone https://github.com/Lumen-Park/Aetherion-v7.git
-cd Aetherion-v7
+git clone https://github.com/Lumen-Park/Asch.git
+cd Asch
 cp .env.example .env          # review and adjust settings
 docker compose up              # CPU‑only
 docker compose --profile gpu up  # GPU acceleration (NVIDIA only)
@@ -70,12 +70,12 @@ Critical data directories:
 · memory/ – ChromaDB knowledge graph
 · audit/ – tamper‑proof logs
 · workspaces/ – workspace configurations
-· council_archive/ – Council verdicts
+· council_archive/ – judge panel verdicts
 
 Manual backup:
 
 ```bash
-tar -czf backup_$(date +%Y%m%d).tar.gz memory/ audit/ workspaces/ council_archive/
+tar -czf backup_$(date +%Y%m%d).tar.gz memory/ audit/ workspaces/ council_archive/ data/
 ```
 
 Automated backup script:
@@ -95,10 +95,10 @@ Environment Variables
 See .env.example for all configurable options. Critical variables:
 
 Variable Purpose
-AETHERION_REQUIRE_AUTH Enable authentication (true/false)
-AETHERION_JWT_SECRET Secret for signing JWT tokens
+ASCH_REQUIRE_AUTH Enable authentication (true/false)
+ASCH_JWT_SECRET Secret for signing JWT tokens
 SANDBOX_RUNTIME Container runtime (auto, runsc or runc)
 SANDBOX_NETWORK_MODE Network policy (none/allow_list/host)
-AETHERION_MASTER_KEY Master password for secret encryption
+ASCH_MASTER_KEY Master password for secret encryption
 
 

@@ -32,9 +32,12 @@ class Curator:
         Select the best domain experts for a given goal.
         Considers the workspace's enabled/disabled agent list if provided.
         """
+        allowed = self._allowed()
+        if not allowed:
+            return []
         colleges_desc = self._build_colleges_description()
         prompt = f"""
-        You are the Curator of Aetherion, an AI research institution with these colleges:
+        You are the Curator of Asch, an AI research institution with these colleges:
 
         {colleges_desc}
 
@@ -58,27 +61,32 @@ class Curator:
             agent_names = []
 
         # Validate against the registry of existing agents
-        valid_agents = [name for name in agent_names if name in AGENT_REGISTRY]
+        valid_agents = [name for name in agent_names if name in allowed]
 
         # If LLM selection failed or produced no valid agents, use keyword fallback
         if not valid_agents:
             valid_agents = self._keyword_fallback(goal, max_experts)
 
-        # Filter by workspace enabled agents if provided
-        if self.enabled_agents is not None:
-            valid_agents = [
-                name
-                for name in valid_agents
-                if self.enabled_agents.get(name, True)
-            ]
+        # The fallback doesn't know who is switched off
+        valid_agents = [name for name in valid_agents if name in allowed]
+        if not valid_agents:
+            valid_agents = allowed
 
         return valid_agents[:max_experts]
 
+    def _allowed(self) -> List[str]:
+        """Every agent that isn't switched off in this workspace."""
+        enabled = self.enabled_agents or {}
+        return [name for name in AGENT_REGISTRY if enabled.get(name, True)]
+
     def _build_colleges_description(self) -> str:
         """Build a textual description of all available colleges and their agents."""
+        allowed = set(self._allowed())
         lines = []
         for college, agents in COLLEGE_MAPPING.items():
-            lines.append(f"- {college}: {', '.join(agents)}")
+            names = [name for name in agents if name in allowed]
+            if names:
+                lines.append(f"- {college}: {', '.join(names)}")
         return "\n".join(lines)
 
     def _parse_selection(self, text: str) -> List[str]:

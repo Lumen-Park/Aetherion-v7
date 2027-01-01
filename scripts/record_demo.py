@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Demonstrate Aetherion pipeline with Security veto, human override, and invention mode."""
+"""Demonstrate Asch pipeline with Security veto, human override, and invention mode."""
 
 import subprocess
 import sys
@@ -8,7 +8,7 @@ import os
 import json
 
 def run_demo():
-    print("=== AETHERION DEMONSTRATION ===")
+    print("=== ASCH DEMONSTRATION ===")
     print(f"Date: {time.strftime('%Y-%m-%d %H:%M:%S')}")
     print("System clock visible.\n")
 

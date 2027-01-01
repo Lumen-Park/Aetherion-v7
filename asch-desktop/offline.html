@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self'"
+    />
+    <title>Asch</title>
+    <style>
+      :root {
+        --ink: #eaecf0;
+        --table: #0a1628;
+        --muted: #9ba5b5;
+        --deep: #07101e;
+        --field: #07101e;
+        --line: #263a58;
+        --brass: #d9b25f;
+        --no: #ee8a7f;
+        color-scheme: dark;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --ink: #0a1628;
+          --table: #ffffff;
+          --muted: #525d73;
+          --deep: #f4f4f4;
+          --field: #ffffff;
+          --line: #d6d6d6;
+          --brass: #835c0c;
+          --no: #ab3527;
+          color-scheme: light;
+        }
+      }
+      body {
+        display: grid;
+        place-content: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px;
+        box-sizing: border-box;
+        color: var(--ink);
+        background: var(--table);
+        font:
+          16px/1.55 'Segoe UI',
+          system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(440px, 88vw);
+      }
+      h1 {
+        margin: 28px 0 8px;
+        font:
+          32px/1.2 'Palatino Linotype',
+          Palatino,
+          Georgia,
+          serif;
+      }
+      p {
+        margin: 0 0 24px;
+        color: var(--muted);
+      }
+      code {
+        color: var(--ink);
+      }
+      form {
+        display: flex;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      input,
+      button {
+        min-height: 44px;
+        padding: 0 14px;
+        font: inherit;
+        border-radius: 6px;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        color: inherit;
+        background: var(--field);
+        border: 1px solid var(--line);
+      }
+      button {
+        font-weight: 600;
+        color: var(--deep);
+        background: var(--ink);
+        border: 0;
+      }
+      :focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 2px;
+      }
+      #message {
+        min-height: 1.6em;
+        margin-top: 12px;
+        color: var(--no);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <picture>
+        <source
+          srcset="assets/logo-light.png"
+          media="(prefers-color-scheme: light)"
+        />
+        <img src="assets/logo.png" alt="" height="130" />
+      </picture>
+      <h1 id="title">The server isn't running</h1>
+      <p id="help">
+        Start it with <code>python run.py</code> in the Asch folder. This window
+        connects by itself.
+      </p>
+      <label for="address">Server address</label>
+      <form>
+        <input id="address" spellcheck="false" autocomplete="off" />
+        <button>Connect</button>
+      </form>
+      <p id="message" role="alert"></p>
+    </main>
+    <script src="offline.js"></script>
+  </body>
+</html>

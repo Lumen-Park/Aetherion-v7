@@ -1,5 +1,5 @@
 """
-Aetherion Academic Colleges – 70+ domain experts.
+Asch Academic Colleges – 70+ domain experts.
 Lazy-loaded and selected by the Curator.
 """
 
@@ -868,7 +868,7 @@ class ContrarianAgent(CollegeAgent):
     expertise = "Contrarian Thinking (devil's advocate)"
 
     def _build_system_prompt(self) -> str:
-        return """You are the Council's designated contrarian. Challenge consensus and find overlooked flaws."""
+        return """You are the judge panel's designated contrarian. Challenge consensus and find overlooked flaws."""
 
 
 # =============================================================================

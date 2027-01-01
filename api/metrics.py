@@ -1,6 +1,6 @@
 """
-Prometheus metrics instrumentation for Aetherion.
-Tracks task success, council approval, agent latency, and resource usage.
+Prometheus metrics instrumentation for Asch.
+Tracks task success, judge panel approval, agent latency, and resource usage.
 """
 
 from prometheus_client import Counter, Gauge, Histogram, generate_latest, REGISTRY
@@ -13,28 +13,28 @@ router = APIRouter(tags=["Metrics"])
 # Task metrics
 # ---------------------------------------------------------------------------
 task_success_counter = Counter(
-    'aetherion_tasks_total',
+    'asch_tasks_total',
     'Total number of pipeline tasks executed, labelled with verdict',
     ['verdict']
 )
 
 task_duration_seconds = Histogram(
-    'aetherion_task_duration_seconds',
+    'asch_task_duration_seconds',
     'Time taken to complete a complete pipeline task',
     buckets=[1, 5, 10, 30, 60, 120, 300, 600, 1200]
 )
 
 # ---------------------------------------------------------------------------
-# Council metrics
+# Judge panel metrics
 # ---------------------------------------------------------------------------
 council_approval_rate = Gauge(
-    'aetherion_council_approval_rate',
+    'asch_council_approval_rate',
     'Current ratio of APPROVED verdicts to total verdicts'
 )
 
 council_deliberation_seconds = Histogram(
-    'aetherion_council_deliberation_seconds',
-    'Time taken by the Council to deliberate',
+    'asch_council_deliberation_seconds',
+    'Time taken by the judge panel to deliberate',
     buckets=[0.5, 1, 2, 5, 10, 20, 30, 60]
 )
 
@@ -42,7 +42,7 @@ council_deliberation_seconds = Histogram(
 # Agent metrics
 # ---------------------------------------------------------------------------
 agent_latency_seconds = Histogram(
-    'aetherion_agent_latency_seconds',
+    'asch_agent_latency_seconds',
     'Latency of individual agent responses',
     ['agent_name'],
     buckets=[0.1, 0.5, 1, 2, 5, 10, 20, 30]
@@ -52,12 +52,12 @@ agent_latency_seconds = Histogram(
 # Resource metrics
 # ---------------------------------------------------------------------------
 cpu_usage_percent = Gauge(
-    'aetherion_cpu_usage_percent',
+    'asch_cpu_usage_percent',
     'Current CPU usage percentage'
 )
 
 memory_usage_bytes = Gauge(
-    'aetherion_memory_usage_bytes',
+    'asch_memory_usage_bytes',
     'Current memory usage in bytes'
 )
 

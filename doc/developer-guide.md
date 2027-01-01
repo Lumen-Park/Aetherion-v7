@@ -3,8 +3,8 @@
 ## Environment Setup
 
 ```bash
-git clone https://github.com/Lumen-Park/Aetherion-v7.git
-cd Aetherion-v7
+git clone https://github.com/Lumen-Park/Asch.git
+cd Asch
 python -m venv venv
 source venv/bin/activate   # or venv\Scripts\activate on Windows
 pip install -r requirements-dev.txt
@@ -35,7 +35,7 @@ Project Structure
 
 See the Architecture document for the logical structure. Key source directories:
 
-· agents/ – all agent classes, council, orchestrator, curator, pipeline agents, interfaces, and microservice support
+· agents/ – all agent classes, judge panel, orchestrator, curator, pipeline agents, interfaces, and microservice support
 · core/ – protocol, state machine, memory, auth, OAuth, workspace
 · api/ – FastAPI backend, routers, middleware, Celery tasks
 · dashboard/ – React frontend
@@ -71,7 +71,7 @@ Flake8 and Bandit run in CI; rules are relaxed for research code (see .flake8).
 Adding a New Feature
 
 1. Agent: see agents.md
-2. Council Judge: add entry to AetherionCouncil.__init__ and _judge_prompt.
+2. Judge: add entry to JudgePanel.__init__ and _judge_prompt.
 3. API Endpoint: add router in api/routers/, then register in api/main.py.
 4. Dashboard Component: add JSX in dashboard/src/components/ and a route in App.jsx.
 
@@ -79,8 +79,8 @@ Always add tests before merging.
 
 Debugging
 
-· Check Celery worker logs: docker logs aetherion-celery-worker
-· Check API logs: docker logs aetherion-api
+· Check Celery worker logs: docker logs asch-celery-worker
+· Check API logs: docker logs asch-api
 · Structured logs are in logs/ and visible in Grafana (Loki).
 · Prometheus metrics at http://localhost:8000/api/metrics
 
@@ -103,7 +103,7 @@ See CONTRIBUTING.md for guidelines.
 
 # Observability & Monitoring
 
-Aetherion ships with a complete open‑source observability stack, pre‑configured
+Asch ships with a complete open‑source observability stack, pre‑configured
 in `docker-compose.yml`.
 
 ## Metrics (Prometheus)
@@ -112,24 +112,24 @@ All metrics are exposed at `/api/metrics`. The following are available:
 
 | Metric | Type | Description |
 |--------|------|-------------|
-| `aetherion_tasks_total` | Counter | Completed tasks, labelled by verdict |
-| `aetherion_task_duration_seconds` | Histogram | Total pipeline execution time |
-| `aetherion_council_approval_rate` | Gauge | Ratio of APPROVED verdicts |
-| `aetherion_council_deliberation_seconds` | Histogram | Council deliberation time |
-| `aetherion_agent_latency_seconds` | Histogram | Per‑agent response time |
-| `aetherion_cpu_usage_percent` | Gauge | Current CPU usage |
-| `aetherion_memory_usage_bytes` | Gauge | Current memory usage |
+| `asch_tasks_total` | Counter | Completed tasks, labelled by verdict |
+| `asch_task_duration_seconds` | Histogram | Total pipeline execution time |
+| `asch_council_approval_rate` | Gauge | Ratio of APPROVED verdicts |
+| `asch_council_deliberation_seconds` | Histogram | Judge panel deliberation time |
+| `asch_agent_latency_seconds` | Histogram | Per‑agent response time |
+| `asch_cpu_usage_percent` | Gauge | Current CPU usage |
+| `asch_memory_usage_bytes` | Gauge | Current memory usage |
 
 ## Dashboards (Grafana)
 
 Grafana is at `http://localhost:3001` (admin / admin; change immediately in production).
 
-A pre‑built dashboard **“Aetherion – System Overview”** includes:
+A pre‑built dashboard **“Asch – System Overview”** includes:
 - CPU & memory gauges
 - Task throughput (tasks/sec)
-- Council approval rate gauge
+- Judge panel approval rate gauge
 - Agent latency table
-- Council deliberation time
+- Judge panel deliberation time
 
 The dashboard is auto‑provisioned from `grafana/provisioning/dashboards/`.
 
@@ -141,10 +141,10 @@ as the data source).
 
 ## Alerting
 
-Prometheus alerting rules in `aetherion-alerts.yml` trigger on:
+Prometheus alerting rules in `asch-alerts.yml` trigger on:
 - Agent call budget exceeded
 - Task failure rate spike
-- Council approval rate drop below 30%
+- Judge panel approval rate drop below 30%
 - CPU > 80% or memory > 2 GB
 
 Notifications are sent via Slack and email through **Alertmanager** (configured

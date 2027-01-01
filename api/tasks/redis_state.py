@@ -1,5 +1,5 @@
 """
-Keeps task state and council history in Redis.
+Keeps task state and judge panel history in Redis.
 """
 
 import json
@@ -14,14 +14,14 @@ VERDICTS_KEY = "council_verdicts"
 
 
 def record_verdict(verdict: dict):
-    """Remember the last 1000 verdicts for the council page."""
+    """Remember the last 1000 verdicts for the judge panel page."""
     entry = {"verdict": verdict.get("verdict"), "score": verdict.get("score")}
     redis_client.lpush(VERDICTS_KEY, json.dumps(entry))
     redis_client.ltrim(VERDICTS_KEY, 0, 999)
 
 
 def verdict_stats() -> dict:
-    """Totals for the council page. All zeros if nothing ran (or no Redis)."""
+    """Totals for the judge panel page. All zeros if nothing ran (or no Redis)."""
     try:
         history = [
             json.loads(v) for v in redis_client.lrange(VERDICTS_KEY, 0, -1)
@@ -42,7 +42,7 @@ class RedisStateManager:
     """Saves and loads TaskContext to/from Redis."""
 
     PREFIX = "task_state"
-    TTL = 3600  # 1 hour
+    TTL = 7 * 24 * 3600  # a week to decide on a finished task
 
     @classmethod
     def _key(cls, task_id: str) -> str:

@@ -24,7 +24,7 @@ DEFAULT_COUNCIL_NAMES = [
     "Constraint",
     "Evaluator",
     "Documentation",
-    "Aetherion Prime",
+    "Asch Prime",
 ]
 
 
@@ -495,6 +495,8 @@ class ConversationStore:
             council = json.loads(row["council"])
         except (TypeError, json.JSONDecodeError):
             council = DEFAULT_COUNCIL_NAMES.copy()
+        # saved before the rename
+        council = ["Asch Prime" if n == "Aetherion Prime" else n for n in council]
         return {
             "name": row["name"],
             "nickname": row["nickname"],
@@ -510,7 +512,7 @@ class ConversationStore:
             raise ValueError("Name and nickname cannot be blank")
         if any(not item or len(item) > 50 for item in council):
             raise ValueError(
-                "Council member names must be between 1 and 50 characters"
+                "Judge panel member names must be between 1 and 50 characters"
             )
         with self._lock, self.connect() as db:
             db.execute(
@@ -580,7 +582,7 @@ class ConversationStore:
                     owner,
                     conversation_id,
                     message_id,
-                    title.strip() or "Aetherion brief",
+                    title.strip() or "Asch brief",
                     mime_type,
                     content,
                     now,
@@ -599,7 +601,7 @@ class ConversationStore:
                     artifact_id,
                     owner,
                     conversation_id,
-                    title.strip() or "Aetherion brief",
+                    title.strip() or "Asch brief",
                     mime_type,
                     content,
                     now,
@@ -808,7 +810,7 @@ _stores = {}
 
 def get_store():
     path = os.getenv(
-        "AETHERION_CONVERSATIONS_DB", "./data/conversations.sqlite3"
+        "ASCH_CONVERSATIONS_DB", "./data/conversations.sqlite3"
     )
     if path not in _stores:
         _stores[path] = ConversationStore(path)
@@ -835,7 +837,7 @@ def chief_response(request: MessageCreate):
         ],
         "council": [
             "Chief of Staff",
-            "Supreme Council",
+            "Judge panel",
             "Constitution Auditor",
         ],
     }
@@ -1013,7 +1015,7 @@ def update_council_decision(
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     if not result:
-        raise HTTPException(status_code=404, detail="Council verdict not found")
+        raise HTTPException(status_code=404, detail="Judge panel verdict not found")
     return result
 
 

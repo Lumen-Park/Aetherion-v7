@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Restore Aetherion data from a backup tarball.
+Restore Asch data from a backup tarball.
 Usage: python scripts/restore.py <backup_file>
 """
 

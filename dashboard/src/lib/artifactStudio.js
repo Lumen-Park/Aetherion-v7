@@ -80,9 +80,9 @@ export function savedArtifactDraft(currentDraft, submittedDraft, saved) {
 
 export function artifactFilename(title) {
   return `${
-    (title || "aetherion-document")
+    (title || "asch-document")
       .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-")
       .trim()
-      .slice(0, 100) || "aetherion-document"
+      .slice(0, 100) || "asch-document"
   }.md`;
 }
