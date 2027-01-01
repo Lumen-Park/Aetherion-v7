@@ -14,8 +14,9 @@ same 100 again.
 
 The questions are from ARC (https://allenai.org/data/arc). `pick` goes through
 them in random order until the model got 50 right and 50 wrong, so these are
-mistakes it really makes. Both runs judge the same answers at temperature 0:
-the swapped judge is the only change. You can stop and start again any time.
+mistakes it really makes. Both runs judge the same answers at temperature 0,
+but Ollama can still change a few votes between runs. You can stop and start
+again any time. My results are in odd_judge_results/README.md.
 """
 
 import argparse

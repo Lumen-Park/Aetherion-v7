@@ -14,6 +14,8 @@
 - `python run.py` starts the API, dashboard and worker with one command.
 - `tests/fake_ollama.py`, so you can try everything without a model.
 - Tests that run the whole pipeline and the API.
+- A test of whether one judge with another model catches more mistakes. It didn't,
+  see `evaluation/odd_judge_results/`.
 
 ### Changed
 - Aetherion is called Asch now, and the Supreme Council is the judge panel. Your
