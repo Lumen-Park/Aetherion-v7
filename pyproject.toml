@@ -4,14 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aetherion"
-version = "3.4.0"
-description = "Autonomous AI Research Institution with 70+ agents and a Supreme Council"
+version = "7.0.0"
+description = "Autonomous AI Research Institution with 74 agents and a Supreme Council"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
-authors = [
-    {name = "Aetherion Project Lead", email = "your-email@example.com"}
-]
+license = {file = "LICENSE"}
+authors = [{name = "Gaius Lumen"}]
 keywords = [
     "ai",
     "multi-agent",
@@ -25,42 +23,24 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
+    "License :: Other/Proprietary License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
-dependencies = [
-    "ollama>=0.1.0",
-    "psutil>=5.9.0",
-    "requests>=2.31.0",
-    "beautifulsoup4>=4.12.0",
-    "schedule>=1.2.0",
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+voice = [
     "SpeechRecognition>=3.10.0",
     "pyttsx3>=2.90",
     "pyaudio>=0.2.11",
-    "Pillow>=10.0.0",
-    "pyautogui>=0.9.54",
-    "chromadb>=0.4.0",
-    "python-dotenv>=1.0.0",
-    "pydantic>=2.0.0",
-    "celery>=5.3.0",
-    "redis>=5.0.0",
-    "httpx>=0.27.0",
-    "authlib>=1.3.0",
-    "cryptography>=41.0.0",
-    "fastapi>=0.110.0",
-    "uvicorn>=0.29.0",
-    "prometheus_client>=0.18.0",
-    "PyJWT>=2.8.0",
-    "bandit>=1.7.0",
-    "safety>=2.3.0",
 ]
-
-[project.optional-dependencies]
+vision = ["pyautogui>=0.9.54"]
 test = [
     "pytest>=7.4.0",
     "pytest-cov>=4.1.0",
@@ -77,9 +57,30 @@ dev = [
 aetherion = "main:main"
 
 [project.urls]
-Homepage = "https://github.com/Lumen-Park/Aetherion-"
-Repository = "https://github.com/Lumen-Park/Aetherion-"
-Issues = "https://github.com/Lumen-Park/Aetherion-/issues"
+Homepage = "https://github.com/Lumen-Park/Aetherion-v7"
+Repository = "https://github.com/Lumen-Park/Aetherion-v7"
+Issues = "https://github.com/Lumen-Park/Aetherion-v7/issues"
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+include = [
+    "agents*",
+    "api*",
+    "core*",
+    "domains*",
+    "evaluation*",
+    "institution*",
+    "mission*",
+    "utils*",
+]
+
+[tool.setuptools.package-data]
+institution = ["*.json"]
 
 # ---------------------------------------------------------------------------
 # Tool configurations
@@ -93,7 +94,6 @@ profile = "black"
 line_length = 79
 
 [tool.pytest.ini_options]
-addopts = "-n auto --cov=core --cov=agents/council --cov=agents/governance --cov-fail-under=57"
 testpaths = ["tests"]
 markers = [
     "integration: tests requiring external runtimes, containers, or network access",

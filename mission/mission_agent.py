@@ -6,7 +6,7 @@ from typing import Dict, List, Optional
 import requests
 from bs4 import BeautifulSoup
 
-from core.protocol import LLMWrapper
+from core.protocol import LLMWrapper, _extract_json_object
 
 
 class ScoutAgent:
@@ -17,7 +17,7 @@ class ScoutAgent:
         self, query: str, language: str = "python", limit: int = 10
     ) -> List[Dict]:
         url = f"https://api.github.com/search/issues?q={query}+language:{language}+state:open&per_page={limit}"
-        resp = requests.get(url)
+        resp = requests.get(url, timeout=15)
         if resp.status_code == 200:
             return [
                 {
@@ -49,7 +49,9 @@ class FilterAgent:
             prompt = f"Evaluate if this GitHub issue is suitable for an AI to solve:\nTitle: {issue['title']}\nBody: {issue.get('body','')}\nReturn JSON: {{'suitable': bool, 'reason': str}}"
             resp = self.llm.generate(prompt)
             try:
-                if json.loads(resp["content"]).get("suitable"):
+                if json.loads(_extract_json_object(resp["content"])).get(
+                    "suitable"
+                ):
                     filtered.append(issue)
             except:
                 pass
@@ -66,7 +68,11 @@ class SelectorAgent:
         prompt = f"Rank these issues by suitability for an AI agent:\n{json.dumps(issues, indent=2)}\nReturn JSON: {{'selected_index': 0}}"
         resp = self.llm.generate(prompt)
         try:
-            return issues[json.loads(resp["content"]).get("selected_index", 0)]
+            return issues[
+                json.loads(_extract_json_object(resp["content"])).get(
+                    "selected_index", 0
+                )
+            ]
         except:
             return issues[0]
 

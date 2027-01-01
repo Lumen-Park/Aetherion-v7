@@ -166,10 +166,16 @@ def initialize():
 
 
 async def tokens(messages):
-    model = os.getenv("AETHERION_CHAT_MODEL", "")
+    model = os.getenv("AETHERION_CHAT_MODEL") or os.getenv("OLLAMA_MODEL", "")
     if not model:
         raise RuntimeError("Configure AETHERION_CHAT_MODEL and start Ollama to use live answers.")
-    url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+    url = (
+        os.getenv("OLLAMA_BASE_URL")
+        or os.getenv("OLLAMA_HOST")
+        or "http://127.0.0.1:11434"
+    ).rstrip("/")
+    if "://" not in url:
+        url = "http://" + url
     complete = False
     async with httpx.AsyncClient(timeout=httpx.Timeout(60, connect=5)) as client:
         async with client.stream("POST", url + "/api/chat", json={

@@ -13,7 +13,7 @@ The sandbox enforces:
 - `--memory 256m`, `--cpus 0.5`, `--pids‑limit 50`
 - Read‑only root filesystem with `tmpfs` for `/tmp`
 - `--security-opt no-new-privileges:true`, `--cap-drop=ALL`
-- Custom seccomp profile (disabled when gVisor is active)
+- Docker's default seccomp profile
 - User namespace remapping (`--userns=host`)
 
 Before any code reaches the container, a static analyser blocks patterns such as

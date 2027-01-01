@@ -1,73 +1,86 @@
-from starlette.responses import JSONResponse
-import time
 import os
+import time
+
+from starlette.concurrency import run_in_threadpool
+from starlette.responses import JSONResponse
+
+DEFAULT_LIMIT = 120
 
 
 class RateLimiter:
     """
-    Redis-backed distributed rate limiter.
-    Works correctly across multiple Uvicorn workers.
-    Falls back to in-memory if Redis is unavailable.
+    Limits /api requests per IP. Uses Redis so every worker shares the same
+    count, and falls back to memory (per worker) when Redis isn't there.
+
+    Static files and health checks are not counted, otherwise just opening
+    the dashboard eats half of the limit.
     """
 
-    def __init__(self, app, requests_per_minute: int = 30):
+    def __init__(self, app, requests_per_minute: int = None):
         self.app = app
-        self.requests_per_minute = requests_per_minute
+        self.requests_per_minute = requests_per_minute or int(
+            os.getenv("RATE_LIMIT_REQUESTS_PER_MINUTE", DEFAULT_LIMIT)
+        )
         self.window = 60  # seconds
-        self._redis = None
-        self._in_memory_fallback = {}
-        self._init_redis()
+        self._memory = {}
+        self._redis = self._connect()
 
-    def _init_redis(self):
+    def _connect(self):
         try:
             import redis
-            redis_url = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
-            self._redis = redis.from_url(redis_url, socket_connect_timeout=1)
-            self._redis.ping()
+
+            url = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
+            client = redis.from_url(
+                url, socket_connect_timeout=1, socket_timeout=1
+            )
+            client.ping()
+            return client
         except Exception:
-            self._redis = None
+            return None
 
     async def __call__(self, scope, receive, send):
-        # Bypass rate limiting in test mode
-        if os.getenv("AETHERION_TEST_MODE") == "true":
+        if (
+            scope["type"] != "http"
+            or not scope["path"].startswith("/api/")
+            or os.getenv("AETHERION_TEST_MODE") == "true"
+        ):
             await self.app(scope, receive, send)
             return
 
-        if scope["type"] != "http":
+        ip = scope["client"][0] if scope.get("client") else "unknown"
+        if await run_in_threadpool(self._allow, ip):
             await self.app(scope, receive, send)
             return
 
-        client_ip = scope["client"][0] if scope.get("client") else "unknown"
+        response = JSONResponse(
+            {"detail": "Rate limit exceeded. Try again in a minute."},
+            status_code=429,
+            headers={"Retry-After": str(self.window)},
+        )
+        await response(scope, receive, send)
+
+    def _allow(self, ip: str) -> bool:
         now = time.time()
-        key = f"rate_limit:{client_ip}"
-
         if self._redis:
             try:
-                self._redis.zremrangebyscore(key, 0, now - self.window)
-                count = self._redis.zcard(key)
-                if count >= self.requests_per_minute:
-                    response = JSONResponse(
-                        {"detail": "Rate limit exceeded. Try again later."},
-                        status_code=429,
-                    )
-                    await response(scope, receive, send)
-                    return
-                self._redis.zadd(key, {f"{now}:{os.urandom(8).hex()}": now})
-                self._redis.expire(key, self.window)
+                return self._allow_redis(ip, now)
             except Exception:
-                self._handle_in_memory_fallback(client_ip, now)
-        else:
-            self._handle_in_memory_fallback(client_ip, now)
+                pass  # Redis died, memory is better than nothing
+        return self._allow_memory(ip, now)
 
-        await self.app(scope, receive, send)
+    def _allow_redis(self, ip: str, now: float) -> bool:
+        key = f"rate_limit:{ip}"
+        self._redis.zremrangebyscore(key, 0, now - self.window)
+        if self._redis.zcard(key) >= self.requests_per_minute:
+            return False
+        self._redis.zadd(key, {f"{now}:{os.urandom(8).hex()}": now})
+        self._redis.expire(key, self.window)
+        return True
 
-    def _handle_in_memory_fallback(self, client_ip, now):
-        """In-memory fallback — per-worker only."""
-        if client_ip not in self._in_memory_fallback:
-            self._in_memory_fallback[client_ip] = []
-        self._in_memory_fallback[client_ip] = [
-            t for t in self._in_memory_fallback[client_ip] if now - t < self.window
-        ]
-        if len(self._in_memory_fallback[client_ip]) >= self.requests_per_minute:
-            raise Exception("rate_limited")
-        self._in_memory_fallback[client_ip].append(now)
+    def _allow_memory(self, ip: str, now: float) -> bool:
+        recent = [t for t in self._memory.get(ip, []) if now - t < self.window]
+        allowed = len(recent) < self.requests_per_minute
+        if allowed:
+            recent.append(now)
+        self._memory[ip] = recent
+        return allowed

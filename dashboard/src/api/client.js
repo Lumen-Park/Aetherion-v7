@@ -63,15 +63,29 @@ export const councilAPI = {
 };
 
 // WebSocket for real-time deliberation
+// Returns { close } so the page can really stop it when you leave.
 export const connectDeliberationSocket = (onMessage) => {
+  let ws;
+  let retry;
+  let closed = false;
   const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  const ws = new WebSocket(
-    `${protocol}//${window.location.host}/api/ws/deliberation`,
-  );
-  ws.onmessage = (event) => onMessage(JSON.parse(event.data));
-  ws.onclose = () =>
-    setTimeout(() => connectDeliberationSocket(onMessage), 3000);
-  return ws;
+  const connect = () => {
+    ws = new WebSocket(
+      `${protocol}//${window.location.host}/api/ws/deliberation`,
+    );
+    ws.onmessage = (event) => onMessage(JSON.parse(event.data));
+    ws.onclose = () => {
+      if (!closed) retry = setTimeout(connect, 3000);
+    };
+  };
+  connect();
+  return {
+    close: () => {
+      closed = true;
+      clearTimeout(retry);
+      ws.close();
+    },
+  };
 };
 
 export default apiClient;

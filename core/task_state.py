@@ -31,11 +31,17 @@ class TaskState(Enum):
 
 
 VALID_TRANSITIONS: Dict[TaskState, Set[TaskState]] = {
-    TaskState.QUEUED: {TaskState.REFINING},
+    # invention mode does its own research, so it jumps straight to DEVELOPING
+    TaskState.QUEUED: {TaskState.REFINING, TaskState.DEVELOPING},
     TaskState.REFINING: {TaskState.CURATING},
     TaskState.CURATING: {TaskState.RESEARCHING},
-    TaskState.RESEARCHING: {TaskState.DEVELOPING},
-    TaskState.DEVELOPING: {TaskState.REVIEWING},
+    # research-only tasks have no code, so they go straight to the council
+    TaskState.RESEARCHING: {TaskState.DEVELOPING, TaskState.SANITIZING},
+    TaskState.DEVELOPING: {
+        TaskState.REVIEWING,
+        TaskState.DEVELOPING,  # partner asked for changes, try again
+        TaskState.SANITIZING,  # invention blueprints
+    },
     TaskState.REVIEWING: {TaskState.TESTING, TaskState.DEVELOPING},
     TaskState.TESTING: {TaskState.SANITIZING, TaskState.DEVELOPING},
     TaskState.SANITIZING: {TaskState.FORENSICS},
@@ -56,6 +62,11 @@ VALID_TRANSITIONS: Dict[TaskState, Set[TaskState]] = {
     TaskState.DONE: set(),
 }
 
+# Anything that already started is allowed to fail.
+for _state, _next_states in VALID_TRANSITIONS.items():
+    if _next_states and _state != TaskState.QUEUED:
+        _next_states.add(TaskState.FAILED)
+
 
 @dataclass
 class TaskContext:
@@ -66,6 +77,7 @@ class TaskContext:
     expert_panel: list = field(default_factory=list)
     research_findings: Optional[str] = None
     code_output: Optional[str] = None
+    review_feedback: Optional[str] = None
     test_results: Optional[Dict] = None
     council_verdict: Optional[Dict] = None
     confidence: float = 0.0
@@ -111,6 +123,7 @@ class TaskStateManager:
         self.current_context = TaskContext(
             task_id=task_id, state=TaskState.QUEUED, goal=goal
         )
+        self.state_counter = {}
         return self.current_context
 
     def transition(
@@ -123,11 +136,11 @@ class TaskStateManager:
             self._get_logger().warning(
                 f"Loop detected for state {new_state.name}. Forcing FAILED."
             )
+            context_update = {
+                "error": f"Task is stuck in a loop on {new_state.name}",
+                "error_type": "LoopDetected",
+            }
             new_state = TaskState.FAILED
-            context_update["error"] = (
-                f"Forced FAILED due to loop detection on {new_state.name}"
-            )
-            context_update["loop_detected"] = True
 
         current = self.current_context.state
         if new_state not in VALID_TRANSITIONS[current]:

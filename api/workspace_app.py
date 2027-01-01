@@ -2,6 +2,11 @@
 import asyncio
 import os
 from contextlib import asynccontextmanager
+
+from core.config import load_env
+
+load_env()
+
 from fastapi import FastAPI, HTTPException, Depends
 from api.dependencies import get_current_user
 from fastapi.middleware.cors import CORSMiddleware

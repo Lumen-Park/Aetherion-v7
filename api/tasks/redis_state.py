@@ -1,16 +1,41 @@
 """
-Redis-backed persistence for TaskContext, enabling live task migration.
+Keeps task state and council history in Redis.
 """
 
 import json
-import time
 import redis
 import os
 from typing import Optional
 from core.task_state import TaskContext, TaskState
 
 REDIS_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
-redis_client = redis.from_url(REDIS_URL)
+redis_client = redis.from_url(REDIS_URL, socket_connect_timeout=2)
+VERDICTS_KEY = "council_verdicts"
+
+
+def record_verdict(verdict: dict):
+    """Remember the last 1000 verdicts for the council page."""
+    entry = {"verdict": verdict.get("verdict"), "score": verdict.get("score")}
+    redis_client.lpush(VERDICTS_KEY, json.dumps(entry))
+    redis_client.ltrim(VERDICTS_KEY, 0, 999)
+
+
+def verdict_stats() -> dict:
+    """Totals for the council page. All zeros if nothing ran (or no Redis)."""
+    try:
+        history = [
+            json.loads(v) for v in redis_client.lrange(VERDICTS_KEY, 0, -1)
+        ]
+    except redis.RedisError:
+        history = []
+    total = len(history)
+    approved = sum(1 for v in history if v["verdict"] == "APPROVED")
+    score = sum(v["score"] or 0 for v in history)
+    return {
+        "total": total,
+        "approval_rate": approved / total if total else 0,
+        "avg_score": score / total if total else 0,
+    }
 
 
 class RedisStateManager:

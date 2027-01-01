@@ -24,7 +24,7 @@ class SandboxExecutor:
         allowed_cidrs: Optional[List[str]] = None,
         read_only_root: bool = True,
         user_namespace: bool = True,
-        runtime: str = "runsc",  # "runc" or "runsc"
+        runtime: str = "auto",  # "auto", "runc" or "runsc"
     ):
         self.image = image
         self.timeout = timeout
@@ -41,6 +41,30 @@ class SandboxExecutor:
         self._egress_controller = None
         self._proxy_ip = None
 
+    @staticmethod
+    def _docker_info(template: str) -> Optional[str]:
+        """Ask the Docker daemon something. None means it isn't running."""
+        try:
+            result = subprocess.run(
+                ["docker", "info", "--format", template],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return result.stdout if result.returncode == 0 else None
+
+    def available(self) -> bool:
+        return self._docker_info("{{.ServerVersion}}") is not None
+
+    def _pick_runtime(self) -> str:
+        """gVisor when it's installed, otherwise normal (hardened) Docker."""
+        if self.runtime != "auto":
+            return self.runtime
+        runtimes = self._docker_info("{{json .Runtimes}}") or ""
+        return "runsc" if '"runsc"' in runtimes else "runc"
+
     def run(self, code: str, stdin_data: Optional[str] = None) -> Dict:
         """Execute Python code in a hardened disposable container."""
         with tempfile.NamedTemporaryFile(
@@ -48,12 +72,9 @@ class SandboxExecutor:
         ) as f:
             f.write(code)
             temp_path = f.name
-
-        seccomp_path = os.path.join(
-            os.path.dirname(__file__), "seccomp_profile.json"
-        )
-        if not os.path.exists(seccomp_path):
-            seccomp_path = None
+        # the container user has no special rights, so let it read the file
+        os.chmod(temp_path, 0o644)
+        runtime = self._pick_runtime()
 
         try:
             cmd = [
@@ -61,7 +82,7 @@ class SandboxExecutor:
                 "run",
                 "--rm",
                 "--runtime",
-                self.runtime,
+                runtime,
                 "--memory",
                 self.memory,
                 "--memory-swap",
@@ -84,14 +105,8 @@ class SandboxExecutor:
                     allowed_cidrs=self.allowed_cidrs,
                 )
                 self._proxy_ip = self._egress_controller.start_proxy()
-                # Connect sandbox to the proxy's network namespace
-                cmd.extend(
-                    [
-                        "--network",
-                        f"container:{self._egress_controller.proxy_container_name}",
-                    ]
-                )
-                # Set environment variables for proxy (if code uses requests/urllib)
+                # This network has no internet, the proxy is the only way out
+                cmd.extend(["--network", self._egress_controller.network_name])
                 cmd.extend(["-e", f"HTTP_PROXY=http://{self._proxy_ip}:3128"])
                 cmd.extend(["-e", f"HTTPS_PROXY=http://{self._proxy_ip}:3128"])
             elif self.network_mode == "none":
@@ -110,13 +125,11 @@ class SandboxExecutor:
                 cmd.append("/tmp:rw,noexec,nosuid,size=100M")
 
             if self.user_namespace:
-                # Use keep-id for proper user namespace isolation
-                # --userns=host disables isolation and is a security risk
-                cmd.append("--userns=keep-id")
+                # run as "nobody" instead of root inside the container
+                cmd.extend(["--user", "65534:65534"])
 
-            if seccomp_path and self.runtime != "runsc":
-                cmd.append("--security-opt")
-                cmd.append(f"seccomp={seccomp_path}")
+            # No custom seccomp here on purpose: Docker's default profile is
+            # kept up to date, our old one was blocking Docker itself.
 
             cmd.extend(["-v", f"{temp_path}:/app/script.py:ro"])
             cmd.append(self.image)

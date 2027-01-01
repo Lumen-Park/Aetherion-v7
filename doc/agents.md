@@ -1,4 +1,3 @@
-```markdown
 # Agent Roster & Architecture
 
 Aetherion v3.4 includes **70+ specialised domain-expert agents** across 14 academic colleges. Each agent is a Python class inheriting from `CollegeAgent` and is dynamically selected by the Curator based on the task goal.
@@ -58,7 +57,7 @@ python scripts/generate_agent_services.py >> docker-compose.yml
 Then scale independently:
 
 ```bash
-docker-compose up --scale economistagent=3
+docker compose up --scale economistagent=3
 ```
 
 The orchestrator calls agents via HTTP using the SyncAgentClient or AgentClient.

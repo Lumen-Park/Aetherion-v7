@@ -1,14 +1,13 @@
-```markdown
 # Developer Guide
 
 ## Environment Setup
 
 ```bash
-git clone https://github.com/Lumen-Park/Aetherion-.git
-cd Aetherion-
+git clone https://github.com/Lumen-Park/Aetherion-v7.git
+cd Aetherion-v7
 python -m venv venv
 source venv/bin/activate   # or venv\Scripts\activate on Windows
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
 Running Locally (Development)
@@ -27,7 +26,7 @@ python main.py --mode pipeline "Write a function to check if a number is prime"
 Docker Development
 
 ```bash
-docker-compose up --build   # rebuild images after code changes
+docker compose up --build   # rebuild images after code changes
 ```
 
 For faster iteration, mount the local code into the container (already done via docker-compose.yml volumes for the api service).
@@ -100,13 +99,8 @@ Contributing
 
 See CONTRIBUTING.md for guidelines.
 
-```
-
 ---
 
-## `doc/observability.md`
-
-```markdown
 # Observability & Monitoring
 
 Aetherion ships with a complete open‑source observability stack, pre‑configured
@@ -163,4 +157,3 @@ For orchestration:
 - `/health/ready` – readiness (checks Ollama & ChromaDB)
 
 Used by Kubernetes and Docker Compose health checks.
-```

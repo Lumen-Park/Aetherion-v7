@@ -46,6 +46,13 @@ async def login(request: LoginRequest):
             user=user_info
         )
     
+    # Login is turned off (AETHERION_REQUIRE_AUTH=false): you're the admin.
+    # The token isn't a secret, it just tells the dashboard to let you in.
+    if not auth.auth_enabled:
+        return TokenResponse(
+            access_token="local", role="admin", user={"role": "admin"}
+        )
+
     # API Key login
     if request.api_key:
         auth_info = auth.verify_api_key(request.api_key)
@@ -65,7 +72,10 @@ async def login(request: LoginRequest):
 @router.get("/providers")
 async def list_providers():
     oauth = OAuthManager()
-    return {"providers": list(oauth.providers.keys())}
+    return {
+        "providers": list(oauth.providers.keys()),
+        "auth_required": AuthManager().auth_enabled,
+    }
 
 
 @router.post("/identity/exchange", response_model=TokenResponse)

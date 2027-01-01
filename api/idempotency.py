@@ -9,7 +9,7 @@ import redis
 import os
 
 REDIS_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
-redis_client = redis.from_url(REDIS_URL)
+redis_client = redis.from_url(REDIS_URL, socket_connect_timeout=2)
 
 IDEMPOTENCY_PREFIX = "idempotency"
 DEFAULT_TTL_SECONDS = 86400  # 24 hours

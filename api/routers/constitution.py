@@ -1,49 +1,32 @@
 """
-Constitution management endpoints for enterprise customization.
+/api/constitution – same handlers as /api/council, this is the address the
+dashboard's constitution editor uses.
 """
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
-from typing import Dict, Any
-from core.workspace import WorkspaceManager
-from api.dependencies import get_current_user, require_role
+from fastapi import APIRouter, Depends
+
+from api.dependencies import get_current_user
+from api.routers import council
+from core.workspace import DEFAULT_CONSTITUTION
 
 router = APIRouter(prefix="/constitution", tags=["Constitution"])
 
-# Global workspace manager instance (should be injected in production)
-workspace_manager = WorkspaceManager()
+
+@router.get("/defaults")
+def default_constitution(user: dict = Depends(get_current_user)):
+    """What you get back when you press "reset to default"."""
+    return {"constitution": DEFAULT_CONSTITUTION}
 
 
-class ConstitutionUpdate(BaseModel):
-    judges: Dict[str, Dict[str, Any]]
-    thresholds: Dict[str, float]
-
-
-@router.get("/{workspace_id}")
-async def get_constitution(
-    workspace_id: str,
-    user: dict = Depends(require_role("admin")),
-):
-    """Retrieve the current constitution for a workspace."""
-    try:
-        constitution = workspace_manager.get_constitution(workspace_id)
-        return {"workspace_id": workspace_id, "constitution": constitution}
-    except Exception as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
-
-@router.put("/{workspace_id}")
-async def update_constitution(
-    workspace_id: str,
-    update: ConstitutionUpdate,
-    user: dict = Depends(require_role("admin")),
-):
-    """Update the constitution for a workspace."""
-    constitution = {
-        "judges": update.judges,
-        "thresholds": update.thresholds,
-    }
-    success = workspace_manager.update_constitution(workspace_id, constitution)
-    if not success:
-        raise HTTPException(status_code=404, detail="Workspace not found")
-    return {"status": "updated", "workspace_id": workspace_id}
+router.add_api_route(
+    "/preview", council.preview_constitution, methods=["POST"]
+)
+router.add_api_route(
+    "/{workspace_id}", council.get_constitution, methods=["GET"]
+)
+router.add_api_route(
+    "/{workspace_id}", council.update_constitution, methods=["PUT"]
+)
+router.add_api_route(
+    "/{workspace_id}/audit", council.get_audit_log, methods=["GET"]
+)

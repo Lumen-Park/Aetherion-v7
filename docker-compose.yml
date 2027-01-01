@@ -19,10 +19,12 @@ services:
         condition: service_started
     environment:
     - OLLAMA_HOST=http://ollama:11434
+    - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3}
+    - AETHERION_API_KEYS=${AETHERION_API_KEYS:-}
     - CHROMA_HOST=chromadb
     - CHROMA_PORT=8000
     - AETHERION_REQUIRE_AUTH=${AETHERION_REQUIRE_AUTH:-false}
-    - AETHERION_JWT_SECRET=${AETHERION_JWT_SECRET:-change-me-in-production}
+    - AETHERION_JWT_SECRET=${AETHERION_JWT_SECRET:-}
     - AETHERION_OAUTH_PROVIDERS=${AETHERION_OAUTH_PROVIDERS:-}
     - AETHERION_OAUTH_GOOGLE_CLIENT_ID=${AETHERION_OAUTH_GOOGLE_CLIENT_ID:-}
     - AETHERION_OAUTH_GOOGLE_CLIENT_SECRET=${AETHERION_OAUTH_GOOGLE_CLIENT_SECRET:-}
@@ -30,7 +32,7 @@ services:
     - SANDBOX_NETWORK_MODE=${SANDBOX_NETWORK_MODE:-none}
     - SANDBOX_ALLOWED_DOMAINS=${SANDBOX_ALLOWED_DOMAINS:-}
     - SANDBOX_ALLOWED_CIDRS=${SANDBOX_ALLOWED_CIDRS:-}
-    - SANDBOX_RUNTIME=${SANDBOX_RUNTIME:-runsc}
+    - SANDBOX_RUNTIME=${SANDBOX_RUNTIME:-auto}
     - CELERY_BROKER_URL=redis://redis:6379/0
     - CELERY_RESULT_BACKEND=redis://redis:6379/1
     ports:
@@ -41,6 +43,7 @@ services:
     - ./logs:/app/logs
     - ./reports:/app/reports
     - ./audit:/app/audit
+    - ./data:/app/data
   celery-worker:
     build:
       context: .
@@ -52,15 +55,17 @@ services:
     - api
     environment:
     - OLLAMA_HOST=http://ollama:11434
+    - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3}
+    - AETHERION_API_KEYS=${AETHERION_API_KEYS:-}
     - CHROMA_HOST=chromadb
     - CHROMA_PORT=8000
     - AETHERION_REQUIRE_AUTH=${AETHERION_REQUIRE_AUTH:-false}
-    - AETHERION_JWT_SECRET=${AETHERION_JWT_SECRET:-change-me-in-production}
+    - AETHERION_JWT_SECRET=${AETHERION_JWT_SECRET:-}
     - AETHERION_AUDIT_PRIVATE_KEY=${AETHERION_AUDIT_PRIVATE_KEY:-/app/audit/audit_private.pem}
     - SANDBOX_NETWORK_MODE=${SANDBOX_NETWORK_MODE:-none}
     - SANDBOX_ALLOWED_DOMAINS=${SANDBOX_ALLOWED_DOMAINS:-}
     - SANDBOX_ALLOWED_CIDRS=${SANDBOX_ALLOWED_CIDRS:-}
-    - SANDBOX_RUNTIME=${SANDBOX_RUNTIME:-runsc}
+    - SANDBOX_RUNTIME=${SANDBOX_RUNTIME:-auto}
     - CELERY_BROKER_URL=redis://redis:6379/0
     - CELERY_RESULT_BACKEND=redis://redis:6379/1
     restart: unless-stopped
@@ -75,8 +80,8 @@ services:
       dockerfile: agents/services/Dockerfile.agent
     container_name: aetherion-chemistagent
     environment:
-    - AETHERION_AGENT=PharmacologistAgent
-    - OLLAMA_HOST=ollama:11434
+    - AETHERION_AGENT=ChemistAgent
+    - OLLAMA_HOST=http://ollama:11434
     restart: unless-stopped
   chromadb:
     container_name: aetherion-chromadb
@@ -163,8 +168,8 @@ services:
       dockerfile: agents/services/Dockerfile.agent
     container_name: aetherion-physicistagent
     environment:
-    - AETHERION_AGENT=TheoreticalPhysicsAgent
-    - OLLAMA_HOST=ollama:11434
+    - AETHERION_AGENT=PhysicistAgent
+    - OLLAMA_HOST=http://ollama:11434
     restart: unless-stopped
   prometheus:
     container_name: aetherion-prometheus
@@ -191,7 +196,6 @@ services:
     ports:
     - 6379:6379
     restart: unless-stopped
-version: '3.8'
 volumes:
   chroma_data: null
   loki_data: null

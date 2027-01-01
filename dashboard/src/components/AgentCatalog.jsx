@@ -17,7 +17,7 @@ function AgentCatalog() {
     const updated = agents.map(a => a.name === name ? { ...a, enabled } : a);
     setAgents(updated);
     const payload = Object.fromEntries(updated.map(a => [a.name, a.enabled]));
-    await apiClient.put(`/agent-catalog/${workspaceId}`, { agents: updated });
+    await apiClient.put(`/agent-catalog/${workspaceId}`, { agents: payload });
   };
 
   const colleges = ['All', ...new Set(agents.map(a => a.college))];

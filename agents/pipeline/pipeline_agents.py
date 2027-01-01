@@ -10,6 +10,20 @@ from typing import Any, Dict, List
 from core.protocol import LLMWrapper
 
 
+def _read_json(text: str, defaults: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Read the JSON from a model's answer. Small models often forget a field or
+    write plain text, so anything missing comes from the defaults.
+    """
+    match = re.search(r"\{.*\}", text, re.DOTALL)
+    try:
+        data = json.loads(match.group()) if match else {}
+    except json.JSONDecodeError:
+        data = {}
+    found = {k: v for k, v in data.items() if v is not None}
+    return {**defaults, **found}
+
+
 class GoalRefiner:
     def __init__(self):
         self.llm = LLMWrapper()
@@ -21,18 +35,11 @@ class GoalRefiner:
             f"Return JSON with refined_goal, subtasks, success_criteria."
         )
         response = self.llm.generate(prompt)
-        try:
-            data = json.loads(self._extract_json(response["content"]))
-            return {
-                "content": data.get("refined_goal", goal),
-                "confidence": response["confidence"],
-            }
-        except Exception:
-            return {"content": goal, "confidence": 0.5}
-
-    def _extract_json(self, text: str) -> str:
-        match = re.search(r"\{.*\}", text, re.DOTALL)
-        return match.group() if match else "{}"
+        data = _read_json(response["content"], {"refined_goal": goal})
+        return {
+            "content": str(data["refined_goal"]),
+            "confidence": response["confidence"],
+        }
 
 
 class Researcher:
@@ -95,14 +102,8 @@ class Partner:
             f"Return JSON: requires_changes (bool), feedback (string), score (0-10)."
         )
         response = self.llm.generate(prompt, system=system)
-        try:
-            return json.loads(self._extract_json(response["content"]))
-        except Exception:
-            return {"requires_changes": False, "feedback": "", "score": 7.0}
-
-    def _extract_json(self, text: str) -> str:
-        match = re.search(r"\{.*\}", text, re.DOTALL)
-        return match.group() if match else "{}"
+        defaults = {"requires_changes": False, "feedback": "", "score": 7.0}
+        return _read_json(response["content"], defaults)
 
 
 class Tester:
@@ -116,14 +117,8 @@ class Tester:
             f"Return JSON: passed (bool), issues (string), edge_cases (list)."
         )
         response = self.llm.generate(prompt, system=system)
-        try:
-            return json.loads(self._extract_json(response["content"]))
-        except Exception:
-            return {"passed": True, "issues": "", "edge_cases": []}
-
-    def _extract_json(self, text: str) -> str:
-        match = re.search(r"\{.*\}", text, re.DOTALL)
-        return match.group() if match else "{}"
+        defaults = {"passed": True, "issues": "", "edge_cases": []}
+        return _read_json(response["content"], defaults)
 
 
 class Debugger:
@@ -138,17 +133,8 @@ class Debugger:
             f"Return JSON: content (fixed code), analysis (explanation)."
         )
         response = self.llm.generate(prompt, system=system)
-        try:
-            return json.loads(self._extract_json(response["content"]))
-        except Exception:
-            return {
-                "content": code,
-                "analysis": "Parse error, returning original.",
-            }
-
-    def _extract_json(self, text: str) -> str:
-        match = re.search(r"\{.*\}", text, re.DOTALL)
-        return match.group() if match else "{}"
+        defaults = {"content": code, "analysis": "No usable fix returned."}
+        return _read_json(response["content"], defaults)
 
 
 class Reporter:

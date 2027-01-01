@@ -76,7 +76,7 @@ function Constitution() {
   };
 
   const resetToDefault = async () => {
-    const defaultRes = await apiClient.get('/constitution/default');
+    const defaultRes = await apiClient.get('/constitution/defaults');
     setConstitution(defaultRes.data.constitution);
   };
 

@@ -74,7 +74,7 @@ class MetaOrchestrator:
             network_mode=network_mode,
             allowed_domains=allowed_domains,
             allowed_cidrs=allowed_cidrs,
-            runtime=os.getenv("SANDBOX_RUNTIME", "runsc"),
+            runtime=os.getenv("SANDBOX_RUNTIME", "auto"),
         )
 
         self.auth_manager = AuthManager()
@@ -147,6 +147,21 @@ class MetaOrchestrator:
         return self._curator
 
     # ------------------------------------------------------------------
+    # State
+    # ------------------------------------------------------------------
+    def _transition(
+        self, new_state: TaskState, context_update: Dict[str, Any]
+    ) -> TaskContext:
+        """
+        Move the task forward. transition() returns a *new* context, so we
+        have to keep it or every later step sees the empty starting one.
+        """
+        self.current_context = self.state_manager.transition(
+            new_state, context_update
+        )
+        return self.current_context
+
+    # ------------------------------------------------------------------
     # Budget and cognitive load
     # ------------------------------------------------------------------
     def _check_budget(self) -> None:
@@ -174,8 +189,10 @@ class MetaOrchestrator:
             or mem > self.config.memory_threshold
         )
 
-    def _wait_for_resources(self) -> None:
-        while self._check_cognitive_load():
+    def _wait_for_resources(self, max_wait: float = 30.0) -> None:
+        """Let a busy machine cool down, but never wait forever."""
+        give_up_at = time.time() + max_wait
+        while time.time() < give_up_at and self._check_cognitive_load():
             self.logger.info(
                 "Cognitive load high, pausing...",
                 cpu=psutil.cpu_percent(),
@@ -186,6 +203,13 @@ class MetaOrchestrator:
     # ------------------------------------------------------------------
     # Intent classification
     # ------------------------------------------------------------------
+    def _resolve_mode(self, mode: Optional[str], goal: str) -> PipelineMode:
+        """Turn the mode names used by the CLI and dashboard into a pipeline."""
+        if mode in (None, "", "pipeline"):
+            return self._classify_intent(goal)
+        aliases = {"invent": "invention", "lab": "research"}
+        return PipelineMode(aliases.get(mode, mode))
+
     def _classify_intent(self, goal: str) -> PipelineMode:
         goal_lower = goal.lower()
         invention_kw = [
@@ -240,6 +264,7 @@ class MetaOrchestrator:
         goal: str,
         mode: Optional[str] = None,
         auth_token: Optional[str] = None,
+        task_id: Optional[str] = None,
     ) -> TaskContext:
         # Lazy import to avoid module load failure when fastapi is not installed
         from api.metrics import (
@@ -261,18 +286,22 @@ class MetaOrchestrator:
         self.start_time = start_time
         self.call_count = 0
 
-        task_id = f"task_{int(start_time)}"
+        task_id = task_id or f"task_{int(start_time)}"
         self.current_context = self.state_manager.start_task(task_id, goal)
 
         self.logger.info("Task started", task_id=task_id, goal=goal, mode=mode)
 
         try:
-            pipeline_mode = (
-                PipelineMode(mode) if mode else self._classify_intent(goal)
-            )
+            pipeline_mode = self._resolve_mode(mode, goal)
             self.logger.info(
                 "Pipeline mode selected", mode=pipeline_mode.value
             )
+
+            if not self.llm.available:
+                raise RuntimeError(
+                    f"Ollama is not running at {self.llm.host}. "
+                    "Start it with: ollama serve"
+                )
 
             if pipeline_mode == PipelineMode.INVENTION:
                 ctx = self._execute_invention_pipeline()
@@ -289,7 +318,7 @@ class MetaOrchestrator:
 
         except BudgetExceededError as e:
             self.logger.error("Budget exceeded", error=str(e))
-            ctx = self.state_manager.transition(
+            ctx = self._transition(
                 TaskState.FAILED,
                 {"error": str(e), "error_type": "BudgetExceeded"},
             )
@@ -301,18 +330,21 @@ class MetaOrchestrator:
             )
             task_success_counter.labels(verdict="EXCEPTION").inc()
             try:
-                ctx = self.state_manager.transition(
+                ctx = self._transition(
                     TaskState.FAILED,
                     {"error": str(e), "error_type": type(e).__name__},
                 )
                 return ctx
             except ValueError:
-                return TaskContext(
+                # task never got started, so there is no state to move from
+                self.current_context = TaskContext(
                     task_id=self.current_context.task_id,
                     state=TaskState.FAILED,
                     goal=self.current_context.goal,
                     error=str(e),
+                    error_type=type(e).__name__,
                 )
+                return self.current_context
         finally:
             task_duration_seconds.observe(time.time() - start_time)
             cpu_usage_percent.set(psutil.cpu_percent(interval=0.1))
@@ -331,7 +363,7 @@ class MetaOrchestrator:
         if mode != PipelineMode.CODE_ONLY:
             ctx = self._research()
         else:
-            ctx = self.state_manager.transition(
+            ctx = self._transition(
                 TaskState.RESEARCHING,
                 {
                     "research_findings": "[SKIPPED - CODE_ONLY mode]",
@@ -343,7 +375,7 @@ class MetaOrchestrator:
             ctx = self._develop_and_test()
 
         ctx = self._council_review()
-        ctx = self.state_manager.transition(TaskState.HUMAN_REVIEW, {})
+        ctx = self._transition(TaskState.HUMAN_REVIEW, {})
 
         return ctx
 
@@ -351,7 +383,7 @@ class MetaOrchestrator:
         self._check_budget()
         agents = self._get_pipeline_agents()
         refined = agents["goal_refiner"].refine(self.current_context.goal)
-        return self.state_manager.transition(
+        return self._transition(
             TaskState.REFINING,
             {
                 "refined_goal": refined["content"],
@@ -363,11 +395,17 @@ class MetaOrchestrator:
         self._check_budget()
         curator = self._get_curator()
         goal = self.current_context.refined_goal or self.current_context.goal
-        past_context = self.knowledge_graph.get_relevant_context(goal)
+        past_context = self._recall(goal)
         experts = curator.select_experts(goal, max_experts=5)
-        return self.state_manager.transition(
-            TaskState.CURATING, {"expert_panel": experts}
-        )
+        return self._transition(TaskState.CURATING, {"expert_panel": experts})
+
+    def _recall(self, goal: str) -> str:
+        """Old results that might help. Memory is nice to have, not a must."""
+        try:
+            return self.knowledge_graph.get_relevant_context(goal)
+        except Exception as e:
+            self.logger.warning("Memory lookup failed", error=str(e))
+            return ""
 
     def _research(self) -> TaskContext:
         self._check_budget()
@@ -382,14 +420,14 @@ class MetaOrchestrator:
         for expert_name in self.current_context.expert_panel:
             agent = get_agent(expert_name)
             if agent:
-                expert_findings[expert_name] = agent.analyze(goal)
+                expert_findings[expert_name] = agent.try_analyze(goal)
 
         primary = researcher.execute(goal)
         synthesis = synthesizer.synthesize(
             primary["content"], expert_findings, goal
         )
 
-        return self.state_manager.transition(
+        return self._transition(
             TaskState.RESEARCHING,
             {
                 "research_findings": synthesis["content"],
@@ -415,7 +453,7 @@ class MetaOrchestrator:
             code_result = developer.write_code(
                 research, goal, strategy_hint=f"attempt_{retry_count + 1}"
             )
-            ctx = self.state_manager.transition(
+            ctx = self._transition(
                 TaskState.DEVELOPING, {"code_output": code_result["content"]}
             )
 
@@ -427,12 +465,12 @@ class MetaOrchestrator:
                 retry_count += 1
                 continue
 
-            ctx = self.state_manager.transition(
+            ctx = self._transition(
                 TaskState.REVIEWING, {"review_feedback": review["feedback"]}
             )
 
             test_result = self._run_tests(code_result["content"])
-            ctx = self.state_manager.transition(
+            ctx = self._transition(
                 TaskState.TESTING, {"test_results": test_result}
             )
 
@@ -460,17 +498,25 @@ class MetaOrchestrator:
         tester = agents["tester"]
         analysis = tester.analyze(code)
 
-        if self._is_safe_for_sandbox(code):
+        try:
+            compile(code, "<generated>", "exec")
+        except (SyntaxError, ValueError) as e:
+            return {"passed": False, "errors": str(e), "executed": False}
+
+        if self._is_safe_for_sandbox(code) and self.sandbox.available():
             sandbox_result = self.sandbox.run(code)
             return {
+                "executed": True,
                 "passed": sandbox_result["passed"],
                 "errors": sandbox_result["stderr"],
                 "issues": analysis.get("issues", ""),
                 "edge_cases": analysis.get("edge_cases", []),
                 "sandbox_output": sandbox_result["stdout"],
             }
+        # No Docker (or risky code): we only *read* the code, we never ran it.
         return {
-            "passed": analysis["passed"],
+            "executed": False,
+            "passed": bool(analysis.get("passed", False)),
             "errors": analysis.get("issues", ""),
             "edge_cases": analysis.get("edge_cases", []),
         }
@@ -510,7 +556,7 @@ class MetaOrchestrator:
 
         ctx = self._run_pre_council_pipeline(output)
         sanitized = ctx.__dict__.get("sanitized_output", output)
-        ctx = self.state_manager.transition(TaskState.EVALUATING, {})
+        ctx = self._transition(TaskState.EVALUATING, {})
 
         weights = {
             judge: self.knowledge_graph.reputation.get_weight(judge)
@@ -522,7 +568,7 @@ class MetaOrchestrator:
             weights=weights,
             constitution=self.workspace_constitution,
         )
-        ctx = self.state_manager.transition(
+        ctx = self._transition(
             TaskState.COUNCIL,
             {
                 "council_verdict": verdict,
@@ -548,19 +594,19 @@ class MetaOrchestrator:
 
         sanitizer = SanitizerAgent(self.llm)
         sanitized = sanitizer.clean(output)
-        ctx = self.state_manager.transition(
+        ctx = self._transition(
             TaskState.SANITIZING, {"sanitized_output": sanitized}
         )
 
         forensic = ForensicAnalyst(self.llm)
         forensic_report = forensic.analyze(sanitized)
-        ctx = self.state_manager.transition(
+        ctx = self._transition(
             TaskState.FORENSICS, {"forensic_report": forensic_report}
         )
 
         edge_gen = EdgeCaseGenerator(self.llm)
         edge_cases = edge_gen.generate(sanitized)
-        return self.state_manager.transition(
+        return self._transition(
             TaskState.EDGE_CASES, {"edge_cases": edge_cases}
         )
 
@@ -581,7 +627,7 @@ class MetaOrchestrator:
 
     def _store_successful_output(self, ctx: TaskContext) -> None:
         if self.state_manager.should_store_to_memory():
-            key = f"task:{ctx.task_id}:{ctx.refined_goal[:50]}"
+            key = f"task:{ctx.task_id}:{(ctx.refined_goal or ctx.goal)[:50]}"
             value = {
                 "goal": ctx.goal,
                 "refined_goal": ctx.refined_goal,
@@ -592,12 +638,16 @@ class MetaOrchestrator:
                     else None
                 ),
             }
-            self.knowledge_graph.store(
-                key=key,
-                value=value,
-                confidence=ctx.confidence,
-                source="MetaOrchestrator",
-            )
+            try:
+                self.knowledge_graph.store(
+                    key=key,
+                    value=value,
+                    confidence=ctx.confidence,
+                    source="MetaOrchestrator",
+                )
+            except Exception as e:
+                # e.g. offline and the embedding model isn't downloaded yet
+                self.logger.warning("Could not save to memory", error=str(e))
 
     # ------------------------------------------------------------------
     # Invention & mission pipelines
@@ -608,14 +658,14 @@ class MetaOrchestrator:
         pipeline = InventionPipeline()
         latex_path = pipeline.run(self.current_context.goal)
         # Store invention blueprint in code_output field for consistency
-        ctx = self.state_manager.transition(
+        ctx = self._transition(
             TaskState.DEVELOPING,
             {"code_output": f"Invention Blueprint: {latex_path}"},
         )
         # Run through council review
         ctx = self._council_review()
         # Transition to human review
-        ctx = self.state_manager.transition(TaskState.HUMAN_REVIEW, {})
+        ctx = self._transition(TaskState.HUMAN_REVIEW, {})
         return ctx
 
     def _execute_mission_pipeline(self) -> TaskContext:
@@ -700,7 +750,7 @@ class MetaOrchestrator:
             },
         )
 
-        ctx = self.state_manager.transition(
+        ctx = self._transition(
             TaskState.APPROVED,
             {
                 "override": True,
@@ -709,8 +759,6 @@ class MetaOrchestrator:
                 "override_timestamp": time.time(),
             },
         )
-        self.current_context = ctx
         self._store_successful_output(ctx)
-        ctx = self.state_manager.transition(TaskState.DONE, {})
-        self.current_context = ctx
+        self._transition(TaskState.DONE, {})
         return True

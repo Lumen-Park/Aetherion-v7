@@ -22,9 +22,8 @@ def test_egress_allow_list_permits_allowed_domain():
         network_mode="allow_list", allowed_domains=["httpbin.org"], timeout=15
     )
     code = """
-import requests
-r = requests.get("https://httpbin.org/get")
-print(r.status_code)
+from urllib.request import urlopen
+print(urlopen("https://httpbin.org/get").status)
 """
     result = executor.run(code)
     assert result["passed"] is True
@@ -37,10 +36,22 @@ def test_egress_allow_list_blocks_other_domains():
         network_mode="allow_list", allowed_domains=["httpbin.org"], timeout=15
     )
     code = """
-import requests
-r = requests.get("https://google.com")
-print(r.status_code)
+from urllib.request import urlopen
+print(urlopen("https://google.com").status)
 """
     result = executor.run(code)
     # Should fail because google.com is not allowed
     assert result["passed"] is False or "denied" in result["stderr"].lower()
+
+
+@pytest.mark.skipif(not docker_available(), reason="Docker not available")
+def test_egress_proxy_cannot_be_skipped():
+    """Ignoring HTTP_PROXY must not get you onto the internet."""
+    executor = SandboxExecutor(network_mode="allow_list", timeout=15)
+    code = """
+import socket
+socket.create_connection(("1.1.1.1", 443), timeout=3)
+"""
+    result = executor.run(code)
+    assert result["passed"] is False
+    assert "unreachable" in result["stderr"].lower()

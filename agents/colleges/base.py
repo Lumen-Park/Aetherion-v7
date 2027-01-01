@@ -8,7 +8,7 @@ class CollegeAgent(ABC):
     college: str = "Unknown"
     expertise: str = "General"
 
-    def __init__(self, name: str, model: str = "llama3"):
+    def __init__(self, name: str, model: Optional[str] = None):
         self.name = name
         self.llm = StrictLLMWrapper(model=model)
         self.system_prompt = self._build_system_prompt()
@@ -37,6 +37,20 @@ class CollegeAgent(ABC):
         return self.llm.generate_structured(
             prompt, schema, system=self.system_prompt
         )["data"]
+
+    def try_analyze(
+        self, query: str, context: Optional[Dict] = None
+    ) -> Dict[str, Any]:
+        """Like analyze(), but one broken expert can't sink the whole panel."""
+        try:
+            return self.analyze(query, context)
+        except Exception as e:
+            return {
+                "assessment": f"{self.name} could not answer: {e}",
+                "confidence": 0.0,
+                "concerns": [],
+                "recommendations": [],
+            }
 
     def __repr__(self):
         return f"<{self.name} ({self.college})>"

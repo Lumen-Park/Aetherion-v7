@@ -1,4 +1,3 @@
-```markdown
 # Compliance & Data Protection
 
 Aetherion provides built‑in features to assist with GDPR, CCPA, and SOC2
@@ -77,4 +76,3 @@ configured by the administrator.
 
 - [Terms of Service](../TERMS.md)
 - [Privacy Policy](../PRIVACY.md)
-```

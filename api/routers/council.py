@@ -5,7 +5,7 @@ Constitution management endpoints with live preview and audit history.
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from typing import Dict, Any, List, Optional
-from core.workspace import WorkspaceManager, DEFAULT_CONSTITUTION
+from core.workspace import InvalidWorkspaceId, WorkspaceManager, DEFAULT_CONSTITUTION
 from api.dependencies import get_current_user, require_role
 from agents.council.council import AetherionCouncil
 from core.protocol import LLMWrapper
@@ -33,6 +33,20 @@ class AuditEntry(BaseModel):
     new: Dict[str, Any]
 
 
+# These two must stay above /{workspace_id}, or it swallows them
+@router.get("/stats")
+def council_stats(user: dict = Depends(get_current_user)):
+    """Totals over the latest council verdicts."""
+    from api.tasks.redis_state import verdict_stats
+
+    return verdict_stats()
+
+
+@router.get("/judges")
+def council_judges(user: dict = Depends(get_current_user)):
+    return {"judges": list(DEFAULT_CONSTITUTION["judges"])}
+
+
 @router.get("/{workspace_id}")
 async def get_constitution(
     workspace_id: str,
@@ -42,6 +56,8 @@ async def get_constitution(
     try:
         constitution = workspace_manager.get_constitution(workspace_id)
         return {"workspace_id": workspace_id, "constitution": constitution}
+    except InvalidWorkspaceId:
+        raise
     except Exception as e:
         raise HTTPException(status_code=404, detail=str(e))
 
@@ -58,6 +74,7 @@ async def update_constitution(
         "thresholds": update.thresholds,
     }
     operator = user.get("sub", user.get("email", "unknown"))
+    workspace_manager.create_workspace(workspace_id)  # no-op if it exists
     success = workspace_manager.update_constitution(workspace_id, constitution, operator=operator)
     if not success:
         raise HTTPException(status_code=404, detail="Workspace not found")
@@ -76,7 +93,7 @@ async def get_audit_log(
 
 
 @router.post("/preview")
-async def preview_constitution(
+def preview_constitution(
     request: PreviewRequest,
     user: dict = Depends(require_role("admin")),
 ):
@@ -86,6 +103,10 @@ async def preview_constitution(
     """
     constitution = request.constitution or DEFAULT_CONSTITUTION
     llm = LLMWrapper()
+    if not llm.available:
+        raise HTTPException(
+            status_code=503, detail=f"Ollama is not running at {llm.host}"
+        )
     council = AetherionCouncil(llm=llm)
 
     # Build weights from constitution

@@ -5,6 +5,7 @@ constitution storage, and GDPR/CCPA consent.
 
 import json
 import os
+import re
 import time
 from typing import TYPE_CHECKING, Dict, Optional
 
@@ -13,6 +14,13 @@ if TYPE_CHECKING:
 
 # MetaOrchestrator imported locally to avoid circular import
 from core.memory import KnowledgeGraph
+
+WORKSPACE_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
+
+
+class InvalidWorkspaceId(ValueError):
+    """Somebody sent a workspace id we can't use as a folder name."""
+
 
 DEFAULT_CONSTITUTION = {
     "judges": {
@@ -62,7 +70,7 @@ class WorkspaceManager:
     def __init__(
         self,
         base_dir: str = "./workspaces",
-        shared_ollama_host: str = "http://localhost:11434",
+        shared_ollama_host: Optional[str] = None,
     ):
         self.base_dir = base_dir
         self.shared_ollama_host = shared_ollama_host
@@ -70,6 +78,11 @@ class WorkspaceManager:
         os.makedirs(base_dir, exist_ok=True)
 
     def _get_workspace_path(self, workspace_id: str) -> str:
+        # the id becomes a folder name, so "../" must never get through
+        if not WORKSPACE_ID.fullmatch(workspace_id):
+            raise InvalidWorkspaceId(
+                "Workspace IDs can only use letters, numbers, - and _"
+            )
         return os.path.join(self.base_dir, workspace_id)
 
     def _get_constitution_path(self, workspace_id: str) -> str:
@@ -178,7 +191,9 @@ class WorkspaceManager:
     # -------------------------------------------------------------------------
 
     def get_knowledge_graph(self, workspace_id: str) -> KnowledgeGraph:
-        persist_dir = os.path.join(self.base_dir, workspace_id, "memory")
+        persist_dir = os.path.join(
+            self._get_workspace_path(workspace_id), "memory"
+        )
         return KnowledgeGraph(persist_dir=persist_dir)
 
     def get_orchestrator(self, workspace_id: str) -> "MetaOrchestrator":
@@ -198,7 +213,8 @@ class WorkspaceManager:
         kg = self.workspaces[workspace_id]["kg"]
         orchestrator = MetaOrchestrator()
         orchestrator.knowledge_graph = kg
-        orchestrator.llm.host = self.shared_ollama_host
+        if self.shared_ollama_host:
+            orchestrator.llm.host = self.shared_ollama_host
         orchestrator.workspace_constitution = self.workspaces[workspace_id][
             "constitution"
         ]

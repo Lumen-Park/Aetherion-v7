@@ -1,4 +1,4 @@
-# Aetherion API Reference v3.4.0
+# Aetherion API Reference
 
 The Aetherion REST API is served by FastAPI. Full interactive documentation (Swagger UI) is available at
 `/docs` when the server is running.

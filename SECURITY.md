@@ -6,10 +6,8 @@ We release patches for security vulnerabilities in the following versions:
 
 | Version        | Supported          |
 |----------------|--------------------|
-| v3.4.x (latest) | :white_check_mark: |
-| v3.3.x          | :white_check_mark: |
-| v3.2.x          | :x:                |
-| < v3.2          | :x:                |
+| v7.x (latest)  | :white_check_mark: |
+| older          | :x:                |
 
 ## Reporting a Vulnerability
 
@@ -52,9 +50,9 @@ Aetherion is designed with defence‑in‑depth security, but proper configurati
 | Feature                           | Purpose                                                    |
 |-----------------------------------|------------------------------------------------------------|
 | **gVisor sandbox**                | User‑space kernel isolation for generated code execution   |
-| **Seccomp profiles**              | Restrict available syscalls within the sandbox             |
+| **Seccomp**                       | Docker's default syscall filter inside the sandbox         |
 | **Read‑only root filesystem**     | Prevent unauthorised writes                                |
-| **User namespace remapping**      | Root‑in‑container ≠ root‑on‑host                           |
+| **No root in the sandbox**        | Generated code runs as an unprivileged user                |
 | **Tamper‑proof audit logging**    | Cryptographically chained and signed logs                  |
 | **Encrypted secrets manager**     | Fernet‑encrypted environment variables                     |
 | **RBAC (API keys, JWT, OAuth2)**  | Fine‑grained role‑based access control                     |
