@@ -106,9 +106,7 @@ class SandboxExecutor:
                 )
                 self._proxy_ip = self._egress_controller.start_proxy()
                 # This network has no internet, the proxy is the only way out
-                cmd.extend(
-                    ["--network", self._egress_controller.network_name]
-                )
+                cmd.extend(["--network", self._egress_controller.network_name])
                 cmd.extend(["-e", f"HTTP_PROXY=http://{self._proxy_ip}:3128"])
                 cmd.extend(["-e", f"HTTPS_PROXY=http://{self._proxy_ip}:3128"])
             elif self.network_mode == "none":

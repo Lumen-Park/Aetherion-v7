@@ -397,9 +397,7 @@ class MetaOrchestrator:
         goal = self.current_context.refined_goal or self.current_context.goal
         past_context = self._recall(goal)
         experts = curator.select_experts(goal, max_experts=5)
-        return self._transition(
-            TaskState.CURATING, {"expert_panel": experts}
-        )
+        return self._transition(TaskState.CURATING, {"expert_panel": experts})
 
     def _recall(self, goal: str) -> str:
         """Old results that might help. Memory is nice to have, not a must."""

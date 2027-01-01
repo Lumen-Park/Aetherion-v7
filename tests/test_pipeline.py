@@ -3,6 +3,7 @@
 import threading
 
 import pytest
+from fake_ollama import make_server
 
 from agents.colleges.all_colleges import (
     AGENT_REGISTRY,
@@ -14,7 +15,6 @@ from agents.pipeline.pipeline_agents import Debugger, Partner, Tester
 from core.memory import KnowledgeGraph
 from core.protocol import LLMWrapper
 from core.task_state import TaskState
-from fake_ollama import make_server
 from utils.sandbox import SandboxExecutor
 
 
@@ -23,9 +23,7 @@ def ollama_server(monkeypatch):
     server = make_server()
     threading.Thread(target=server.serve_forever, daemon=True).start()
     monkeypatch.delenv("AETHERION_TEST_MODE")
-    monkeypatch.setenv(
-        "OLLAMA_HOST", f"http://127.0.0.1:{server.server_port}"
-    )
+    monkeypatch.setenv("OLLAMA_HOST", f"http://127.0.0.1:{server.server_port}")
     yield server
     server.shutdown()
     server.server_close()
@@ -87,9 +85,7 @@ def test_invention_mode(ollama_server, orchestrator, tmp_path):
     assert list((tmp_path / "latex_docs").glob("*.tex"))
 
 
-def test_partner_can_ask_for_changes(
-    ollama_server, orchestrator, monkeypatch
-):
+def test_partner_can_ask_for_changes(ollama_server, orchestrator, monkeypatch):
     from agents.pipeline.pipeline_agents import Partner
 
     reviews = iter([True, False])

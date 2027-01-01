@@ -49,7 +49,9 @@ class FilterAgent:
             prompt = f"Evaluate if this GitHub issue is suitable for an AI to solve:\nTitle: {issue['title']}\nBody: {issue.get('body','')}\nReturn JSON: {{'suitable': bool, 'reason': str}}"
             resp = self.llm.generate(prompt)
             try:
-                if json.loads(_extract_json_object(resp["content"])).get("suitable"):
+                if json.loads(_extract_json_object(resp["content"])).get(
+                    "suitable"
+                ):
                     filtered.append(issue)
             except:
                 pass
@@ -66,7 +68,11 @@ class SelectorAgent:
         prompt = f"Rank these issues by suitability for an AI agent:\n{json.dumps(issues, indent=2)}\nReturn JSON: {{'selected_index': 0}}"
         resp = self.llm.generate(prompt)
         try:
-            return issues[json.loads(_extract_json_object(resp["content"])).get("selected_index", 0)]
+            return issues[
+                json.loads(_extract_json_object(resp["content"])).get(
+                    "selected_index", 0
+                )
+            ]
         except:
             return issues[0]
 
