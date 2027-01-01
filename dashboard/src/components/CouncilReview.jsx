@@ -437,11 +437,11 @@ export default function CouncilReview({
     >
       <header className="cr-header">
         <div>
-          <span>THE AETHERION COUNCIL</span>
-          <h1>A considered decision.</h1>
+          <span>The Aetherion council</span>
+          <h1>Council reviews</h1>
         </div>
         <div>
-          <small>{local ? "DEMONSTRATION" : "AUTHENTICATED REVIEW"}</small>
+          <small>{local ? "Demonstration" : ""}</small>
           <button aria-label="Close Council review" onClick={onClose}>
             <X size={20} />
           </button>
@@ -449,7 +449,7 @@ export default function CouncilReview({
       </header>
       <div className="cr-layout">
         <aside className="cr-library">
-          <span className="cr-eyebrow">REVIEW DOSSIERS</span>
+          <span className="cr-eyebrow">Review dossiers</span>
           <label>
             Document
             <select
@@ -530,22 +530,22 @@ export default function CouncilReview({
           {!review ? (
             <div className="cr-empty">
               <ShieldCheck size={38} />
-              <h2>Make space for another perspective.</h2>
+              <h2>Review a document</h2>
               <p>
                 Choose a document and a specialist panel. Review the evidence,
                 hear the questions, and keep the final decision human.
               </p>
-              <span>Seven seats. One accountable decision.</span>
+              <span>Seven judges, and you decide.</span>
             </div>
           ) : (
             <>
               <div className="cr-status-wall">
                 <span>
                   {review.domain === "general"
-                    ? "GOVERNED REVIEW"
+                    ? "Governed review"
                     : review.domain === "pure_math"
-                      ? "MATHEMATICS COLLEGE"
-                      : "PHYSICS & MATHEMATICS COLLEGE"}{" "}
+                      ? "Mathematics college"
+                      : "Physics & mathematics college"}{" "}
                   · {review.my_role}
                 </span>
                 <h2>{label(review.status)}</h2>
@@ -716,7 +716,7 @@ export default function CouncilReview({
                           .filter((q) => !q.seat)
                           .map((q) => (
                             <article className="cr-question" key={q.id}>
-                              <small>DEPARTMENT QUESTION</small>
+                              <small>Department question</small>
                               <p>{q.text}</p>
                             </article>
                           ))}

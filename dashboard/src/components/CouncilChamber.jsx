@@ -34,16 +34,16 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           renderer.toneMappingExposure = 1.2;
           element.appendChild(renderer.domElement);
           scene = new THREE.Scene();
-          scene.background = new THREE.Color("#0a1222");
-          scene.fog = new THREE.Fog("#0a1222", 18, 42);
+          scene.background = new THREE.Color("#19352d");
+          scene.fog = new THREE.Fog("#19352d", 18, 42);
           const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 80);
           camera.position.set(0, 8.4, 14.8);
           camera.lookAt(0, 0.4, 0);
-          scene.add(new THREE.HemisphereLight(0xc7deff, 0x151c30, 2));
-          const light = new THREE.DirectionalLight(0xecf2ff, 3.5);
+          scene.add(new THREE.HemisphereLight(0xdee8e3, 0x1f4238, 2));
+          const light = new THREE.DirectionalLight(0xf4f7f6, 3.5);
           light.position.set(4, 9, 3);
           scene.add(light);
-          const rim = new THREE.PointLight(0x709bff, 40, 20);
+          const rim = new THREE.PointLight(0xaec1ba, 40, 20);
           rim.position.set(-5, 4, -4);
           scene.add(rim);
           function material(color, metalness = 0.45, roughness = 0.35) {
@@ -64,14 +64,14 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           }
           const floor = mesh(
             new THREE.CylinderGeometry(12, 12, 0.15, 96),
-            material(0x121d2f, 0.6, 0.5),
+            material(0x1e4036, 0.6, 0.5),
             0,
             -0.15,
             0,
           );
           const table = mesh(
             new THREE.CylinderGeometry(3.65, 3.8, 0.28, 96),
-            material(0x26374e, 0.78, 0.25),
+            material(0x2b5b4d, 0.78, 0.25),
             0,
             0.75,
             0,
@@ -79,7 +79,7 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           table.scale.z = 0.6;
           const inlay = mesh(
             new THREE.TorusGeometry(3.2, 0.025, 8, 120),
-            material(0x8eb5db, 0.55, 0.24),
+            material(0xabbeb7, 0.55, 0.24),
             0,
             0.91,
             0,
@@ -88,7 +88,7 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           inlay.scale.y = 0.58;
           mesh(
             new THREE.CylinderGeometry(0.9, 1.35, 0.9, 48),
-            material(0x182234, 0.6, 0.3),
+            material(0x21463b, 0.6, 0.3),
             0,
             0.3,
             0,
@@ -100,12 +100,12 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
               z = Math.sin(angle) * 3.1;
             const base = mesh(
               new THREE.CylinderGeometry(0.62, 0.75, 0.22, 48),
-              material(0x172236),
+              material(0x21463c),
               x,
               0.05,
               z,
             );
-            const haloMat = material(0x69839f, 0.7, 0.2);
+            const haloMat = material(0x91aaa2, 0.7, 0.2);
             const halo = mesh(
               new THREE.TorusGeometry(0.64, 0.035, 8, 48),
               haloMat,
@@ -116,21 +116,21 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
             halo.rotation.x = Math.PI / 2;
             const body = mesh(
               new THREE.CapsuleGeometry(0.26, 0.6, 8, 24),
-              material(0xb7c4d6, 0.82, 0.28),
+              material(0xbfcec8, 0.82, 0.28),
               x,
               0.8,
               z,
             );
             const head = mesh(
               new THREE.SphereGeometry(0.235, 24, 24),
-              material(0xd0d9e7, 0.72, 0.25),
+              material(0xd5e2dc, 0.72, 0.25),
               x,
               1.6,
               z,
             );
             const tablet = mesh(
               new THREE.BoxGeometry(0.45, 0.045, 0.32),
-              material(0x3c536e, 0.3, 0.2),
+              material(0x387866, 0.3, 0.2),
               x * 0.71,
               1,
               z * 0.66,
@@ -156,14 +156,14 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           screen.rotation.x = -0.06;
           const backdrop = mesh(
             new THREE.BoxGeometry(8.4, 2.4, 0.15),
-            material(0x25344d, 0.65, 0.3),
+            material(0x2a5a4c, 0.65, 0.3),
             0,
             3.2,
             -5.62,
           );
           const gavel = mesh(
             new THREE.CylinderGeometry(0.15, 0.15, 0.5, 24),
-            material(0xb8a786, 0.7, 0.32),
+            material(0x93aba2, 0.7, 0.32),
             2,
             0.99,
             0.5,
@@ -171,7 +171,7 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           gavel.rotation.z = Math.PI / 2;
           const handle = mesh(
             new THREE.CylinderGeometry(0.045, 0.045, 0.65, 16),
-            material(0x846e52, 0.25, 0.42),
+            material(0x8ca69d, 0.25, 0.42),
             2,
             1.02,
             0.8,
@@ -207,12 +207,12 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
               );
               const color =
                 vote?.verdict === "accept"
-                  ? 0x88d9b1
+                  ? 0x91d0b0
                   : vote?.verdict === "reject"
-                    ? 0xe39898
+                    ? 0xea9a91
                     : vote
-                      ? 0xd7c494
-                      : 0x7491b2;
+                      ? 0xdcbb74
+                      : 0xa2b7b0;
               seat.haloMat.color.setHex(color);
               seat.haloMat.emissive.setHex(color);
               seat.haloMat.emissiveIntensity = index === focus ? 0.8 : 0.15;
@@ -226,19 +226,19 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
             if (screenKey !== nextScreenKey) {
               screenKey = nextScreenKey;
               const c = canvas.getContext("2d");
-              c.fillStyle = "#111d31";
+              c.fillStyle = "#1e4037";
               c.fillRect(0, 0, 1024, 256);
               c.textAlign = "center";
-              c.fillStyle = "#9fb6d4";
+              c.fillStyle = "#b0c3bc";
               c.font = "18px sans-serif";
-              c.fillText("A E T H E R I O N   /   C O U N C I L", 512, 60);
-              c.fillStyle = "#edf3ff";
+              c.fillText("Aetherion", 512, 60);
+              c.fillStyle = "#f4f8f6";
               c.font = "46px sans-serif";
               c.fillText(state.status.replaceAll("_", " "), 512, 132);
-              c.fillStyle = "#a6bedb";
+              c.fillStyle = "#b8c9c3";
               c.font = "22px sans-serif";
               c.fillText(
-                `${state.votes?.length || 0} / 7 REVIEWS  ·  ${["APPROVED", "REJECTED", "WAITLISTED", "ARCHIVED"].includes(state.status) ? "DECISION RECORDED" : "HUMAN DECISION REQUIRED"}`,
+                `${state.votes?.length || 0} / 7 REVIEWS  ·  ${["APPROVED", "REJECTED", "WAITLISTED", "ARCHIVED"].includes(state.status) ? "Decision recorded" : "Human decision required"}`,
                 512,
                 194,
               );

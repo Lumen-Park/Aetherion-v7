@@ -1,9 +1,28 @@
-import React from 'react';
+import React from "react";
+import BrandMark from "./BrandMark";
 
-export function LoadingState({ label = 'Loading workspace data…' }) {
-  return <div className="panel flex min-h-44 flex-col items-center justify-center gap-4 p-8" role="status" aria-live="polite"><span className="h-8 w-8 animate-spin rounded-full border-2 border-cyan-200/20 border-t-cyan-200" /><p className="text-sm font-semibold text-slate-300">{label}</p></div>;
+export function LoadingState({ label = "Loading" }) {
+  return (
+    <div
+      className="flex min-h-44 flex-col items-center justify-center gap-4 text-muted"
+      role="status"
+    >
+      <BrandMark active size={44} />
+      <p>{label}</p>
+    </div>
+  );
 }
 
-export function ErrorState({ message = 'We could not load this information.', onRetry }) {
-  return <div className="panel min-h-44 p-7" role="alert"><p className="eyebrow text-rose-200">Connection issue</p><h2 className="mt-2 text-xl font-bold text-white">Your workspace is still safe.</h2><p className="mt-2 max-w-lg text-sm leading-6 text-slate-300">{message}</p>{onRetry && <button className="btn-secondary mt-5" onClick={onRetry}>Try again</button>}</div>;
+export function ErrorState({ message, onRetry }) {
+  return (
+    <div className="panel max-w-xl p-6" role="alert">
+      <h2 className="section-title">This didn't load</h2>
+      <p className="mt-2 text-muted">{message}</p>
+      {onRetry && (
+        <button className="btn-secondary mt-5" onClick={onRetry}>
+          Try again
+        </button>
+      )}
+    </div>
+  );
 }

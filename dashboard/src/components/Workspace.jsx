@@ -33,7 +33,6 @@ import {
   Activity,
   LockKeyhole,
 } from "lucide-react";
-import OrbitalCore from "./OrbitalCore";
 import { BrandLockup, ThinkingSignature } from "./BrandMark";
 import WorkspaceWelcome from "./WorkspaceWelcome";
 import AgentConstellation from "./AgentConstellation";
@@ -396,7 +395,7 @@ function DemoWorkspace({ onLogout }) {
         >
           <Search size={16} /> Search anything <kbd>⌘ K</kbd>
         </button>
-        <div className="aw-nav-label">WORKSPACE</div>
+        <div className="aw-nav-label">Workspace</div>
         <button
           className={`aw-nav ${!panel ? "selected" : ""}`}
           onClick={() => {
@@ -435,7 +434,7 @@ function DemoWorkspace({ onLogout }) {
           <LockKeyhole size={17} /> Constitution
         </button>
         <div className="aw-nav-label aw-history-label">
-          RECENT CONVERSATIONS <MoreHorizontal size={15} />
+          Recent conversations <MoreHorizontal size={15} />
         </div>
         <div className="aw-history">
           {filtered
@@ -469,12 +468,10 @@ function DemoWorkspace({ onLogout }) {
         </div>
         <div className="aw-preview-note">
           <span>
-            <i /> DESIGN PREVIEW
+            <i /> Design preview
           </span>
           <p>
-            A space for ambitious ideas.
-            <br />
-            You direct. We bring it together.
+            The answers here are examples. Install Aetherion to get real ones.
           </p>
           <button onClick={() => setModal({ type: "about" })}>
             About this workspace <ArrowUpRight size={14} />
@@ -570,17 +567,6 @@ function DemoWorkspace({ onLogout }) {
         <div className="aw-scroll" ref={scroll}>
           {!active.messages.length ? (
             <section className="aw-empty">
-              <div className="aw-orbital-stage">
-                <div className="aw-orbit-caption left">
-                  <span>AE / 01</span>
-                  <i /> THE AETHERION SIGNATURE
-                </div>
-                <OrbitalCore />
-                <div className="aw-orbit-caption right">
-                  <span>A SPACE FOR IDEAS</span>
-                  <i /> MADE TO BECOME MORE
-                </div>
-              </div>
               <WorkspaceWelcome
                 nickname={profile.nickname}
                 freeze={Boolean(active.draft?.trim())}
@@ -596,7 +582,7 @@ function DemoWorkspace({ onLogout }) {
                 </button>
                 <span />
                 <button onClick={() => openPanel("constitution")}>
-                  <ShieldCheck size={14} /> Governed by design
+                  <ShieldCheck size={14} /> Read the rules
                 </button>
               </div>
             </section>
@@ -717,7 +703,7 @@ function DemoWorkspace({ onLogout }) {
             <textarea
               ref={composer}
               aria-label="Message Aetherion"
-              placeholder="An idea, a question, a little ambition…"
+              placeholder="Write a message"
               value={draft}
               onChange={(e) =>
                 patchActive((c) => ({ ...c, draft: e.target.value }))
@@ -951,7 +937,7 @@ function DemoWorkspace({ onLogout }) {
         <aside className="aw-panel">
           <header>
             <div>
-              <span className="aw-kicker">THE INNER WORKINGS</span>
+              <span className="aw-kicker">The inner workings</span>
               <h2>
                 {
                   {
@@ -987,7 +973,7 @@ function DemoWorkspace({ onLogout }) {
                 </div>
                 <AgentConstellation />
                 <div className="aw-section-label">
-                  ACTIVITY <span>LOCAL PREVIEW</span>
+                  Activity <span>Local preview</span>
                 </div>
                 {activity.length ? (
                   activity.map((a, i) => (
@@ -1063,7 +1049,7 @@ function DemoWorkspace({ onLogout }) {
                 </div>
                 <div className="aw-section-label">
                   COUNCIL MEMBERS{" "}
-                  <span>{hasCouncil ? "DEMO VOTES" : "STANDING BY"}</span>
+                  <span>{hasCouncil ? "Demo votes" : "Standing by"}</span>
                 </div>
                 {profile.council.map((name, i) => (
                   <div className="aw-judge-row" key={i}>
@@ -1136,7 +1122,7 @@ function DemoWorkspace({ onLogout }) {
                 </div>
                 <div className="aw-constitution-status">
                   <ShieldCheck size={17} /> Design principles{" "}
-                  <span>PREVIEW</span>
+                  <span>Preview</span>
                 </div>
                 {principles.map((p, i) => (
                   <div className="aw-principle" key={p}>
@@ -1290,7 +1276,7 @@ function DemoWorkspace({ onLogout }) {
                   />
                 </label>
               </div>
-              <div className="aw-section-label">YOUR SEVEN COUNCIL MEMBERS</div>
+              <div className="aw-section-label">Your seven council members</div>
               <div className="aw-profile-fields">
                 {profileDraft.council.map((name, i) => (
                   <label key={i}>

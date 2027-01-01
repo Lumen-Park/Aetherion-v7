@@ -269,7 +269,7 @@ export default function ArtifactStudio({
       <header className="ae-studio-header">
         <div>
           <span className="ae-studio-eyebrow">
-            <FileText size={12} /> ARTIFACT STUDIO
+            <FileText size={12} /> Artifact studio
           </span>
           <h2 ref={heading} tabIndex={-1}>
             {document.title}
@@ -289,10 +289,10 @@ export default function ArtifactStudio({
       </header>
       <div className="ae-studio-meta">
         <span>
-          <i /> {local ? "DESIGN PREVIEW" : "WORKSPACE DOCUMENT"}
+          <i /> {local ? "Design preview" : "Workspace document"}
         </span>
         <span>
-          MARKDOWN <b>v{document.revision || 1}</b>
+          Markdown <b>v{document.revision || 1}</b>
         </span>
       </div>
       <div
@@ -398,7 +398,7 @@ export default function ArtifactStudio({
         ) : view === "edit" ? (
           <>
             <div className="ae-studio-editor-label">
-              <span>YOUR WORKING DRAFT</span>
+              <span>Your working draft</span>
               <span>Markdown supported</span>
             </div>
             <textarea
@@ -535,7 +535,7 @@ export default function ArtifactStudio({
         ) : (
           <article className="ae-studio-paper">
             <div className="ae-studio-paper-caption">
-              <span>AETHERION / DOCUMENT</span>
+              <span>Aetherion document</span>
               <FileText size={16} />
             </div>
             <div className="aw-markdown">

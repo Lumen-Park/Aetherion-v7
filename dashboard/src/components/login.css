@@ -1,0 +1,229 @@
+.login {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1.5fr) minmax(340px, 1fr);
+  min-height: 100dvh;
+}
+.login > header {
+  grid-column: 1;
+  padding: 32px 48px 0;
+}
+.login-opening {
+  grid-column: 1;
+  align-self: center;
+  padding: 32px 48px 72px;
+}
+.login-opening svg {
+  display: block;
+  width: min(100%, 560px, 62dvh);
+  margin-bottom: 44px;
+}
+.login-opening path {
+  fill: var(--ink);
+  animation: login-seat 0.5s calc(0.15s + var(--seat) * 0.13s) both;
+}
+.login-opening circle {
+  fill: var(--brass);
+  transform-origin: 50px 66px;
+  animation: login-you 0.6s 1.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes login-seat {
+  from {
+    fill: var(--raised);
+  }
+}
+@keyframes login-you {
+  from {
+    transform: scale(0);
+  }
+}
+.login-opening h1 {
+  font: 400 clamp(29px, 3.5vw, 46px) / 1.16 var(--display);
+}
+.login-opening p {
+  max-width: 52ch;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 17px;
+}
+.login-access {
+  grid-area: 1 / 2 / 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px clamp(24px, 4vw, 64px);
+  background: var(--raised);
+  border-left: 1px solid var(--line);
+}
+.login-access h2 {
+  font: 400 29px/1.2 var(--display);
+  margin-bottom: 8px;
+}
+.login-access label {
+  display: block;
+  margin: 16px 0 6px;
+}
+.login-hint {
+  margin: 8px 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.login-error {
+  margin-bottom: 20px;
+  color: var(--no);
+}
+.login-social,
+.login-tabs {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+.login-social > * {
+  flex: 1;
+}
+.login-tabs {
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.login-tabs button {
+  min-height: 44px;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.login-tabs button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.login-links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  color: var(--muted);
+}
+.login-links button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.login-links button:hover:enabled {
+  color: var(--ink);
+}
+.login-phone {
+  display: flex;
+  gap: 8px;
+}
+
+/* country picker */
+.gl-country-trigger {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  background: var(--deep);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.gl-country-code {
+  color: var(--muted);
+  font-size: 13px;
+}
+.gl-country-dialog {
+  width: min(440px, calc(100vw - 28px));
+  max-height: min(630px, calc(100dvh - 40px));
+  margin: auto;
+  padding: 22px;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.gl-country-dialog::backdrop {
+  background: #081411cc;
+}
+.gl-country-dialog header,
+.gl-country-dialog header > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.gl-country-dialog h2 {
+  font: 400 21px/1.2 var(--display);
+}
+.gl-country-dialog header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.gl-country-dialog > p,
+.gl-country-dialog footer {
+  color: var(--muted);
+  font-size: 14px;
+}
+.gl-country-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 8px;
+  padding: 0 12px;
+  background: var(--deep);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.gl-country-search input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  background: none;
+  outline: none;
+}
+.gl-country-search:focus-within {
+  border-color: var(--muted);
+}
+.gl-country-results {
+  height: min(350px, calc(100dvh - 300px));
+  margin-bottom: 12px;
+  overflow: auto;
+}
+.gl-country-results button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 8px;
+  text-align: left;
+  border-radius: 6px;
+}
+.gl-country-results button > span:nth-child(2) {
+  flex: 1;
+}
+.gl-country-results button:hover,
+.gl-country-results button[aria-pressed="true"] {
+  background: var(--line);
+}
+
+@media (max-width: 719px) {
+  .login {
+    display: block;
+  }
+  .login > header {
+    padding: 22px 22px 0;
+  }
+  .login-opening {
+    padding: 30px 22px 34px;
+  }
+  .login-opening svg {
+    width: min(70%, 280px);
+    margin: 0 auto 28px;
+  }
+  .login-opening p {
+    font-size: 16px;
+  }
+  .login-access {
+    padding: 30px 22px 44px;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}

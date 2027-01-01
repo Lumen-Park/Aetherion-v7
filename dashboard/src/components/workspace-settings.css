@@ -2,15 +2,15 @@
   width: min(830px, calc(100vw - 32px));
   max-height: calc(100dvh - 40px);
   padding: 30px;
-  background: linear-gradient(135deg, #263448ef, #111b2bf7);
-  border-color: #d9e8ff24;
+  background: var(--raised);
+  border-color: #e9efec24;
 }
 .ae-settings {
   display: grid;
   grid-template-columns: 155px minmax(0, 1fr);
   gap: 28px;
   margin-top: 26px;
-  color: #dbe7f8;
+  color: #e6edea;
 }
 .ae-settings nav {
   display: flex;
@@ -24,24 +24,24 @@
   padding: 13px 12px;
   border-radius: 10px;
   text-align: left;
-  color: #aebed3;
-  font-size: 13px;
+  color: #b8c9c3;
+  font-size: 14px;
 }
 .ae-settings nav button[aria-current] {
-  color: #f3f6fd;
-  background: #bddcff13;
-  box-shadow: inset 0 0 0 1px #c7dfff18;
+  color: #f7f9f8;
+  background: #d8e4de13;
+  box-shadow: inset 0 0 0 1px #dee8e318;
 }
 .ae-settings h3 {
   margin: 0 0 8px;
   font-size: 23px;
   font-weight: 500;
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
 }
 .ae-settings p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.75;
-  color: #aebed3;
+  color: #b8c9c3;
   margin: 9px 0 18px;
 }
 .ae-settings-identity {
@@ -55,8 +55,8 @@
   height: 64px;
   width: 64px;
   border-radius: 20px;
-  background: linear-gradient(135deg, #d8e2f337, #9eabd610);
-  border: 1px solid #e0edff30;
+  background: var(--line);
+  border: 1px solid #edf2f030;
   font-size: 23px;
 }
 .ae-settings-identity p {
@@ -66,15 +66,15 @@
   display: flex;
   gap: 7px;
   align-items: center;
-  color: #c1d9d6;
-  font-size: 11px;
+  color: #c4d6cd;
+  font-size: 13px;
   margin: 22px 0 16px;
 }
 .ae-settings-badge i {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #b3d6c9;
+  background: #bdccc7;
 }
 .ae-settings-primary,
 .ae-settings-secondary,
@@ -84,16 +84,16 @@
   gap: 10px;
   padding: 12px 15px;
   border-radius: 9px;
-  border: 1px solid #d6e5ff27;
-  font-size: 12px;
-  background: #bbd4f512;
+  border: 1px solid #e7eeeb27;
+  font-size: 13px;
+  background: #d1dfd812;
 }
 .ae-settings-primary {
-  color: #f0f5ff;
+  color: #f6f9f8;
 }
 .ae-settings-card {
-  border: 1px solid #c8def51c;
-  background: #07111e24;
+  border: 1px solid #d9e4de1c;
+  background: #17312a24;
   padding: 19px;
   border-radius: 13px;
   margin: 24px 0;
@@ -102,9 +102,9 @@
   margin-bottom: 0;
 }
 .ae-settings-label {
-  font-size: 9px;
-  letter-spacing: 0.15em;
-  color: #b4c6df;
+  font-size: 12px;
+  letter-spacing: normal;
+  color: #c3d0cb;
 }
 .ae-settings-judges {
   display: flex;
@@ -113,8 +113,8 @@
   margin-top: 13px;
 }
 .ae-settings-judges span {
-  font-size: 11px;
-  background: #c9e0ff0d;
+  font-size: 13px;
+  background: #dfe9e40d;
   padding: 7px 10px;
   border-radius: 6px;
   overflow-wrap: anywhere;
@@ -124,11 +124,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .ae-settings-location small {
   display: block;
-  color: #91a4bf;
+  color: #9db3ab;
   margin-top: 6px;
 }
 .ae-settings fieldset {
@@ -137,7 +137,7 @@
   margin: 24px 0;
 }
 .ae-settings legend {
-  font-size: 12px;
+  font-size: 13px;
   margin-bottom: 12px;
 }
 .ae-settings-swatches {
@@ -148,26 +148,26 @@
 .ae-settings-swatches button {
   padding: 6px;
   border-radius: 11px;
-  border: 1px solid #bfcee22b;
+  border: 1px solid #c9d8d02b;
   text-align: left;
 }
 .ae-settings-swatches button[aria-pressed="true"] {
-  border-color: #a8c7e8;
+  border-color: #c1cfca;
 }
 .ae-settings-swatches i {
   display: block;
   height: 65px;
   border-radius: 6px;
-  background: radial-gradient(ellipse at top left, #4a5c7b, #111923);
+  background: var(--table);
 }
 .ae-settings-swatches i.contrast {
-  background: linear-gradient(135deg, #080f1b, #141e2e);
+  background: #000;
 }
 .ae-settings-swatches span {
   display: flex;
   justify-content: space-between;
   padding: 11px 6px 6px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .ae-settings-row {
   display: flex;
@@ -175,21 +175,21 @@
   justify-content: space-between;
   gap: 24px;
   padding: 20px 0;
-  border-top: 1px solid #c7d7ef19;
+  border-top: 1px solid #d5e1db19;
 }
 .ae-settings-row b {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 .ae-settings-row small {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
-  color: #a0b2ca;
+  color: #abbfb8;
   margin-top: 6px;
 }
 .ae-settings-row input {
-  accent-color: #bad1ec;
+  accent-color: #ccdad3;
   width: 19px;
   height: 19px;
   flex-shrink: 0;
@@ -197,15 +197,15 @@
 .ae-settings-row select {
   max-width: 180px;
   padding: 10px;
-  background: #142133;
-  border: 1px solid #c8ddf82b;
+  background: #204339;
+  border: 1px solid #dbe5e02b;
   border-radius: 8px;
-  color: #e0e9f8;
-  font-size: 12px;
+  color: #e9efec;
+  font-size: 13px;
 }
 .ae-memory-form label {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   margin: 12px 0;
 }
 .ae-memory-form input:not([type="checkbox"]) {
@@ -214,16 +214,16 @@
   padding: 10px;
   margin-top: 7px;
   border-radius: 8px;
-  background: #142133;
-  border: 1px solid #bdd4ef2b;
-  color: #e1ecfb;
+  background: #204339;
+  border: 1px solid #cfddd62b;
+  color: #ebf1ee;
 }
 .ae-memory-form input[type="checkbox"] {
   margin-right: 8px;
 }
 .ae-settings-session {
   margin-top: 30px;
-  border-top: 1px solid #d5e3f31c;
+  border-top: 1px solid #dfe9e41c;
   padding-top: 22px;
 }
 .ae-settings-session h4 {
@@ -232,19 +232,19 @@
   margin: 0;
 }
 .ae-settings-signout {
-  color: #ffc9c7;
-  border-color: #ffc4c429;
-  background: #ff9f9f0a;
+  color: #f6d4d0;
+  border-color: #f6d1cd29;
+  background: #f0b5ae0a;
 }
 .ae-settings .ae-settings-status {
-  font-size: 10px;
+  font-size: 12px;
   margin: 24px 0 0;
   min-height: 18px;
 }
 .ae-settings button:focus-visible,
 .ae-settings input:focus-visible,
 .ae-settings select:focus-visible {
-  outline: 2px solid #bddcff;
+  outline: 2px solid #d8e4de;
   outline-offset: 3px;
 }
 html[data-ae-appearance="contrast"] .aw,
@@ -252,11 +252,10 @@ html[data-ae-appearance="contrast"] .aw-main,
 html[data-ae-appearance="contrast"] .aw-sidebar,
 html[data-ae-appearance="contrast"] .aw .aw-panel,
 html[data-ae-appearance="contrast"] .aw-modal {
-  background: #080f1b;
-  backdrop-filter: none;
+  background: #173029;
 }
 html[data-ae-appearance="contrast"] .aw-markdown {
-  color: #f1f5fd;
+  color: #f6f8f7;
 }
 html[data-ae-text="large"] .aw-markdown {
   font-size: 18px;
@@ -287,7 +286,7 @@ html[data-ae-motion="off"] *::after {
     justify-content: center;
     flex-direction: column;
     padding: 11px 4px;
-    font-size: 10px;
+    font-size: 12px;
     gap: 7px;
   }
   .ae-settings h3 {

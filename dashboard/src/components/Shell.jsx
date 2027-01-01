@@ -1,0 +1,65 @@
+import React from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import {
+  Armchair,
+  LayoutDashboard,
+  ListChecks,
+  LogOut,
+  MessageSquare,
+  Scale,
+  Users,
+} from "lucide-react";
+import { BrandLockup } from "./BrandMark";
+
+const pages = [
+  ["/", "Overview", LayoutDashboard],
+  ["/workspace", "Chat", MessageSquare],
+  ["/tasks", "Tasks", ListChecks],
+  ["/council", "Council", Armchair],
+  ["/agents", "Agents", Users],
+  ["/rules", "Rules", Scale],
+];
+
+/** Menu on the left, or at the bottom on small screens. */
+export default function Shell({ onLogout, error }) {
+  const inChat = useLocation().pathname.startsWith("/workspace");
+  return (
+    <div className={`shell ${inChat ? "shell-chat" : ""}`}>
+      <div className="rail">
+        <NavLink to="/" className="rail-brand" aria-label="Aetherion overview">
+          <BrandLockup />
+        </NavLink>
+        <nav aria-label="Main">
+          {pages.map(([to, label, Icon]) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === "/"}
+              title={inChat ? label : undefined}
+              className="rail-link"
+            >
+              <Icon size={19} strokeWidth={1.7} aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+        <button
+          className="rail-link rail-foot"
+          onClick={onLogout}
+          aria-label="Sign out"
+        >
+          <LogOut size={19} strokeWidth={1.7} aria-hidden="true" />
+          <span>Sign out</span>
+        </button>
+      </div>
+      <main className={inChat ? "" : "page"}>
+        {error && (
+          <p role="alert" className="mb-6 text-no">
+            {error}
+          </p>
+        )}
+        <Outlet />
+      </main>
+    </div>
+  );
+}

@@ -1,157 +1,152 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { agentsAPI, councilAPI } from '../api/client';
+import React from "react";
+import { Link } from "react-router-dom";
+import { Plus } from "lucide-react";
+import { tasksAPI } from "../api/client";
+import useCouncil from "../hooks/useCouncil";
+import useLoad from "../hooks/useLoad";
+import { countVotes, sessionText } from "../lib/council";
+import { ErrorState, LoadingState } from "./AsyncState";
+import DayChart from "./DayChart";
+import SeatArc from "./SeatArc";
+import TaskRow from "./TaskRow";
 
-// The chart, activity list and pipeline rings are still examples, there is no
-// endpoint for them yet. They are labelled as sample data on the page.
-const activity = [
-  { title: 'Research synthesis', meta: 'Strategy agent · 2 min ago', state: 'Completed', tone: 'emerald', icon: '↗' },
-  { title: 'Risk assessment', meta: 'Council review · 8 min ago', state: 'Reviewing', tone: 'indigo', icon: '◇' },
-  { title: 'Market signal scan', meta: 'Intelligence agent · 14 min ago', state: 'Completed', tone: 'emerald', icon: '⌁' },
-  { title: 'Launch narrative', meta: 'Creative pipeline · 21 min ago', state: 'Queued', tone: 'slate', icon: '✦' },
-];
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-const pipeline = [
-  { label: 'Intake', value: 100 }, { label: 'Reasoning', value: 82 },
-  { label: 'Council', value: 56 }, { label: 'Synthesis', value: 24 },
-];
-
-const LOCATION_CACHE_KEY = 'aetherion_region';
-const LOCATION_CACHE_TTL = 6 * 60 * 60 * 1000;
-
-const localHour = (timeZone, date = new Date()) => Number(new Intl.DateTimeFormat('en-US', {
-  hour: 'numeric', hourCycle: 'h23', timeZone,
-}).format(date));
-
-const greetingForHour = (hour) => {
-  if (hour >= 5 && hour < 12) return 'Good morning';
-  if (hour >= 12 && hour < 17) return "What's up";
-  if (hour >= 17 && hour < 22) return 'Good evening';
-  return 'Good night';
-};
-
-function useRegionalClock() {
-  const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-  const [region, setRegion] = useState({ city: '', timeZone: browserZone, source: 'device' });
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 30_000);
-    let cached;
-    try { cached = JSON.parse(sessionStorage.getItem(LOCATION_CACHE_KEY)); } catch { cached = null; }
-    if (cached?.savedAt > Date.now() - LOCATION_CACHE_TTL) {
-      setRegion({ ...cached, source: 'network' });
-      return () => window.clearInterval(timer);
-    }
-
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 3500);
-    fetch('https://ipwho.is/', { signal: controller.signal })
-      .then((response) => response.ok ? response.json() : Promise.reject(new Error('Region unavailable')))
-      .then((data) => {
-        if (!data.success || !data.timezone?.id) throw new Error('Region unavailable');
-        const next = { city: data.city || data.region || data.country || '', timeZone: data.timezone.id, savedAt: Date.now() };
-        sessionStorage.setItem(LOCATION_CACHE_KEY, JSON.stringify(next));
-        setRegion({ ...next, source: 'network' });
-      })
-      .catch(() => {})
-      .finally(() => window.clearTimeout(timeout));
-    return () => { window.clearInterval(timer); window.clearTimeout(timeout); controller.abort(); };
-  }, [browserZone]);
-
-  const hour = localHour(region.timeZone, now);
-  const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: region.timeZone }).format(now);
-  return { greeting: greetingForHour(hour), time, ...region };
+// What is missing before a task can run, and how to fix it.
+function problems({ ollama, model, redis, worker }) {
+  const list = [];
+  if (!ollama)
+    list.push(
+      `Ollama isn't running or doesn't have ${model}. Start it and run "ollama pull ${model}".`,
+    );
+  if (!redis)
+    list.push(
+      "Redis isn't running, so tasks can't be queued. Start it with \"redis-server\".",
+    );
+  else if (!worker)
+    list.push(
+      "No worker is running, so tasks stay in the queue. Restart run.py.",
+    );
+  return list;
 }
 
-const Icon = ({ children }) => <span className="metric-icon" aria-hidden="true">{children}</span>;
+export default function Dashboard() {
+  const { data, error, reload } = useLoad(tasksAPI.overview, 5000);
+  const { session } = useCouncil();
+  if (error && !data) return <ErrorState message={error} onRetry={reload} />;
+  if (!data) return <LoadingState label="Loading your overview" />;
 
-function Dashboard() {
-  const [stats, setStats] = useState({ total: 0, approval_rate: 0, avg_score: 0 });
-  const [agentCount, setAgentCount] = useState(0);
-  const [connection, setConnection] = useState('syncing');
-  const [range, setRange] = useState('7D');
-  const regionalClock = useRegionalClock();
+  const { system, counts, council } = data;
+  const todo = problems(system);
+  const busy = counts.queued + counts.running;
 
-  useEffect(() => {
-    let live = true;
-    councilAPI.stats().then(({ data }) => {
-      if (live) { setStats(data); setConnection('live'); }
-    }).catch(() => { if (live) setConnection('offline'); });
-    agentsAPI.list().then(({ data }) => { if (live) setAgentCount(data.agents.length); }).catch(() => {});
-    return () => { live = false; };
-  }, []);
-
-  const chart = useMemo(() => {
-    const points = range === '24H'
-      ? [36, 42, 38, 54, 61, 58, 74, 70, 81, 78, 88, 92]
-      : range === '30D'
-        ? [22, 30, 27, 41, 38, 49, 46, 62, 58, 69, 76, 72, 84, 91]
-        : [28, 34, 45, 42, 58, 53, 67, 63, 78, 74, 86, 91];
-    return points.map((value, index) => `${(index / (points.length - 1)) * 600},${140 - value}`).join(' ');
-  }, [range]);
-
-  const cards = [
-    { label: 'Agents', value: agentCount, delta: '14 colleges', icon: '◌', tone: 'violet' },
-    { label: 'Council decisions', value: Number(stats.total || 0).toLocaleString(), delta: 'All time', icon: '◇', tone: 'cyan' },
-    { label: 'Approval rate', value: `${((stats.approval_rate || 0) * 100).toFixed(1)}%`, delta: 'All time', icon: '✓', tone: 'green' },
-    { label: 'Avg. score', value: Number(stats.avg_score || 0).toFixed(1), delta: 'Out of 10', icon: '⌁', tone: 'amber' },
-  ];
-
-  return <div className="command-dashboard">
-    <section className="command-hero">
-      <div>
-        <div className="hero-kicker"><span /> LIVE WORKSPACE <b>/</b> AETHERION PRIME</div>
-        <h1><span data-testid="regional-greeting">{regionalClock.greeting},</span> <em>Operator.</em></h1>
-        <p>Here is what your agents and the council have been up to.</p>
-        <div className="regional-clock" title={`Timezone: ${regionalClock.timeZone}`}><i>◎</i><span>{regionalClock.city || 'Your local region'}</span><b>·</b><time>{regionalClock.time}</time>{regionalClock.source === 'network' && <small>IP localized</small>}</div>
-      </div>
-      <div className="hero-actions">
-        <button className="icon-button" aria-label="Open notifications"><span className="notification-dot" />♧</button>
-        <Link className="new-mission" to="/tasks"><span>＋</span> New mission</Link>
-      </div>
-    </section>
-
-    <section className="metric-grid" aria-label="Workspace metrics">
-      {cards.map((card) => <article className={`metric-card metric-${card.tone}`} key={card.label}>
-        <div className="metric-card-top"><Icon>{card.icon}</Icon><span className="metric-delta">{card.delta}</span></div>
-        <strong>{card.value}</strong><p>{card.label}</p>
-        <div className="mini-bars" aria-hidden="true">{[38,55,46,68,61,78,72,90].map((height, i) => <i key={i} style={{ height: `${height}%` }} />)}</div>
-      </article>)}
-    </section>
-
-    <section className="dashboard-grid">
-      <article className="command-panel performance-panel">
-        <div className="panel-heading"><div><span className="panel-label">SAMPLE DATA</span><h2>Mission throughput</h2></div><div className="range-picker">{['24H','7D','30D'].map(item => <button key={item} className={range === item ? 'active' : ''} onClick={() => setRange(item)}>{item}</button>)}</div></div>
-        <div className="chart-summary"><strong>1,842</strong><span>missions completed</span><b>↗ 18.2%</b></div>
-        <div className="line-chart">
-          <div className="chart-grid-lines"><i/><i/><i/><i/></div>
-          <svg viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="Mission throughput increased over time">
-            <defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9b87f5" stopOpacity=".34"/><stop offset="1" stopColor="#9b87f5" stopOpacity="0"/></linearGradient></defs>
-            <polygon points={`0,150 ${chart} 600,150`} fill="url(#chartFill)"/>
-            <polyline points={chart} fill="none" stroke="#ad9bff" strokeWidth="3" vectorEffect="non-scaling-stroke"/>
-          </svg>
-          <div className="chart-axis"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+  return (
+    <>
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="page-title">
+            {counts.review
+              ? `${plural(counts.review, "task")} waiting for you`
+              : busy
+                ? `${plural(busy, "task")} in progress`
+                : "Nothing is waiting for you"}
+          </h1>
+          <p className="page-subtitle">
+            {todo.length
+              ? "Something needs fixing before tasks can run."
+              : `Everything is running. ${system.model} answers with ${data.agents} experts.`}
+          </p>
         </div>
-      </article>
+        <Link to="/tasks" className="btn-primary">
+          <Plus size={18} aria-hidden="true" /> New task
+        </Link>
+      </header>
 
-      <article className="command-panel activity-panel">
-        <div className="panel-heading"><div><span className="panel-label">SAMPLE DATA</span><h2>Recent activity</h2></div><Link to="/tasks">View all ↗</Link></div>
-        <div className="activity-list">{activity.map(item => <div className="activity-item" key={item.title}>
-          <span className={`activity-icon ${item.tone}`}>{item.icon}</span><div><strong>{item.title}</strong><p>{item.meta}</p></div><span className={`state-pill ${item.tone}`}>{item.state}</span>
-        </div>)}</div>
-      </article>
+      {error && (
+        <p role="alert" className="mb-6 text-no">
+          {error}
+        </p>
+      )}
+      {todo.length > 0 && (
+        <ul
+          className="mb-6 space-y-2 border-l-2 pl-4"
+          style={{ borderColor: "var(--maybe)" }}
+        >
+          {todo.map((text) => (
+            <li key={text}>{text}</li>
+          ))}
+        </ul>
+      )}
 
-      <article className="command-panel pipeline-panel">
-        <div className="panel-heading"><div><span className="panel-label">SAMPLE DATA</span><h2>Mission architecture</h2></div><span className={`connection-badge ${connection}`}><i />{connection === 'live' ? 'Connected' : connection === 'offline' ? 'Offline' : 'Syncing'}</span></div>
-        <div className="pipeline-flow">{pipeline.map((step, index) => <React.Fragment key={step.label}><div className="pipeline-step"><div className="pipeline-orbit" style={{ '--progress': `${step.value * 3.6}deg` }}><span>{index + 1}</span></div><strong>{step.label}</strong><small>{step.value}%</small></div>{index < pipeline.length - 1 && <div className="pipeline-line"><i style={{ width: `${Math.min(step.value, pipeline[index + 1].value)}%` }} /></div>}</React.Fragment>)}</div>
-      </article>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="panel overflow-hidden">
+          <div className="flex items-baseline justify-between px-5 pb-3 pt-5">
+            <h2 className="section-title">Latest tasks</h2>
+            {data.total > data.recent.length && (
+              <Link to="/tasks" className="text-sm text-muted hover:text-ink">
+                See all {data.total}
+              </Link>
+            )}
+          </div>
+          {data.recent.length ? (
+            <ul>
+              {data.recent.map((task) => (
+                <TaskRow key={task.task_id} task={task} />
+              ))}
+            </ul>
+          ) : (
+            <p className="px-5 pb-6 text-muted">
+              No tasks yet. Describe something you want built or researched, and
+              seven judges will look at the result.
+            </p>
+          )}
+        </section>
 
-      <aside className="command-panel focus-panel">
-        <div className="focus-orb"><span>AI</span></div><span className="panel-label">OPERATOR INSIGHT</span><h2>Focus on the signal.</h2><p>Check what the council decided before you use a result.</p><Link to="/council">Review decisions <span>→</span></Link>
-      </aside>
-    </section>
-  </div>;
+        <Link to="/council" className="block px-2 text-center">
+          <h2 className="section-title mb-3">
+            {session && !session.verdict
+              ? "The council is voting"
+              : "Last council"}
+          </h2>
+          <SeatArc
+            {...session}
+            live={Boolean(session && !session.verdict)}
+            className="mx-auto max-w-72"
+          />
+          <p className="mt-3">{sessionText(session)}</p>
+          {session && (
+            <p className="truncate text-sm text-muted">
+              {countVotes(session.votes) || session.goal}
+            </p>
+          )}
+        </Link>
+      </div>
+
+      {data.total > 0 && (
+        <section className="mt-12 grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div>
+            <h2 className="section-title mb-4">The last two weeks</h2>
+            <DayChart days={data.per_day} />
+          </div>
+          <dl className="grid grid-cols-[1fr_auto] gap-y-2 px-2">
+            {[
+              ["You accepted", counts.approved],
+              ["You rejected", counts.rejected],
+              ["Failed", counts.failed],
+              [
+                "Council approval",
+                `${Math.round(council.approval_rate * 100)}%`,
+              ],
+              ["Average score", council.avg_score.toFixed(1)],
+            ].map(([label, value]) => (
+              <React.Fragment key={label}>
+                <dt className="text-muted">{label}</dt>
+                <dd className="text-right font-semibold">{value}</dd>
+              </React.Fragment>
+            ))}
+          </dl>
+        </section>
+      )}
+    </>
+  );
 }
-
-export default Dashboard;

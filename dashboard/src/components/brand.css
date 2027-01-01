@@ -1,0 +1,62 @@
+.ae-mark {
+  display: block;
+  flex-shrink: 0;
+}
+.ae-seat {
+  fill: var(--ink);
+}
+.ae-you {
+  fill: var(--brass);
+}
+.ae-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--ink);
+}
+.ae-wordmark {
+  font-family: var(--display);
+  font-size: 23px;
+  line-height: 1;
+}
+/* one seat after the other lights up, like votes coming in */
+.ae-mark-active .ae-seat {
+  animation: ae-seat 2.1s calc(var(--seat) * 0.16s) ease-in-out infinite;
+}
+@keyframes ae-seat {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+.ae-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.ae-thinking small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ae-boot {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  min-height: 100dvh;
+  color: var(--muted);
+  background: var(--table);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ae-mark-active .ae-seat {
+    animation: none;
+  }
+}

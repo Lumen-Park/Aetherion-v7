@@ -116,7 +116,7 @@ export function Modal({ title, subtitle, onClose, children }) {
       >
         <header>
           <div>
-            <span className="aw-kicker">YOUR WORKSPACE</span>
+            <span className="aw-kicker">Your workspace</span>
             <h2>{title}</h2>
             <p>{subtitle}</p>
           </div>
@@ -137,7 +137,7 @@ export function CouncilCard({ names, onOpen }) {
           <ShieldCheck size={16} />
           Council deliberation
         </span>
-        <small>DEMO VERDICT</small>
+        <small>Demo verdict</small>
       </div>
       <div className="aw-vote-avatars">
         {names.map((name, i) => (
@@ -190,7 +190,7 @@ export function Answer({
       <div className="aw-answer-body">
         <div className="aw-author">
           <strong>Aetherion</strong>
-          <span>CHIEF OF STAFF</span>
+          <span>Chief of staff</span>
           <small>
             {message.streaming
               ? "Composing…"

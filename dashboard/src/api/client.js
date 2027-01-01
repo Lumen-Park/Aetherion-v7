@@ -1,91 +1,112 @@
 import axios from "axios";
+import { clearToken, getToken, getWorkspace } from "./session";
 
-const API_BASE = `${(import.meta.env.VITE_API_ORIGIN || "").replace(/\/$/, "")}/api`;
+const ORIGIN = (import.meta.env.VITE_API_ORIGIN || "").replace(/\/$/, "");
 
 export const apiClient = axios.create({
-  baseURL: API_BASE,
+  baseURL: `${ORIGIN}/api`,
   headers: { "Content-Type": "application/json" },
 });
 
-// Request interceptor to add auth token
 apiClient.interceptors.request.use((config) => {
-  const token =
-    localStorage.getItem("aetherion_token") ||
-    sessionStorage.getItem("aetherion_token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
+  const token = getToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
-// Auth endpoints
+// What to tell the user when a request fails.
+export const errorText = (error) => {
+  const detail = error.response?.data?.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail))
+    return detail
+      .map((item) => item.msg?.replace("Value error, ", ""))
+      .join(". ");
+  return "The server isn't answering. Check that run.py is still running.";
+};
+
 export const authAPI = {
   login: (credentials) => apiClient.post("/auth/login", credentials),
   providers: () => apiClient.get("/auth/providers"),
-  oauthLoginUrl: (provider) => apiClient.get(`/oauth/login/${provider}`),
 };
 
-// Tasks endpoints
 export const tasksAPI = {
-  runPipeline: (goal, mode, idempotencyKey) =>
+  overview: () => apiClient.get("/overview"),
+  list: () => apiClient.get("/tasks"),
+  get: (id) => apiClient.get(`/tasks/${id}`),
+  launch: (goal, mode) =>
     apiClient.post(
       "/tasks/pipeline",
-      { goal, mode },
-      {
-        headers: { "Idempotency-Key": idempotencyKey },
-      },
+      { goal, mode, workspace_id: getWorkspace() },
+      { headers: { "Idempotency-Key": newKey() } },
     ),
-  getPipelineStatus: (taskId) => apiClient.get(`/tasks/pipeline/${taskId}`),
-  runLab: (goal, idempotencyKey) =>
-    apiClient.post(
-      "/tasks/lab",
-      { goal },
-      {
-        headers: { "Idempotency-Key": idempotencyKey },
-      },
-    ),
-  getLabStatus: (taskId) => apiClient.get(`/tasks/lab/${taskId}`),
-  override: (taskId, reason) =>
-    apiClient.post(`/tasks/override/${taskId}`, null, { params: { reason } }),
+  decide: (id, decision, reason) =>
+    apiClient.post(`/tasks/override/${id}`, null, {
+      params: { decision, reason },
+    }),
 };
 
-// Agents endpoints
+// crypto.randomUUID is missing on plain http, like a phone on your wifi
+const newKey = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+
 export const agentsAPI = {
   list: () => apiClient.get("/agents"),
-  colleges: () => apiClient.get("/agents/colleges"),
-  institutionCatalog: () => apiClient.get("/institution/catalog"),
+  catalog: () => apiClient.get(`/agent-catalog/${getWorkspace()}`),
+  saveCatalog: (agents) =>
+    apiClient.put(`/agent-catalog/${getWorkspace()}`, { agents }),
 };
 
-// Council endpoints
 export const councilAPI = {
   stats: () => apiClient.get("/council/stats"),
-  judges: () => apiClient.get("/council/judges"),
+  rules: () => apiClient.get(`/constitution/${getWorkspace()}`),
+  saveRules: (rules) => apiClient.put(`/constitution/${getWorkspace()}`, rules),
 };
 
-// WebSocket for real-time deliberation
-// Returns { close } so the page can really stop it when you leave.
-export const connectDeliberationSocket = (onMessage) => {
-  let ws;
+/**
+ * Follow the council live. onSession gets the whole session after every vote,
+ * onStatus gets "live", "offline" or "signed-out". Returns a stop function.
+ */
+export function followCouncil(onSession, onStatus) {
+  let socket;
   let retry;
-  let closed = false;
-  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  let stopped = false;
+  const base = (ORIGIN || window.location.origin).replace(/^http/, "ws");
+
   const connect = () => {
-    ws = new WebSocket(
-      `${protocol}//${window.location.host}/api/ws/deliberation`,
-    );
-    ws.onmessage = (event) => onMessage(JSON.parse(event.data));
-    ws.onclose = () => {
-      if (!closed) retry = setTimeout(connect, 3000);
+    socket = new WebSocket(`${base}/api/ws/deliberation`);
+    socket.onopen = () => socket.send(JSON.stringify({ token: getToken() }));
+    socket.onmessage = (event) => {
+      const message = JSON.parse(event.data);
+      onStatus("live");
+      if (message.type === "session") onSession(message.session);
+    };
+    socket.onclose = (event) => {
+      if (stopped) return;
+      if (event.code === 4401) return onStatus("signed-out");
+      onStatus("offline");
+      retry = setTimeout(connect, 3000);
     };
   };
   connect();
-  return {
-    close: () => {
-      closed = true;
-      clearTimeout(retry);
-      ws.close();
-    },
+
+  return () => {
+    stopped = true;
+    clearTimeout(retry);
+    socket.close();
   };
-};
+}
+
+// An old login (or a server with new secrets): back to the sign-in page.
+apiClient.interceptors.response.use(undefined, (error) => {
+  const signingIn = error.config?.url?.startsWith("/auth");
+  if (error.response?.status === 401 && getToken() && !signingIn) {
+    clearToken();
+    window.dispatchEvent(new Event("aetherion:signed-out"));
+  }
+  return Promise.reject(error);
+});
 
 export default apiClient;

@@ -1,121 +1,117 @@
-import React, { useState } from 'react';
-import { tasksAPI, apiClient } from '../api/client';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { errorText, tasksAPI } from "../api/client";
+import useLoad from "../hooks/useLoad";
+import { isActive, MODES } from "../lib/tasks";
+import { ErrorState, LoadingState } from "./AsyncState";
+import TaskRow from "./TaskRow";
 
-function Tasks() {
-  const [goal, setGoal] = useState('');
-  const [mode, setMode] = useState('pipeline');
-  const [taskId, setTaskId] = useState('');
-  const [status, setStatus] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [progress, setProgress] = useState(null);
+function NewTask() {
+  const navigate = useNavigate();
+  const [goal, setGoal] = useState("");
+  const [mode, setMode] = useState("pipeline");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
-  const generateIdempotencyKey = () => `${Date.now()}-${Math.random().toString(36)}`;
-
-  const submitTask = async () => {
-    setLoading(true);
-    const key = generateIdempotencyKey();
+  const launch = async (event) => {
+    event.preventDefault();
+    setSending(true);
+    setError("");
     try {
-      const res = await tasksAPI.runPipeline(goal, mode, key);
-      setTaskId(res.data.task_id);
-      setProgress(null);
-      pollStatus(res.data.task_id);
-    } catch (err) {
-      setStatus({ status: 'not started', result: err.response?.data?.detail || 'Could not reach the server.' });
-      setLoading(false);
+      const { data } = await tasksAPI.launch(goal.trim(), mode);
+      navigate(`/tasks/${data.task_id}`);
+    } catch (problem) {
+      setError(errorText(problem));
+      setSending(false);
     }
   };
 
-  const pollStatus = async (id) => {
-    const interval = setInterval(async () => {
-      try {
-        const [statusRes, progressRes] = await Promise.all([
-          tasksAPI.getPipelineStatus(id),
-          apiClient.get(`/tasks/pipeline/${id}/progress`).catch(() => null)
-        ]);
-        setStatus(statusRes.data);
-        if (progressRes) setProgress(progressRes.data);
-        if (statusRes.data.status === 'completed' || statusRes.data.status === 'failed') {
-          clearInterval(interval);
-          setLoading(false);
-        }
-      } catch (err) {
-        clearInterval(interval);
-        setLoading(false);
-      }
-    }, 2000);
-  };
-
   return (
-    <div>
-      <p className="eyebrow">Execution studio</p><h1 className="page-title">Launch a deliberate task.</h1><p className="page-subtitle mb-8">Choose a workflow, describe the outcome, and follow its governed progress in real time.</p>
-      <div className="panel p-6 md:p-8 mb-6">
-        <div className="mb-5 flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-400/15 text-indigo-200">↗</span><div><h2 className="font-bold text-white">New request</h2><p className="text-xs text-slate-400">A unique run is created when you launch.</p></div></div>
-        <textarea
-          value={goal}
-          onChange={(e) => setGoal(e.target.value)}
-          placeholder="Enter your task goal..."
-          className="field mb-4 min-h-28 resize-y"
-          rows="3"
-        />
-        <select
-          value={mode}
-          onChange={(e) => setMode(e.target.value)}
-          className="field mb-4 w-full md:mr-3 md:w-48"
-        >
-          <option value="pipeline">Pipeline</option>
-          <option value="lab">Experiment</option>
-          <option value="invent">Invention</option>
-        </select>
-        <button
-          onClick={submitTask}
-          disabled={loading || !goal}
-          className="btn-primary mb-4"
-        >
-          {loading ? 'Processing...' : 'Run Task'}
-        </button>
-      </div>
-
-      {/* Progress Bar */}
-      {progress && (
-        <div className="panel p-6 mb-6">
-          <div className="flex items-center justify-between mb-4"><h3 className="text-xl font-semibold text-white">Task progress</h3><span className="rounded-full bg-indigo-400/15 px-3 py-1 text-xs font-bold text-indigo-200">{progress.state}</span></div>
-          <div className="w-full bg-white/10 rounded-full h-2 mb-4 overflow-hidden">
-            <div
-              className="bg-gradient-to-r from-indigo-500 to-cyan-300 h-2 rounded-full transition-all duration-500"
-              style={{ width: `${progress.progress_percent}%` }}
-            ></div>
-          </div>
-          <p className="text-sm text-slate-300">
-            {loading ? `Estimated remaining: ${Math.round(progress.estimated_remaining)} seconds` : 'Finished.'}
-          </p>
-        </div>
+    <form onSubmit={launch} className="panel mb-10 p-5 sm:p-6">
+      <label htmlFor="goal" className="section-title">
+        What do you want done?
+      </label>
+      <textarea
+        id="goal"
+        value={goal}
+        onChange={(event) => setGoal(event.target.value)}
+        placeholder="Write a Python function that finds duplicate files in a folder"
+        className="field mt-3 min-h-28 resize-y"
+        required
+      />
+      <fieldset className="mt-4 grid gap-2 sm:grid-cols-3">
+        <legend className="sr-only">Kind of task</legend>
+        {Object.entries(MODES).map(([id, { label, hint }]) => (
+          <label
+            key={id}
+            className={`cursor-pointer rounded-md border p-3.5 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brass ${mode === id ? "border-ink bg-deep" : "border-line"}`}
+          >
+            <input
+              type="radio"
+              name="mode"
+              value={id}
+              checked={mode === id}
+              onChange={() => setMode(id)}
+              className="sr-only"
+            />
+            <span className="font-semibold">{label}</span>
+            <span className="mt-1 block text-sm leading-snug text-muted">
+              {hint}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      {error && (
+        <p role="alert" className="mt-4 text-no">
+          {error}
+        </p>
       )}
-
-      {status && (
-        <div className="panel p-6">
-          <h3 className="text-xl font-semibold mb-4 text-white">Task status <span className="ml-2 text-sm font-medium text-indigo-200">{status.status}</span></h3>
-          {status.council_verdict && (
-            <div className="mb-4">
-              <p className="font-semibold">
-                Council Verdict:
-                <span className={`ml-2 ${
-                  status.council_verdict.verdict === 'APPROVED' ? 'text-green-600' :
-                  status.council_verdict.verdict === 'REJECTED' ? 'text-red-600' : 'text-yellow-600'
-                }`}>
-                  {status.council_verdict.verdict} (Score: {status.council_verdict.score?.toFixed(2)})
-                </span>
-              </p>
-            </div>
-          )}
-          {status.result && (
-            <pre className="bg-slate-950/40 border border-white/5 text-slate-200 p-4 rounded-xl overflow-auto max-h-96 text-xs">
-              {status.result}
-            </pre>
-          )}
-        </div>
-      )}
-    </div>
+      <button
+        className="btn-primary mt-5 w-full sm:w-auto"
+        disabled={sending || !goal.trim()}
+      >
+        {sending ? "Starting" : "Start task"}
+      </button>
+    </form>
   );
 }
 
-export default Tasks;
+export default function Tasks() {
+  const { data, error, reload } = useLoad(tasksAPI.list, (latest) =>
+    latest?.tasks.some(isActive) ? 2500 : 15000,
+  );
+  const tasks = data?.tasks || [];
+  // the ones you have to do something about go first
+  const waiting = tasks.filter((task) => task.status === "review");
+  const others = tasks.filter((task) => task.status !== "review");
+
+  return (
+    <>
+      <h1 className="page-title mb-7">Tasks</h1>
+      <NewTask />
+      {error && !data && <ErrorState message={error} onRetry={reload} />}
+      {!data && !error && <LoadingState label="Loading your tasks" />}
+      {data && !tasks.length && (
+        <p className="text-muted">Tasks you start show up here.</p>
+      )}
+      {[
+        ["Needs your decision", waiting],
+        ["Everything else", others],
+      ].map(
+        ([title, list]) =>
+          list.length > 0 && (
+            <section key={title} className="mb-10">
+              <h2 className="section-title mb-3">
+                {waiting.length ? title : "Your tasks"}
+              </h2>
+              <ul className="panel overflow-hidden">
+                {list.map((task) => (
+                  <TaskRow key={task.task_id} task={task} />
+                ))}
+              </ul>
+            </section>
+          ),
+      )}
+    </>
+  );
+}

@@ -17,7 +17,7 @@ const COLLEGES = [
   "Evaluation",
 ];
 
-const palette = ["#d5bd8c", "#91b9a8", "#93a9cf", "#c58d83"];
+const palette = ["#dcbb74", "#81c9a5", "#a7bbb4", "#e27266"];
 const aliases = {
   critic: "Evaluation",
   security: "Security",
@@ -189,9 +189,9 @@ export default function AgentConstellation({
           const radius = (focus ? 6.2 : live ? 5 : 3.5) * pulse;
           const color =
             focus || live
-              ? "#f0d28b"
+              ? "#dcbb74"
               : status === "completed"
-                ? "#8dbda5"
+                ? "#81c9a5"
                 : palette[node.index % palette.length];
           ctx.beginPath();
           ctx.arc(node.x, node.y, radius * 2.4, 0, Math.PI * 2);
@@ -248,8 +248,8 @@ export default function AgentConstellation({
       <div className="aw-constellation-meta">
         <span>
           {live
-            ? "LIVE INSTITUTIONAL CONSTELLATION"
-            : "INSTITUTIONAL CONSTELLATION"}
+            ? "Live institutional constellation"
+            : "Institutional constellation"}
         </span>
         <b>{hovered || "Chief of Staff"}</b>
         <small>

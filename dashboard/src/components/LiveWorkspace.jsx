@@ -28,10 +28,8 @@ import {
   Trash2,
   FileText,
 } from "lucide-react";
-import OrbitalCore from "./OrbitalCore";
-import BrandMark, { BrandLockup, ThinkingSignature } from "./BrandMark";
+import BrandMark, { ThinkingSignature } from "./BrandMark";
 import WorkspaceWelcome from "./WorkspaceWelcome";
-import AgentConstellation from "./AgentConstellation";
 import VoiceControls from "./VoiceControls";
 import { IconButton, download } from "./WorkspaceParts";
 import "./workspace-premium.css";
@@ -119,18 +117,15 @@ const writeProfileCache = (profile) => {
   }
 };
 const replayWorkspaceEvents = (events = []) => {
-  const activity = [],
-    agents = new Map();
+  const activity = [];
   let council = null;
   for (const item of events) {
     const event = item.event,
       data = item.payload || {};
     if (event === "agent.started" || event === "agent.completed") {
       const status = event === "agent.started" ? "working" : "completed";
-      agents.set(data.name, { name: data.name, status });
       activity.push(`${data.name}: ${status}`);
     } else if (event === "council.vote") {
-      agents.set(data.judge, { name: data.judge, status: "voting" });
       activity.push(`${data.judge}: voting`);
     } else if (event === "council.verdict") {
       council = data;
@@ -155,7 +150,6 @@ const replayWorkspaceEvents = (events = []) => {
   }
   return {
     activity: activity.slice(-20),
-    agents: [...agents.values()].slice(-14),
     council,
   };
 };
@@ -186,7 +180,6 @@ export default function LiveWorkspace({ onLogout }) {
   const [busy, setBusy] = useState(false),
     [activity, setActivity] = useState([]);
   const [feedback, setFeedback] = useState({});
-  const [agents, setAgents] = useState([]);
   const [council, setCouncil] = useState(null);
   const [councilAction, setCouncilAction] = useState(null);
   const [drawer, setDrawer] = useState(false),
@@ -471,7 +464,6 @@ export default function LiveWorkspace({ onLogout }) {
       setMessages([]);
       setFeedback({});
       setActivity([]);
-      setAgents([]);
       setCouncil(null);
       setBusy(false);
       return;
@@ -481,7 +473,6 @@ export default function LiveWorkspace({ onLogout }) {
     setMessages([]);
     setFeedback({});
     setActivity([]);
-    setAgents([]);
     setCouncil(null);
     const sync = async () => {
       const chat = await (
@@ -503,7 +494,6 @@ export default function LiveWorkspace({ onLogout }) {
         .find((message) => message.metadata?.council)?.metadata?.council;
       const replay = replayWorkspaceEvents(chat.recent_events);
       setActivity(replay.activity);
-      setAgents(replay.agents);
       setCouncil(replay.council || latestCouncil || null);
       cursor = Math.max(cursor, chat.last_event_sequence || 0);
       setBusy(chat.messages.some((m) => m.metadata?.status === "running"));
@@ -544,27 +534,6 @@ export default function LiveWorkspace({ onLogout }) {
                   ...items.slice(-19),
                   `${data.name}: ${event[1].endsWith("started") ? "working" : "finished"}`,
                 ]);
-              if (
-                event[1] === "agent.started" ||
-                event[1] === "agent.completed"
-              )
-                setAgents((items) =>
-                  [
-                    ...items.filter((item) => item.name !== data.name),
-                    {
-                      name: data.name,
-                      status:
-                        event[1] === "agent.started" ? "working" : "completed",
-                    },
-                  ].slice(-14),
-                );
-              if (event[1] === "council.vote")
-                setAgents((items) =>
-                  [
-                    ...items.filter((item) => item.name !== data.judge),
-                    { name: data.judge, status: "voting" },
-                  ].slice(-14),
-                );
               if (event[1] === "message.finished")
                 setActivity((items) => [
                   ...items.slice(-19),
@@ -859,7 +828,6 @@ export default function LiveWorkspace({ onLogout }) {
     setAttachments([]);
     setResearchSources([]);
     setResearchSourceDraft("");
-    setAgents([]);
     setCouncil(null);
     setArtifactPanel(null);
     setPaletteOpen(false);
@@ -1081,9 +1049,6 @@ export default function LiveWorkspace({ onLogout }) {
             : undefined
         }
       >
-        <div className="aw-brand">
-          <BrandLockup caption="YOUR LIVE WORKSPACE" />
-        </div>
         <button className="aw-new" onClick={newConversation}>
           <Plus size={18} /> New conversation
         </button>
@@ -1239,10 +1204,10 @@ export default function LiveWorkspace({ onLogout }) {
         <div className="aw-preview-note">
           <span>
             {connected && syncState === "connected"
-              ? "SERVER SYNCED"
+              ? "Saved"
               : syncState === "offline"
-                ? "OFFLINE"
-                : "SYNCING"}
+                ? "Offline"
+                : "Syncing"}
           </span>
           <p>
             Conversations are stored on your Aetherion server. Voice transcripts
@@ -1285,12 +1250,12 @@ export default function LiveWorkspace({ onLogout }) {
           >
             <i />
             {syncState === "connected"
-              ? "Cloud synced · advisory"
+              ? "Saved on the server"
               : syncState === "reconnecting"
                 ? "Reconnecting…"
                 : syncState === "offline"
-                  ? "Offline · retrying"
-                  : "Syncing workspace…"}
+                  ? "Offline, trying again"
+                  : "Connecting"}
           </span>
         </header>
         <div
@@ -1303,9 +1268,6 @@ export default function LiveWorkspace({ onLogout }) {
         >
           {!messages.length && (
             <div className="aw-empty">
-              <div className="aw-orbital-stage">
-                <OrbitalCore />
-              </div>
               <WorkspaceWelcome
                 nickname={profile.nickname}
                 freeze={Boolean(draft.trim())}
@@ -1325,7 +1287,7 @@ export default function LiveWorkspace({ onLogout }) {
                     active={message.metadata?.status === "running"}
                   />
                 )}
-                {message.role === "user" ? "YOU" : "AETHERION"}{" "}
+                {message.role === "user" ? "You" : "Aetherion"}{" "}
                 {message.metadata?.status && `· ${message.metadata.status}`}
               </small>
               {message.role === "assistant" &&
@@ -1382,8 +1344,8 @@ export default function LiveWorkspace({ onLogout }) {
                     </span>
                     <small>
                       {message.metadata.sources.some((source) => source.url)
-                        ? "ALLOWLISTED HTTPS RETRIEVAL"
-                        : "ATTACHMENTS ONLY · NO WEB SEARCH"}
+                        ? "Only sites the server allows"
+                        : "Attachments only, no web search"}
                     </small>
                   </div>
                   <div className="aw-source-trace-list">
@@ -1449,7 +1411,7 @@ export default function LiveWorkspace({ onLogout }) {
                       <ShieldCheck size={16} />
                       Live Council verdict
                     </span>
-                    <small>SEVEN JUDGES · HUMAN REVIEW</small>
+                    <small>Seven judges, human review</small>
                   </div>
                   <div className="aw-vote-bar">
                     {message.metadata.council.votes?.map((vote) => (
@@ -1600,14 +1562,13 @@ export default function LiveWorkspace({ onLogout }) {
           <div className="aw-council-live-status" role="status">
             <ShieldCheck size={15} />
             <span>
-              Council {council.decision || "review"} · {council.approvals || 0}
-               approve / {council.rejections || 0} reject
+              Council vote: {council.approvals || 0} approve,{" "}
+              {council.rejections || 0} reject
             </span>
           </div>
         )}
         {activity.length > 0 && (
           <div className="aw-live-activity">
-            <AgentConstellation activeAgents={agents} live />
             <details>
               <summary>Agent activity · {activity.at(-1)}</summary>
               {activity.map((item, i) => (
@@ -1645,7 +1606,7 @@ export default function LiveWorkspace({ onLogout }) {
                   <Paperclip size={12} />
                   <span>{file.name}</span>
                   {file.content && (
-                    <small className="aw-attachment-ingested">TEXT READY</small>
+                    <small className="aw-attachment-ingested">Text ready</small>
                   )}
                   <IconButton
                     label={`Remove ${file.name}`}
@@ -1667,7 +1628,7 @@ export default function LiveWorkspace({ onLogout }) {
                 <span>
                   <Link size={13} /> Research sources
                 </span>
-                <small>HTTPS · SERVER ALLOWLISTED</small>
+                <small>HTTPS, only allowed sites</small>
               </div>
               {researchSources.length > 0 && (
                 <div
@@ -1722,7 +1683,7 @@ export default function LiveWorkspace({ onLogout }) {
           <textarea
             ref={composer}
             aria-label="Message Aetherion"
-            placeholder="An idea, a question, a little ambition…"
+            placeholder="Write a message"
             value={draft}
             onChange={(e) => updateDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -1882,7 +1843,7 @@ export default function LiveWorkspace({ onLogout }) {
           >
             <header className="aw-modal-header">
               <div>
-                <span className="aw-kicker">OPERATOR PROFILE</span>
+                <span className="aw-kicker">Operator profile</span>
                 <h2 id="live-profile-title">Make the institution yours.</h2>
                 <p>
                   These preferences sync to your account and label the live
@@ -1924,7 +1885,7 @@ export default function LiveWorkspace({ onLogout }) {
                 />
               </label>
             </div>
-            <div className="aw-section-label">YOUR SEVEN COUNCIL MEMBERS</div>
+            <div className="aw-section-label">Your seven council members</div>
             <div className="aw-profile-fields aw-profile-council-fields">
               {profileDraft.council.map((name, index) => (
                 <label key={DEFAULT_PROFILE.council[index]}>
@@ -1968,7 +1929,7 @@ export default function LiveWorkspace({ onLogout }) {
             <header>
               <div>
                 <span className="aw-kicker">
-                  <Command size={12} /> COMMAND CENTER
+                  <Command size={12} /> Command center
                 </span>
                 <h2>What would you like to do?</h2>
               </div>
@@ -2035,7 +1996,7 @@ export default function LiveWorkspace({ onLogout }) {
                 <ChevronRight size={15} />
               </button>
             </div>
-            <div className="aw-command-section-label">RESPONSE MODE</div>
+            <div className="aw-command-section-label">Response mode</div>
             <div className="aw-command-modes">
               {[
                 ["quick", "Quick", "Direct answer"],
