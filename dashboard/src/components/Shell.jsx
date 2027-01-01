@@ -10,6 +10,7 @@ import {
   Scale,
   Users,
 } from "lucide-react";
+import useAlerts from "../hooks/useAlerts";
 import { BrandLockup } from "./BrandMark";
 
 const pages = [
@@ -24,6 +25,7 @@ const pages = [
 
 /** Menu on the left, or at the bottom on small screens. */
 export default function Shell({ onLogout, error }) {
+  useAlerts();
   const inChat = useLocation().pathname.startsWith("/workspace");
   return (
     <div className={`shell ${inChat ? "shell-chat" : ""}`}>

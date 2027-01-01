@@ -5,6 +5,7 @@ import { tasksAPI } from "../api/client";
 import useCouncil from "../hooks/useCouncil";
 import useLoad from "../hooks/useLoad";
 import { countVotes, sessionText } from "../lib/council";
+import AlertSwitch from "./AlertSwitch";
 import { ErrorState, LoadingState } from "./AsyncState";
 import DayChart from "./DayChart";
 import SeatArc from "./SeatArc";
@@ -57,9 +58,12 @@ export default function Dashboard() {
               : `Everything is running. ${system.model} answers with ${data.agents} experts.`}
           </p>
         </div>
-        <Link to="/tasks" className="btn-primary">
-          <Plus size={18} aria-hidden="true" /> New task
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <AlertSwitch />
+          <Link to="/tasks" className="btn-primary">
+            <Plus size={18} aria-hidden="true" /> New task
+          </Link>
+        </div>
       </header>
 
       {error && (

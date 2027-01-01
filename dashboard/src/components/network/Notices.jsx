@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { networkAPI } from "../../api/client";
 import useLoad from "../../hooks/useLoad";
+import AlertSwitch from "../AlertSwitch";
 import { ErrorState, LoadingState } from "../AsyncState";
 import { Time } from "./parts";
 
@@ -18,7 +19,10 @@ export default function Notices() {
   if (!data) return <LoadingState label="Loading your notices" />;
   return (
     <>
-      <h1 className="page-title mb-6">Notices</h1>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <h1 className="page-title">Notices</h1>
+        <AlertSwitch />
+      </div>
       {!data.notices.length && (
         <p className="text-muted">
           Invites, replies and objections to your work show up here.

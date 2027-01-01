@@ -79,7 +79,7 @@ function createWindow() {
   webContents.on('render-process-gone', open);
 
   // voice input needs the microphone, copy buttons the clipboard
-  const allowed = ['media', 'clipboard-sanitized-write'];
+  const allowed = ['media', 'notifications', 'clipboard-sanitized-write'];
   webContents.session.setPermissionRequestHandler((contents, name, answer) =>
     answer(allowed.includes(name) && isServerPage(contents.getURL())),
   );
