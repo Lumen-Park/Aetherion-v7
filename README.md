@@ -1,4 +1,4 @@
-![Asch: Consensus non veritas](doc/images/banner.png)
+![Asch: Consensus non veritas](doc/images/brand/asch-banner-github-social-preview.png)
 
 # Asch v7
 
@@ -202,7 +202,7 @@ canned answers.
 [API](API_REFERENCE.md) · [User guide](doc/user-guide.md) ·
 [Deployment](doc/deployment.md) · [Judge panel reviews](JUDGE_PANEL_REVIEW.md) ·
 [Live workspace](LIVE_WORKSPACE.md) · [Security](SECURITY.md) ·
-[Network](doc/network.md) ·
+[Network](doc/network.md) · [Pictures](doc/brand.md) ·
 [Changelog](doc/changelog.md)
 
 ## License

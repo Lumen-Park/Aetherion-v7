@@ -5,6 +5,8 @@
 ### Added
 - The Asch Network: profiles, rooms, research records, objections, reviews, a
   feed and a library. See `doc/network.md`.
+- Notifications when a task needs your decision, like "One judge disagrees", and
+  for news from the network. Turn them on with **Notify me**.
 - New logo and colours: the shield with the blue feather, navy and gold. Seven
   seats fill in while the judge panel votes.
 - The Judge panel page shows votes live.

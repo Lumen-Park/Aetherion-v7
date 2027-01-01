@@ -27,7 +27,7 @@ export const RECORD_STATUS = {
   reproduced: ["Reproduced", "Someone else got the same result.", "--yes"],
   disputed: ["Disputed", "A serious objection is open.", "--feather"],
   corrected: ["Corrected", "The authors fixed a problem.", "--maybe"],
-  withdrawn: ["Withdrawn", "The authors no longer stand by it.", "--no"],
+  withdrawn: ["Withdrawn", "The authors no longer stand by it.", "--muted"],
 };
 
 export const OUTCOMES = {

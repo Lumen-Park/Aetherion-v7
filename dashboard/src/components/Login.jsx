@@ -9,7 +9,7 @@ import {
   regionName,
   suggestedCountry,
 } from "../lib/experience";
-import seal from "../brand/seal.webp";
+import crest from "../brand/crest.webp";
 import { BrandLockup } from "./BrandMark";
 import CountryPicker from "./CountryPicker";
 import "./login.css";
@@ -45,11 +45,11 @@ const FIELDS = {
   },
 };
 
-/** The seal: seven stars for seven judges, and one feather that disagrees. */
+/** The crest: seven stars for seven judges, and one feather that disagrees. */
 function Opening() {
   return (
     <section className="login-opening">
-      <img src={seal} alt="Asch seal: Consensus non veritas" />
+      <img src={crest} alt="Asch crest: Consensus non veritas" />
       <h1>
         Seven judges check the work.
         <br />

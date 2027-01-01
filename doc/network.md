@@ -27,7 +27,7 @@ versions from before it was published, but they do see objections from then.
 | Withdrawn | the authors took it back, with a public reason |
 
 Reviews and attempts only count for the newest version. Reviewed and reproduced
-records get a green wax seal, withdrawn ones a red one.
+records get a green wax seal, withdrawn ones a broken black one.
 
 **Objections.** An author can only accept one ("upheld"). Only the person who
 raised it can say it's answered. Nobody can delete one.

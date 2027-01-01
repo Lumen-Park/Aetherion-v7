@@ -7,8 +7,8 @@ import useLoad from "../../hooks/useLoad";
 import { OUTCOMES, RECORD_KINDS, RECORD_STATUS } from "../../lib/network";
 import { niceName } from "../../lib/seats";
 import { ErrorState, LoadingState } from "../AsyncState";
+import black from "../../brand/wax-black.webp";
 import green from "../../brand/wax-green.webp";
-import red from "../../brand/wax-red.webp";
 import SeatArc from "../SeatArc";
 import VoteList from "../VoteList";
 import {
@@ -33,11 +33,11 @@ const JUDGES = [
   "AschPrime",
 ];
 
-// a seal only when someone else checked it, or when it was taken back
+// green: other people checked it. Broken and black: it no longer counts.
 const SEALS = {
-  reviewed: [green, "Checked by others"],
-  reproduced: [green, "Checked by others"],
-  withdrawn: [red, "Withdrawn"],
+  reviewed: [green, "Seal: checked by others"],
+  reproduced: [green, "Seal: checked by others"],
+  withdrawn: [black, "Broken seal: withdrawn"],
 };
 
 /** Links in the evidence are clickable, the rest is plain text. */
@@ -401,7 +401,7 @@ export default function Record() {
           {RECORD_STATUS[record.status][1]}
         </p>
         {record.withdrawn_by && (
-          <Words className="mt-3 border-l-2 border-no pl-4">
+          <Words className="mt-3 border-l-2 border-line pl-4">
             {record.withdrawn_by.name} withdrew it: {record.withdrawn_reason}
           </Words>
         )}
@@ -548,7 +548,7 @@ export default function Record() {
           {SEALS[record.status] && (
             <img
               src={SEALS[record.status][0]}
-              alt={`Seal: ${SEALS[record.status][1]}`}
+              alt={SEALS[record.status][1]}
               width="150"
               height="150"
             />
