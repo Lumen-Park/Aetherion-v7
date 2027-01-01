@@ -75,7 +75,7 @@ Critical data directories:
 Manual backup:
 
 ```bash
-tar -czf backup_$(date +%Y%m%d).tar.gz memory/ audit/ workspaces/ council_archive/
+tar -czf backup_$(date +%Y%m%d).tar.gz memory/ audit/ workspaces/ council_archive/ data/
 ```
 
 Automated backup script:

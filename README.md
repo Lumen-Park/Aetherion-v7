@@ -1,3 +1,5 @@
+![Asch: Consensus non veritas](doc/images/banner.png)
+
 # Asch v7
 
 [![CI](https://github.com/Lumen-Park/Aetherion-v7/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/Lumen-Park/Aetherion-v7/actions/workflows/main.yml)
@@ -93,6 +95,19 @@ address, like `192.168.1.5:8000`. Your phone has to be on the same wifi.
 `0.0.0.0` opens the server to everyone on that wifi, so turn login on first
 (see Settings).
 
+## The Asch Network
+
+![A reviewed research record with an open objection](doc/images/network.png)
+
+A place to do research with other people. Open a room with a question, and
+everyone answers it **before** they see what the others said. Then you write a
+draft together, the seven judges question it, and you publish it. Anyone can
+object. An objection can be answered, but nobody can delete it.
+
+It works for people who log in to the same server. Servers that talk to each
+other, university logins and checked profiles are planned, not built. How it
+works and how to invite people: [doc/network.md](doc/network.md).
+
 ## Using the terminal
 
 ```bash
@@ -142,6 +157,7 @@ that, and the override gets logged.
 | `api/` | FastAPI backend and the Celery worker |
 | `dashboard/` | React website |
 | `institution/` | the agent catalog |
+| `network/` | people, rooms and research records |
 | `utils/` | Docker sandbox, logs, secrets |
 | `tests/` | tests |
 | `doc/` | more docs |
@@ -164,7 +180,9 @@ canned answers.
 
 ## Not finished yet
 
-- Chat and changing the rules only work on the website and in the desktop app,
+- The network runs on one server. See the "planned" list in
+  [doc/network.md](doc/network.md).
+- The network, chat and changing the rules only work on the website and in the desktop app,
   not in the phone app.
 - Task history is kept for 7 days.
 - A task that gets interrupted starts over, it can't continue halfway.
@@ -184,6 +202,7 @@ canned answers.
 [API](API_REFERENCE.md) · [User guide](doc/user-guide.md) ·
 [Deployment](doc/deployment.md) · [Judge panel reviews](JUDGE_PANEL_REVIEW.md) ·
 [Live workspace](LIVE_WORKSPACE.md) · [Security](SECURITY.md) ·
+[Network](doc/network.md) ·
 [Changelog](doc/changelog.md)
 
 ## License

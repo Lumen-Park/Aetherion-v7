@@ -3,8 +3,10 @@
 ## Unreleased - cleanup and fixes
 
 ### Added
-- New design and logo: seven seats around you, one per judge. The seats fill
-  in while the judge panel votes.
+- The Asch Network: profiles, rooms, research records, objections, reviews, a
+  feed and a library. See `doc/network.md`.
+- New logo and colours: the shield with the blue feather, navy and gold. Seven
+  seats fill in while the judge panel votes.
 - The Judge panel page shows votes live.
 - The Overview page shows your real tasks.
 - You can reject a result too, not only accept it.
@@ -24,6 +26,8 @@
   old `AETHERION_` settings, saved rules and chats still work.
 
 ### Fixed
+- People who signed in with a provider that gave no email all shared one
+  account. Now everyone gets their own.
 - Other websites open in your browser can no longer read the live votes or
   change anything (they could when login was off).
 - Queued tasks follow the rules and agents you picked. They used to ignore them.
