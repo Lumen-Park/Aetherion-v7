@@ -1,5 +1,25 @@
-```markdown
 # Changelog
+
+## Unreleased - cleanup and fixes
+
+### Added
+- `python run.py` starts the API, dashboard and worker with one command.
+- `tests/fake_ollama.py`, so you can try everything without a model.
+- Tests that run the whole pipeline and the API.
+
+### Fixed
+- Test mode was on in the committed `.env`, so answers were always fake.
+- All 74 agents are registered now. The list used to be empty.
+- Pipeline, lab and invention tasks finish instead of getting stuck.
+- The sandbox starts with normal Docker, gVisor is optional.
+- Memory works on a fresh install (`tokenizers` 1.x breaks ChromaDB).
+- Too many requests gives a 429 instead of a 500.
+- Clear errors when Ollama or Redis isn't running.
+
+### Changed
+- `node_modules`, builds, logs, databases and `.env` are no longer in git.
+- The dashboard is built by `run.py` or Docker.
+- Interrupted tasks start over instead of trying to resume.
 
 ## v3.4.0 (April 2026) – The Production‑Hardened Institution
 
