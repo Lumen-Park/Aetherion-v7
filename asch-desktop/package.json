@@ -19,5 +19,11 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/Lumen-Park/Asch.git"
+  },
+  "overrides": {
+    "minimatch@^9.0.3": "^11.0.33",
+    "minimatch@^10.2.5": "^11.0.33",
+    "semver@~7.7.3": "^7.8.6",
+    "tar": "^8.2.4"
   }
 }
