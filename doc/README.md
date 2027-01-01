@@ -18,6 +18,6 @@ AI Research Institution.
 
 ## Quick Links
 
-- **GitHub Repository:** https://github.com/Lumen-Park/Aetherion-v7
+- **GitHub Repository:** https://github.com/Lumen-Park/Asch
 - **Docker Compose Quick Start:** `docker compose up`
 - **Swagger API Docs:** `http://localhost:8000/docs`

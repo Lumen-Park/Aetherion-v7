@@ -3,8 +3,8 @@
 ## Environment Setup
 
 ```bash
-git clone https://github.com/Lumen-Park/Aetherion-v7.git
-cd Aetherion-v7
+git clone https://github.com/Lumen-Park/Asch.git
+cd Asch
 python -m venv venv
 source venv/bin/activate   # or venv\Scripts\activate on Windows
 pip install -r requirements-dev.txt

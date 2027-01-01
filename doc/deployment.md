@@ -6,8 +6,8 @@ Kubernetes manifests. The recommended method for most users is Docker Compose.
 ## Docker Compose (One‑Command Deployment)
 
 ```bash
-git clone https://github.com/Lumen-Park/Aetherion-v7.git
-cd Aetherion-v7
+git clone https://github.com/Lumen-Park/Asch.git
+cd Asch
 cp .env.example .env          # review and adjust settings
 docker compose up              # CPU‑only
 docker compose --profile gpu up  # GPU acceleration (NVIDIA only)

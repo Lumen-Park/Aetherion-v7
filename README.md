@@ -2,7 +2,7 @@
 
 # Asch v7
 
-[![CI](https://github.com/Lumen-Park/Aetherion-v7/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/Lumen-Park/Aetherion-v7/actions/workflows/main.yml)
+[![CI](https://github.com/Lumen-Park/Asch/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/Lumen-Park/Asch/actions/workflows/main.yml)
 
 A bunch of AI agents that work together on your own computer, using
 [Ollama](https://ollama.com). You give it a goal, it picks some of its 74
@@ -20,8 +20,8 @@ You need Python 3.10+, [Node.js](https://nodejs.org) 22+ and
 [Ollama](https://ollama.com/download).
 
 ```bash
-git clone https://github.com/Lumen-Park/Aetherion-v7.git
-cd Aetherion-v7
+git clone https://github.com/Lumen-Park/Asch.git
+cd Asch
 
 python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
