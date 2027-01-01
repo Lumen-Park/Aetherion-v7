@@ -41,7 +41,7 @@ def test_which_origins_are_allowed(host, origin, ok):
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "false")
+    monkeypatch.setenv("ASCH_REQUIRE_AUTH", "false")
     return TestClient(app)
 
 

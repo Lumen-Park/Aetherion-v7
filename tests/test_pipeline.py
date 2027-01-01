@@ -22,7 +22,7 @@ from utils.sandbox import SandboxExecutor
 def ollama_server(monkeypatch):
     server = make_server()
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    monkeypatch.delenv("AETHERION_TEST_MODE")
+    monkeypatch.delenv("ASCH_TEST_MODE")
     monkeypatch.setenv("OLLAMA_HOST", f"http://127.0.0.1:{server.server_port}")
     yield server
     server.shutdown()
@@ -115,7 +115,7 @@ def test_override_works_even_if_memory_is_broken(
 
 
 def test_says_so_when_ollama_is_down(orchestrator, monkeypatch):
-    monkeypatch.delenv("AETHERION_TEST_MODE")
+    monkeypatch.delenv("ASCH_TEST_MODE")
     monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:9")
     assert LLMWrapper().available is False
     ctx = orchestrator().execute("Write a function")

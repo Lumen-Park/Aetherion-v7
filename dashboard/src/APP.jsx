@@ -31,13 +31,13 @@ export default function App() {
 
   useEffect(() => {
     const signedOut = () => setToken(null);
-    window.addEventListener("aetherion:signed-out", signedOut);
-    return () => window.removeEventListener("aetherion:signed-out", signedOut);
+    window.addEventListener("asch:signed-out", signedOut);
+    return () => window.removeEventListener("asch:signed-out", signedOut);
   }, []);
 
   const login = ({ token: newToken, workspace, remember }) => {
     saveToken(newToken, remember);
-    localStorage.setItem("aetherion_workspace", workspace);
+    localStorage.setItem("asch_workspace", workspace);
     setToken(newToken);
   };
 
@@ -78,10 +78,11 @@ export default function App() {
             <Route path="/workspace" element={chat} />
             <Route path="/tasks" element={<Tasks />} />
             <Route path="/tasks/:id" element={<TaskDetails />} />
-            <Route path="/council" element={<Council />} />
+            <Route path="/judge-panel" element={<Council />} />
             <Route path="/agents" element={<Agents />} />
             <Route path="/rules" element={<Constitution />} />
             {/* old links */}
+            <Route path="/council" element={<Navigate to="/judge-panel" />} />
             <Route path="/override" element={<Navigate to="/tasks" />} />
             <Route path="/constitution/*" element={<Navigate to="/rules" />} />
             <Route path="/catalog/*" element={<Navigate to="/agents" />} />

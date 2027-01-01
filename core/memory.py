@@ -1,5 +1,5 @@
 """
-Aetherion Memory System – ChromaDB knowledge graph + agent reputation.
+Asch Memory System – ChromaDB knowledge graph + agent reputation.
 """
 
 import json
@@ -33,7 +33,7 @@ class KnowledgeGraph:
             path=os.path.abspath(persist_dir)
         )
         self.collection = self.client.get_or_create_collection(
-            "aetherion_memory"
+            "aetherion_memory"  # old name, so saved memories stay
         )
         self.reputation = AgentReputation(persist_dir)
         self.archivist = Archivist(persist_dir)

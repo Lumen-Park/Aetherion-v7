@@ -102,11 +102,11 @@ export default function Dashboard() {
           )}
         </section>
 
-        <Link to="/council" className="block px-2 text-center">
+        <Link to="/judge-panel" className="block px-2 text-center">
           <h2 className="section-title mb-3">
             {session && !session.verdict
-              ? "The council is voting"
-              : "Last council"}
+              ? "The judge panel is voting"
+              : "Last vote"}
           </h2>
           <SeatArc
             {...session}
@@ -134,7 +134,7 @@ export default function Dashboard() {
               ["You rejected", counts.rejected],
               ["Failed", counts.failed],
               [
-                "Council approval",
+                "Judge panel approval",
                 `${Math.round(council.approval_rate * 100)}%`,
               ],
               ["Average score", council.avg_score.toFixed(1)],

@@ -41,11 +41,11 @@ class TestOIDCProvider:
 
 class TestOAuthManager:
     def test_init_loads_providers_from_env(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_OAUTH_PROVIDERS", "google,github")
-        monkeypatch.setenv("AETHERION_OAUTH_GOOGLE_CLIENT_ID", "g-id")
-        monkeypatch.setenv("AETHERION_OAUTH_GOOGLE_CLIENT_SECRET", "g-secret")
-        monkeypatch.setenv("AETHERION_OAUTH_GITHUB_CLIENT_ID", "gh-id")
-        monkeypatch.setenv("AETHERION_OAUTH_GITHUB_CLIENT_SECRET", "gh-secret")
+        monkeypatch.setenv("ASCH_OAUTH_PROVIDERS", "google,github")
+        monkeypatch.setenv("ASCH_OAUTH_GOOGLE_CLIENT_ID", "g-id")
+        monkeypatch.setenv("ASCH_OAUTH_GOOGLE_CLIENT_SECRET", "g-secret")
+        monkeypatch.setenv("ASCH_OAUTH_GITHUB_CLIENT_ID", "gh-id")
+        monkeypatch.setenv("ASCH_OAUTH_GITHUB_CLIENT_SECRET", "gh-secret")
 
         manager = OAuthManager()
         assert "google" in manager.providers
@@ -70,17 +70,17 @@ class TestOAuthManager:
             manager.get_authorization_url("nonexistent")
 
     def test_get_authorization_url_success(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_OAUTH_PROVIDERS", "test")
-        monkeypatch.setenv("AETHERION_OAUTH_TEST_CLIENT_ID", "id")
-        monkeypatch.setenv("AETHERION_OAUTH_TEST_CLIENT_SECRET", "secret")
+        monkeypatch.setenv("ASCH_OAUTH_PROVIDERS", "test")
+        monkeypatch.setenv("ASCH_OAUTH_TEST_CLIENT_ID", "id")
+        monkeypatch.setenv("ASCH_OAUTH_TEST_CLIENT_SECRET", "secret")
         monkeypatch.setenv(
-            "AETHERION_OAUTH_TEST_AUTH_ENDPOINT", "https://auth.test.com"
+            "ASCH_OAUTH_TEST_AUTH_ENDPOINT", "https://auth.test.com"
         )
         monkeypatch.setenv(
-            "AETHERION_OAUTH_TEST_TOKEN_ENDPOINT", "https://token.test.com"
+            "ASCH_OAUTH_TEST_TOKEN_ENDPOINT", "https://token.test.com"
         )
         monkeypatch.setenv(
-            "AETHERION_OAUTH_TEST_USERINFO_ENDPOINT",
+            "ASCH_OAUTH_TEST_USERINFO_ENDPOINT",
             "https://userinfo.test.com",
         )
 
@@ -97,17 +97,17 @@ class TestOAuthManager:
         assert manager._temp_state == "mystate"
 
     def test_exchange_code_for_token_success(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_OAUTH_PROVIDERS", "test")
-        monkeypatch.setenv("AETHERION_OAUTH_TEST_CLIENT_ID", "id")
-        monkeypatch.setenv("AETHERION_OAUTH_TEST_CLIENT_SECRET", "secret")
+        monkeypatch.setenv("ASCH_OAUTH_PROVIDERS", "test")
+        monkeypatch.setenv("ASCH_OAUTH_TEST_CLIENT_ID", "id")
+        monkeypatch.setenv("ASCH_OAUTH_TEST_CLIENT_SECRET", "secret")
         monkeypatch.setenv(
-            "AETHERION_OAUTH_TEST_AUTH_ENDPOINT", "https://auth.test.com"
+            "ASCH_OAUTH_TEST_AUTH_ENDPOINT", "https://auth.test.com"
         )
         monkeypatch.setenv(
-            "AETHERION_OAUTH_TEST_TOKEN_ENDPOINT", "https://token.test.com"
+            "ASCH_OAUTH_TEST_TOKEN_ENDPOINT", "https://token.test.com"
         )
         monkeypatch.setenv(
-            "AETHERION_OAUTH_TEST_USERINFO_ENDPOINT",
+            "ASCH_OAUTH_TEST_USERINFO_ENDPOINT",
             "https://userinfo.test.com",
         )
 
@@ -128,11 +128,11 @@ class TestOAuthManager:
             assert token["access_token"] == "fake-token"
 
     def test_exchange_code_for_token_state_mismatch(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_OAUTH_PROVIDERS", "test")
-        monkeypatch.setenv("AETHERION_OAUTH_TEST_CLIENT_ID", "id")
-        monkeypatch.setenv("AETHERION_OAUTH_TEST_CLIENT_SECRET", "secret")
+        monkeypatch.setenv("ASCH_OAUTH_PROVIDERS", "test")
+        monkeypatch.setenv("ASCH_OAUTH_TEST_CLIENT_ID", "id")
+        monkeypatch.setenv("ASCH_OAUTH_TEST_CLIENT_SECRET", "secret")
         monkeypatch.setenv(
-            "AETHERION_OAUTH_TEST_TOKEN_ENDPOINT", "https://token.test.com"
+            "ASCH_OAUTH_TEST_TOKEN_ENDPOINT", "https://token.test.com"
         )
 
         manager = OAuthManager()
@@ -143,11 +143,11 @@ class TestOAuthManager:
             )
 
     def test_get_user_info_success(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_OAUTH_PROVIDERS", "test")
-        monkeypatch.setenv("AETHERION_OAUTH_TEST_CLIENT_ID", "id")
-        monkeypatch.setenv("AETHERION_OAUTH_TEST_CLIENT_SECRET", "secret")
+        monkeypatch.setenv("ASCH_OAUTH_PROVIDERS", "test")
+        monkeypatch.setenv("ASCH_OAUTH_TEST_CLIENT_ID", "id")
+        monkeypatch.setenv("ASCH_OAUTH_TEST_CLIENT_SECRET", "secret")
         monkeypatch.setenv(
-            "AETHERION_OAUTH_TEST_USERINFO_ENDPOINT",
+            "ASCH_OAUTH_TEST_USERINFO_ENDPOINT",
             "https://userinfo.test.com",
         )
 
@@ -164,11 +164,11 @@ class TestOAuthManager:
             assert user_info["email"] == "user@example.com"
 
     def test_verify_id_token(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_OAUTH_PROVIDERS", "test")
-        monkeypatch.setenv("AETHERION_OAUTH_TEST_CLIENT_ID", "id")
-        monkeypatch.setenv("AETHERION_OAUTH_TEST_CLIENT_SECRET", "secret")
+        monkeypatch.setenv("ASCH_OAUTH_PROVIDERS", "test")
+        monkeypatch.setenv("ASCH_OAUTH_TEST_CLIENT_ID", "id")
+        monkeypatch.setenv("ASCH_OAUTH_TEST_CLIENT_SECRET", "secret")
         monkeypatch.setenv(
-            "AETHERION_OAUTH_TEST_USERINFO_ENDPOINT",
+            "ASCH_OAUTH_TEST_USERINFO_ENDPOINT",
             "https://userinfo.test.com",
         )
 

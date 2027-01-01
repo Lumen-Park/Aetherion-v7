@@ -42,7 +42,7 @@ class RateLimiter:
         if (
             scope["type"] != "http"
             or not scope["path"].startswith("/api/")
-            or os.getenv("AETHERION_TEST_MODE") == "true"
+            or os.getenv("ASCH_TEST_MODE") == "true"
         ):
             await self.app(scope, receive, send)
             return

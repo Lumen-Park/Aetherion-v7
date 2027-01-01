@@ -45,19 +45,19 @@ class OAuthManager:
         self.providers: Dict[str, OIDCProvider] = {}
         self._load_providers_from_env()
         self.redirect_uri = os.getenv(
-            "AETHERION_OAUTH_REDIRECT_URI", "http://localhost:8000/callback"
+            "ASCH_OAUTH_REDIRECT_URI", "http://localhost:8000/callback"
         )
         self._temp_code_verifier = None
         self._temp_state = None
 
     def _load_providers_from_env(self):
         """Load OIDC provider configurations from environment variables."""
-        provider_names = os.getenv("AETHERION_OAUTH_PROVIDERS", "").split(",")
+        provider_names = os.getenv("ASCH_OAUTH_PROVIDERS", "").split(",")
         for name in provider_names:
             name = name.strip()
             if not name:
                 continue
-            prefix = f"AETHERION_OAUTH_{name.upper()}_"
+            prefix = f"ASCH_OAUTH_{name.upper()}_"
             client_id = os.getenv(f"{prefix}CLIENT_ID")
             client_secret = os.getenv(f"{prefix}CLIENT_SECRET")
             if not client_id or not client_secret:

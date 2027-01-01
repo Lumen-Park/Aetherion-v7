@@ -75,8 +75,8 @@ class EgressController:
         os.chmod(config_path, 0o644)
 
         run_id = uuid.uuid4().hex[:12]
-        self.proxy_container_name = f"aetherion-egress-{run_id}"
-        self.network_name = f"aetherion-sandbox-{run_id}"
+        self.proxy_container_name = f"asch-egress-{run_id}"
+        self.network_name = f"asch-sandbox-{run_id}"
 
         cmd = [
             "docker",

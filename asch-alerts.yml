@@ -1,0 +1,83 @@
+groups:
+  - name: asch_tasks
+    rules:
+      # Budget exceeded alert
+      - alert: AschBudgetExceeded
+        expr: rate(asch_tasks_total{verdict="BUDGET_EXCEEDED"}[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          service: asch
+        annotations:
+          summary: "Agent call budget exceeded"
+          description: "Task '{{ $labels.verdict }}' budget exceeded at {{ $value }} tasks/sec."
+
+      # Task failure rate spike
+      - alert: AschTaskFailureSpike
+        expr: rate(asch_tasks_total{verdict="EXCEPTION"}[5m]) > 0.01
+        for: 2m
+        labels:
+          severity: critical
+          service: asch
+        annotations:
+          summary: "Task failure rate spike detected"
+          description: "Task '{{ $labels.verdict }}' failure rate is {{ $value }} tasks/sec."
+
+      # Judge panel veto spike
+      - alert: AschPanelVetoSpike
+        expr: rate(asch_tasks_total{verdict="REJECTED"}[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          service: asch
+        annotations:
+          summary: "Judge panel rejection rate spike"
+          description: "Judge panel REJECTED rate is {{ $value }} tasks/sec."
+
+  - name: asch_council
+    rules:
+      # Judge panel approval rate drops too low
+      - alert: AschPanelLowApproval
+        expr: asch_council_approval_rate < 0.3
+        for: 10m
+        labels:
+          severity: warning
+          service: asch
+        annotations:
+          summary: "Judge panel approval rate critically low"
+          description: "Judge panel approval rate dropped to {{ $value | humanizePercentage }}."
+
+  - name: asch_resources
+    rules:
+      # CPU usage high
+      - alert: AschHighCPU
+        expr: asch_cpu_usage_percent > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: asch
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage is at {{ $value }}%."
+
+      # Memory usage high
+      - alert: AschHighMemory
+        expr: asch_memory_usage_bytes / 1024 / 1024 / 1024 > 2
+        for: 5m
+        labels:
+          severity: warning
+          service: asch
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage is {{ $value }} GB."
+
+      # Task queue depth
+      - alert: AschTaskQueueBacklog
+        expr: asch_tasks_total{verdict="PENDING"} > 10
+        for: 5m
+        labels:
+          severity: critical
+          service: asch
+        annotations:
+          summary: "Task queue backlog"
+          description: "There are {{ $value }} pending tasks in the queue."

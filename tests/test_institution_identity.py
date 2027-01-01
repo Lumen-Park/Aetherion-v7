@@ -53,8 +53,8 @@ def test_identity_not_configured(client):
 def test_identity_rejects_invalid_provider_session(client, monkeypatch):
     import httpx
 
-    monkeypatch.setenv("AETHERION_SUPABASE_URL", "https://example.supabase.co")
-    monkeypatch.setenv("AETHERION_SUPABASE_PUBLISHABLE_KEY", "public-test-key")
+    monkeypatch.setenv("ASCH_SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("ASCH_SUPABASE_PUBLISHABLE_KEY", "public-test-key")
 
     async def invalid(*args, **kwargs):
         return httpx.Response(401)
@@ -74,8 +74,8 @@ def test_identity_role_is_not_read_from_user_metadata(client, monkeypatch):
 
     from core.auth import AuthManager
 
-    monkeypatch.setenv("AETHERION_SUPABASE_URL", "https://example.supabase.co")
-    monkeypatch.setenv("AETHERION_SUPABASE_PUBLISHABLE_KEY", "public-test-key")
+    monkeypatch.setenv("ASCH_SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("ASCH_SUPABASE_PUBLISHABLE_KEY", "public-test-key")
 
     async def verified(*args, **kwargs):
         return httpx.Response(
@@ -83,7 +83,7 @@ def test_identity_role_is_not_read_from_user_metadata(client, monkeypatch):
             json={
                 "id": "user-1",
                 "email_confirmed_at": "2026-09-12",
-                "user_metadata": {"aetherion_role": "admin"},
+                "user_metadata": {"asch_role": "admin", "aetherion_role": "admin"},
             },
         )
 

@@ -1,6 +1,6 @@
 """
 Agents Module
-Governance, Council, Colleges, Pipeline, Improvement, Interfaces.
+Governance, Judge panel, Colleges, Pipeline, Improvement, Interfaces.
 """
 
 
@@ -12,9 +12,9 @@ def get_governance():
 
 
 def get_council():
-    from agents.council import AetherionCouncil
+    from agents.council import JudgePanel
 
-    return AetherionCouncil
+    return JudgePanel
 
 
 def get_colleges():

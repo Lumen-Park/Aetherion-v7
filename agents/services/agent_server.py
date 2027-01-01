@@ -1,6 +1,6 @@
 """
-Generic FastAPI server that runs a single Aetherion agent.
-Set environment variable AETHERION_AGENT to the agent class name.
+Generic FastAPI server that runs a single Asch agent.
+Set environment variable ASCH_AGENT to the agent class name.
 """
 
 import os
@@ -13,7 +13,7 @@ from agents.colleges.base import CollegeAgent
 
 app = FastAPI()
 
-AGENT_NAME = os.getenv("AETHERION_AGENT", "PhysicistAgent")
+AGENT_NAME = os.getenv("ASCH_AGENT", "PhysicistAgent")
 if AGENT_NAME not in AGENT_REGISTRY:
     raise ValueError(f"Unknown agent: {AGENT_NAME}")
 

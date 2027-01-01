@@ -1,5 +1,5 @@
 """
-Aetherion Standard Inter‑Agent Protocol (SIP)
+Asch Standard Inter‑Agent Protocol (SIP)
 All communication between agents MUST use this format.
 """
 
@@ -139,15 +139,15 @@ class LLMWrapper:
 
     def _get_logger(self):
         if self._logger is None:
-            from utils.logger import AetherionLogger
+            from utils.logger import AschLogger
 
-            self._logger = AetherionLogger()
+            self._logger = AschLogger()
         return self._logger
 
     @property
     def client(self):
         """Ollama client, or None when we are in test mode / not installed."""
-        if os.getenv("AETHERION_TEST_MODE") == "true" or not OLLAMA_AVAILABLE:
+        if os.getenv("ASCH_TEST_MODE") == "true" or not OLLAMA_AVAILABLE:
             return None
         with self._lock:
             if self._client is None:
@@ -160,7 +160,7 @@ class LLMWrapper:
         True if we can really talk to Ollama (test mode counts as yes).
         The answer is cached for a few seconds so we don't spam the server.
         """
-        if os.getenv("AETHERION_TEST_MODE") == "true":
+        if os.getenv("ASCH_TEST_MODE") == "true":
             return True
         if self.client is None:
             return False

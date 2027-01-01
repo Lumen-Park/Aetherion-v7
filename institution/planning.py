@@ -31,7 +31,7 @@ def create_plan(goal, mode="standard"):
                 "id": "review",
                 "title": "Check evidence, limitations and dissent",
                 "depends_on": [previous],
-                "agent": "Council" if mode == "council" else "Chief of Staff",
+                "agent": "Judge panel" if mode == "council" else "Chief of Staff",
             },
             {
                 "id": "synthesize",

@@ -21,7 +21,7 @@ export default function Council() {
 
   return (
     <>
-      <h1 className="page-title">Council</h1>
+      <h1 className="page-title">Judge panel</h1>
       <p className="page-subtitle" role="status">
         {CONNECTION[status]}
       </p>

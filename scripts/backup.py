@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Backup Aetherion data (knowledge graph, audit logs, workspaces, council archive).
+Backup Asch data (knowledge graph, audit logs, workspaces, judge panel archive).
 Creates a timestamped tarball in ./backups/.
 """
 
@@ -22,7 +22,7 @@ DIRS_TO_BACKUP = [
 def main():
     os.makedirs(BACKUP_DIR, exist_ok=True)
     timestamp = time.strftime("%Y%m%d_%H%M%S")
-    backup_file = os.path.join(BACKUP_DIR, f"aetherion_backup_{timestamp}.tar.gz")
+    backup_file = os.path.join(BACKUP_DIR, f"asch_backup_{timestamp}.tar.gz")
 
     with tarfile.open(backup_file, "w:gz") as tar:
         for dir_name in DIRS_TO_BACKUP:

@@ -66,7 +66,7 @@ export const councilAPI = {
 };
 
 /**
- * Follow the council live. onSession gets the whole session after every vote,
+ * Follow the judge panel live. onSession gets the whole session after every vote,
  * onStatus gets "live", "offline" or "signed-out". Returns a stop function.
  */
 export function followCouncil(onSession, onStatus) {
@@ -104,7 +104,7 @@ apiClient.interceptors.response.use(undefined, (error) => {
   const signingIn = error.config?.url?.startsWith("/auth");
   if (error.response?.status === 401 && getToken() && !signingIn) {
     clearToken();
-    window.dispatchEvent(new Event("aetherion:signed-out"));
+    window.dispatchEvent(new Event("asch:signed-out"));
   }
   return Promise.reject(error);
 });

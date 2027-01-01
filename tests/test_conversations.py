@@ -38,7 +38,7 @@ def test_conversation_lifecycle_is_persistent_and_owner_isolated(tmp_path):
 
 def test_events_are_ordered_and_resumable(tmp_path):
     store = ConversationStore(str(tmp_path / "events.sqlite3"))
-    conversation = store.create("operator", "Council review")
+    conversation = store.create("operator", "Judge panel review")
     first = store.emit(
         conversation["id"], "agent.started", {"agent": "Security"}
     )

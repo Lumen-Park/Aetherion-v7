@@ -148,7 +148,7 @@ class Reporter:
             f"Research: {task_context.research_findings}\n"
             f"Code: {task_context.code_output}\n"
             f"Tests: {task_context.test_results}\n"
-            f"Council: {task_context.council_verdict}"
+            f"Judge panel: {task_context.council_verdict}"
         )
         return self.llm.generate(prompt)["content"]
 
@@ -214,7 +214,7 @@ class Presenter:
     def prepare_presentation(self, synthesis: str, goal: str) -> str:
         prompt = (
             f"Convert this research synthesis into a clear presentation for the "
-            f"Aetherion Council.\nSynthesis: {synthesis}\nGoal: {goal}"
+            f"Asch judge panel.\nSynthesis: {synthesis}\nGoal: {goal}"
         )
         return self.llm.generate(prompt)["content"]
 

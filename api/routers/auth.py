@@ -46,7 +46,7 @@ async def login(request: LoginRequest):
             user=user_info
         )
     
-    # Login is turned off (AETHERION_REQUIRE_AUTH=false): you're the admin.
+    # Login is turned off (ASCH_REQUIRE_AUTH=false): you're the admin.
     # The token isn't a secret, it just tells the dashboard to let you in.
     if not auth.auth_enabled:
         return TokenResponse(
@@ -80,9 +80,9 @@ async def list_providers():
 
 @router.post("/identity/exchange", response_model=TokenResponse)
 async def exchange_identity(body: IdentityExchange):
-    """Exchange a verified managed-provider session for an Aetherion token."""
-    url = os.getenv("AETHERION_SUPABASE_URL", "").rstrip("/")
-    publishable_key = os.getenv("AETHERION_SUPABASE_PUBLISHABLE_KEY", "")
+    """Exchange a verified managed-provider session for an Asch token."""
+    url = os.getenv("ASCH_SUPABASE_URL", "").rstrip("/")
+    publishable_key = os.getenv("ASCH_SUPABASE_PUBLISHABLE_KEY", "")
     if not url.startswith("https://") or not publishable_key:
         raise HTTPException(503, "Account sign-in is not configured on this server.")
     try:
@@ -103,9 +103,10 @@ async def exchange_identity(body: IdentityExchange):
         user.get("email_confirmed_at") or user.get("phone_confirmed_at")
     ):
         raise HTTPException(401, "A verified email or phone number is required.")
-    role = user.get("app_metadata", {}).get(
-        "aetherion_role", os.getenv("AETHERION_IDENTITY_DEFAULT_ROLE", "operator")
-    )
+    default = os.getenv("ASCH_IDENTITY_DEFAULT_ROLE", "operator")
+    metadata = user.get("app_metadata", {})
+    # aetherion_role is the old name, those people must keep their role
+    role = metadata.get("asch_role", metadata.get("aetherion_role", default))
     if role not in ("admin", "operator", "viewer"):
         role = "viewer"
     auth = AuthManager()

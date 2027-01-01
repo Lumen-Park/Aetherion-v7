@@ -35,9 +35,9 @@ import { IconButton, download } from "./WorkspaceParts";
 import "./workspace-premium.css";
 
 const origin = (import.meta.env.VITE_API_ORIGIN || "").replace(/\/$/, "");
-const ACTIVE_CONVERSATION_KEY = "aetherion_live_active_conversation";
-const DRAFT_CACHE_KEY = "aetherion_live_drafts";
-const PROFILE_CACHE_KEY = "aetherion_operator_profile";
+const ACTIVE_CONVERSATION_KEY = "asch_live_active_conversation";
+const DRAFT_CACHE_KEY = "asch_live_drafts";
+const PROFILE_CACHE_KEY = "asch_operator_profile";
 const NEW_DRAFT_KEY = "__new__";
 const DEFAULT_PROFILE = {
   name: "Operator",
@@ -49,7 +49,7 @@ const DEFAULT_PROFILE = {
     "Constraint",
     "Evaluator",
     "Documentation",
-    "Aetherion Prime",
+    "Asch Prime",
   ],
 };
 const MAX_TEXT_ATTACHMENT_BYTES = 200_000;
@@ -129,7 +129,7 @@ const replayWorkspaceEvents = (events = []) => {
       activity.push(`${data.judge}: voting`);
     } else if (event === "council.verdict") {
       council = data;
-      activity.push(`Council ${data.decision || "review"}`);
+      activity.push(`Judge panel ${data.decision || "review"}`);
     } else if (event === "council.human_decision") {
       council = {
         ...(council || {}),
@@ -205,8 +205,8 @@ export default function LiveWorkspace({ onLogout }) {
     draftRevision = useRef(0),
     draftCloudRevision = useRef(0);
   const token =
-    localStorage.getItem("aetherion_token") ||
-    sessionStorage.getItem("aetherion_token");
+    localStorage.getItem("asch_token") ||
+    sessionStorage.getItem("asch_token");
   const request = async (path, options = {}) => {
     const response = await fetch(origin + "/api" + path, {
       ...options,
@@ -800,10 +800,10 @@ export default function LiveWorkspace({ onLogout }) {
       setCouncil(data.council);
       setNotice(
         value === "approve"
-          ? "Council decision approved and recorded."
+          ? "Judge panel decision approved and recorded."
           : value === "reject"
-            ? "Council decision rejected and recorded."
-            : "Revision requested from the Council.",
+            ? "Judge panel decision rejected and recorded."
+            : "Revision requested from the judge panel.",
       );
     } catch (error) {
       setNotice(error.message);
@@ -838,7 +838,7 @@ export default function LiveWorkspace({ onLogout }) {
       messages
         .map((message) => `## ${message.role}\n\n${message.content}`)
         .join("\n\n"),
-      "aetherion-conversation.md",
+      "asch-conversation.md",
     );
     setPaletteOpen(false);
   };
@@ -1210,7 +1210,7 @@ export default function LiveWorkspace({ onLogout }) {
                 : "Syncing"}
           </span>
           <p>
-            Conversations are stored on your Aetherion server. Voice transcripts
+            Conversations are stored on your Asch server. Voice transcripts
             wait for your review.
           </p>
         </div>
@@ -1242,7 +1242,7 @@ export default function LiveWorkspace({ onLogout }) {
           </div>
           <button className="aw-nav" onClick={() => setReviewOpen(true)}>
             <ShieldCheck size={16} />
-            Council reviews
+            Judge panel reviews
           </button>
           <span
             className={`aw-preview-badge aw-sync-badge ${syncState}`}
@@ -1287,7 +1287,7 @@ export default function LiveWorkspace({ onLogout }) {
                     active={message.metadata?.status === "running"}
                   />
                 )}
-                {message.role === "user" ? "You" : "Aetherion"}{" "}
+                {message.role === "user" ? "You" : "Asch"}{" "}
                 {message.metadata?.status && `· ${message.metadata.status}`}
               </small>
               {message.role === "assistant" &&
@@ -1409,7 +1409,7 @@ export default function LiveWorkspace({ onLogout }) {
                   <div className="aw-card-heading">
                     <span>
                       <ShieldCheck size={16} />
-                      Live Council verdict
+                      Live judge panel verdict
                     </span>
                     <small>Seven judges, human review</small>
                   </div>
@@ -1562,7 +1562,7 @@ export default function LiveWorkspace({ onLogout }) {
           <div className="aw-council-live-status" role="status">
             <ShieldCheck size={15} />
             <span>
-              Council vote: {council.approvals || 0} approve,{" "}
+              Judge panel vote: {council.approvals || 0} approve,{" "}
               {council.rejections || 0} reject
             </span>
           </div>
@@ -1682,7 +1682,7 @@ export default function LiveWorkspace({ onLogout }) {
           )}
           <textarea
             ref={composer}
-            aria-label="Message Aetherion"
+            aria-label="Message Asch"
             placeholder="Write a message"
             value={draft}
             onChange={(e) => updateDraft(e.target.value)}
@@ -1771,7 +1771,7 @@ export default function LiveWorkspace({ onLogout }) {
               <option value="quick">Quick</option>
               <option value="standard">Agent team</option>
               <option value="research">Deep research · bounded sources</option>
-              <option value="council">Council review</option>
+              <option value="council">Judge panel review</option>
             </select>
             <IconButton
               label="Export conversation"
@@ -1885,7 +1885,7 @@ export default function LiveWorkspace({ onLogout }) {
                 />
               </label>
             </div>
-            <div className="aw-section-label">Your seven council members</div>
+            <div className="aw-section-label">Your seven judges</div>
             <div className="aw-profile-fields aw-profile-council-fields">
               {profileDraft.council.map((name, index) => (
                 <label key={DEFAULT_PROFILE.council[index]}>
@@ -2002,7 +2002,7 @@ export default function LiveWorkspace({ onLogout }) {
                 ["quick", "Quick", "Direct answer"],
                 ["standard", "Agent team", "Coordinate specialists"],
                 ["research", "Deep research", "Synthesize attachments"],
-                ["council", "Council review", "Seven governed perspectives"],
+                ["council", "Judge panel review", "Seven governed perspectives"],
               ].map(([value, label, description]) => (
                 <button
                   key={value}

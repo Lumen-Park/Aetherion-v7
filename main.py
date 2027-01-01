@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-⚡ AETHERION – command line version. For the dashboard use run.py
+⚡ ASCH – command line version. For the dashboard use run.py
 """
 
 import argparse
@@ -18,16 +18,16 @@ from agents.interfaces.interfaces import VoiceInterface, CronScheduler
 from mission.invention_pipeline import InventionPipeline
 from mission.mission_agent import ScoutAgent, FilterAgent, SelectorAgent, GitPayloadBuilder
 from agents.pipeline.pipeline_agents import Researcher, Developer, Tester, Reporter
-from agents.council.council import AetherionCouncil
-from utils.logger import AetherionLogger
+from agents.council.council import JudgePanel
+from utils.logger import AschLogger
 from core.task_state import TaskState
 from core.version import __version__
 
-logger = AetherionLogger()
+logger = AschLogger()
 
 
 def chat_mode():
-    print("💬 Aetherion Chat Mode — talk to Aetherion Prime")
+    print("💬 Asch Chat Mode — talk to Asch Prime")
     orchestrator = MetaOrchestrator()
     if not orchestrator.llm.available:
         print(f"❌ Ollama is not running at {orchestrator.llm.host}")
@@ -45,9 +45,9 @@ def chat_mode():
             break
         response = orchestrator.llm.generate(
             user_input,
-            system="You are Aetherion Prime, the lead AI of an autonomous research institution."
+            system="You are Asch Prime, the lead AI of an autonomous research institution."
         )
-        print(f"\nAetherion: {response['content']}")
+        print(f"\nAsch: {response['content']}")
 
 
 def voice_mode():
@@ -56,7 +56,7 @@ def voice_mode():
 
         def callback(text):
             orchestrator = MetaOrchestrator()
-            response = orchestrator.llm.generate(text, system="You are Aetherion Prime.")
+            response = orchestrator.llm.generate(text, system="You are Asch Prime.")
             return response['content']
 
         voice.chat_loop(callback)
@@ -79,7 +79,7 @@ def pipeline_mode(goal: str, auth_token: str = None):
     print(f"\n✅ Task completed: {ctx.state.name}")
     print(f"\n{ctx.code_output or ctx.research_findings}\n")
     if ctx.council_verdict:
-        print(f"Council: {ctx.council_verdict.get('verdict')} "
+        print(f"Judge panel: {ctx.council_verdict.get('verdict')} "
               f"(score: {ctx.council_verdict.get('score', 0):.2f})")
 
 
@@ -114,7 +114,7 @@ def mission_mode():
     developer = Developer()
     code = developer.write_code(findings['content'], selected['title'])
 
-    council = AetherionCouncil()
+    council = JudgePanel()
     verdict = council.deliberate(code['content'], selected['title'])
 
     if verdict['verdict'] == 'APPROVED':
@@ -122,7 +122,7 @@ def mission_mode():
         payload = builder.build_payload(selected, code['content'], findings['content'])
         print(f"✅ Solution ready. Review git payload at ./git_payloads/")
     else:
-        print(f"❌ Solution rejected by Council: {verdict}")
+        print(f"❌ Solution rejected by the judge panel: {verdict}")
 
 
 def preflight_check():
@@ -139,7 +139,7 @@ def preflight_check():
         if status in ("FAIL", "MISSING"):
             critical_fail = True
 
-    print("=== AETHERION PREFLIGHT CHECK ===\n")
+    print("=== ASCH PREFLIGHT CHECK ===\n")
     wrapper = LLMWrapper()
     if not wrapper.available:
         record("Ollama", "FAIL", f"Not running at {wrapper.host}")
@@ -219,7 +219,7 @@ def start_autonomous_mode():
     scheduler.add_hourly_job(hourly_check)
     scheduler.start()
 
-    print("\n🧬 AETHERION AUTONOMOUS LAB ACTIVATED")
+    print("\n🧬 ASCH AUTONOMOUS LAB ACTIVATED")
     print("   - Daily literature review at 09:00")
     print("   - Hourly health checks")
     print("   Press Ctrl+C to stop.\n")
@@ -236,7 +236,7 @@ def lab_mode(research_question: str = None):
         PythonDataAnalystAgent, HypothesisTesterAgent, ExternalToolAgent
     )
 
-    print("🧪 AETHERION EXPERIMENT MODE ACTIVATED\n")
+    print("🧪 ASCH EXPERIMENT MODE ACTIVATED\n")
 
     if not research_question:
         research_question = input("Enter research question: ")
@@ -284,7 +284,7 @@ print(f"Mean difference: {difference:.2f}")
         analysis_result["analysis"]
     )
 
-    print("5️⃣ Submitting to Council...")
+    print("5️⃣ Submitting to the judge panel...")
     ctx = orch.execute(
         f"Research question: {research_question}\n"
         f"Hypothesis design: {hypothesis_design}\n"
@@ -306,7 +306,7 @@ print(f"Mean difference: {difference:.2f}")
 
     print(f"\n✅ Experiment complete! Report saved to {report_path}")
     print(f"   Verdict: {evaluation.get('verdict', 'unknown')}")
-    print(f"   Council: {ctx.council_verdict.get('verdict', 'unknown')}")
+    print(f"   Judge panel: {ctx.council_verdict.get('verdict', 'unknown')}")
 
 
 def override_mode(task_id: str, operator: str, reason: str, auth_token: str = None):
@@ -320,12 +320,12 @@ def override_mode(task_id: str, operator: str, reason: str, auth_token: str = No
 
 
 def main():
-    parser = argparse.ArgumentParser(description=f"⚡ AETHERION v{__version__} – Autonomous AI Research Institution")
+    parser = argparse.ArgumentParser(description=f"⚡ ASCH v{__version__} – Autonomous AI Research Institution")
     parser.add_argument("--mode", choices=["chat", "voice", "pipeline", "invent", "mission", "lab"], default="chat")
     parser.add_argument("--check", action="store_true", help="Run preflight dependency checks")
     parser.add_argument("--autonomous", action="store_true", help="Run as autonomous research lab")
     parser.add_argument("--override", nargs=3, metavar=("TASK_ID", "OPERATOR", "REASON"), help="Apply human override")
-    parser.add_argument("--auth-token", help="Authentication token (API key or JWT)", default=os.getenv("AETHERION_AUTH_TOKEN"))
+    parser.add_argument("--auth-token", help="Authentication token (API key or JWT)", default=os.getenv("ASCH_AUTH_TOKEN"))
     parser.add_argument("goal", nargs="?", help="Task description for pipeline/invent/lab modes")
     args = parser.parse_args()
 
@@ -342,9 +342,9 @@ def main():
         return
 
     print(f"""
-    ⚡ AETHERION v{__version__}
+    ⚡ ASCH v{__version__}
     The Autonomous AI Research Institution
-    74 agents · 14 colleges · 7-judge Council
+    74 agents · 14 colleges · 7-judge panel
     """)
 
     if args.mode == "chat":

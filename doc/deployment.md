@@ -1,6 +1,6 @@
 # Deployment Guide
 
-Aetherion is distributed as a self‑contained Docker stack and optionally as
+Asch is distributed as a self‑contained Docker stack and optionally as
 Kubernetes manifests. The recommended method for most users is Docker Compose.
 
 ## Docker Compose (One‑Command Deployment)
@@ -70,7 +70,7 @@ Critical data directories:
 · memory/ – ChromaDB knowledge graph
 · audit/ – tamper‑proof logs
 · workspaces/ – workspace configurations
-· council_archive/ – Council verdicts
+· council_archive/ – judge panel verdicts
 
 Manual backup:
 
@@ -95,10 +95,10 @@ Environment Variables
 See .env.example for all configurable options. Critical variables:
 
 Variable Purpose
-AETHERION_REQUIRE_AUTH Enable authentication (true/false)
-AETHERION_JWT_SECRET Secret for signing JWT tokens
+ASCH_REQUIRE_AUTH Enable authentication (true/false)
+ASCH_JWT_SECRET Secret for signing JWT tokens
 SANDBOX_RUNTIME Container runtime (auto, runsc or runc)
 SANDBOX_NETWORK_MODE Network policy (none/allow_list/host)
-AETHERION_MASTER_KEY Master password for secret encryption
+ASCH_MASTER_KEY Master password for secret encryption
 
 

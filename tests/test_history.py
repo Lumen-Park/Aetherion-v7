@@ -1,4 +1,4 @@
-"""Task history, live council votes and workspace rules in queued tasks."""
+"""Task history, live judge panel votes and workspace rules in queued tasks."""
 
 import json
 
@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
 from agents.colleges.all_colleges import AGENT_REGISTRY
-from agents.council.council import AetherionCouncil
+from agents.council.council import JudgePanel
 from agents.governance.curator import Curator
 from agents.governance.meta_orchestrator import MetaOrchestrator
 from api import main
@@ -78,7 +78,7 @@ def test_votes_arrive_one_by_one(store):
     live = history.LiveCouncil("1", "goal", "sam")
     rules = json.loads(json.dumps(DEFAULT_CONSTITUTION))
     rules["judges"]["Critic"]["enabled"] = False
-    AetherionCouncil().deliberate("x = 1", "goal", constitution=rules, live=live)
+    JudgePanel().deliberate("x = 1", "goal", constitution=rules, live=live)
     sent = [json.loads(message) for message in store.published]
     assert [len(s["votes"]) for s in sent] == [0, 1, 2, 3, 4, 5, 6, 6]
     assert "Critic" not in sent[0]["judges"]
@@ -88,7 +88,7 @@ def test_votes_arrive_one_by_one(store):
 
 
 def test_custom_judge_prompt_is_used(monkeypatch):
-    council = AetherionCouncil()
+    council = JudgePanel()
     prompts = []
 
     def generate(prompt, **kwargs):
@@ -131,9 +131,9 @@ def test_queued_task_uses_the_workspace(monkeypatch, tmp_path):
 # ---------------------------------------------------------------------------
 @pytest.fixture
 def client(monkeypatch, store):
-    monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
+    monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
     monkeypatch.setenv(
-        "AETHERION_API_KEYS", "sam-key:operator,alex-key:operator,boss:admin"
+        "ASCH_API_KEYS", "sam-key:operator,alex-key:operator,boss:admin"
     )
     monkeypatch.setattr(overview, "worker_is_online", lambda: True)
     return TestClient(main.app)

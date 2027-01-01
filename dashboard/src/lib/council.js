@@ -18,9 +18,9 @@ export const countVotes = (votes = []) =>
     .map(([count, text]) => `${count} ${text}`)
     .join(", ");
 
-/** One sentence about where a council session is right now. */
+/** One sentence about where a judge panel session is right now. */
 export function sessionText(session) {
-  if (!session) return "The council hasn't met yet.";
+  if (!session) return "The judge panel hasn't met yet.";
   const { judges, votes, verdict } = session;
   if (verdict) {
     const label = VERDICTS[verdict.verdict]?.label || verdict.verdict;

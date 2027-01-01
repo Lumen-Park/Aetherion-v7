@@ -8,11 +8,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Advanced Research"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Advanced Research"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]
@@ -25,11 +25,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Arts & Media"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Arts & Media"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]
@@ -42,11 +42,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Business & Economics"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Business & Economics"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]
@@ -59,11 +59,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Data & Analytics"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Data & Analytics"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]
@@ -76,11 +76,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Engineering"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Engineering"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]
@@ -93,11 +93,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Environment & Climate"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Environment & Climate"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]
@@ -110,11 +110,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Esoteric"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Esoteric"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]
@@ -127,11 +127,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Experiment"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Experiment"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]
@@ -144,11 +144,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Health & Medicine"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Health & Medicine"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]
@@ -161,11 +161,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Humanities"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Humanities"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]
@@ -178,11 +178,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Law & Policy"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Law & Policy"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]
@@ -195,11 +195,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Natural Sciences"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Natural Sciences"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]
@@ -212,11 +212,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Research Tools"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Research Tools"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]
@@ -229,11 +229,11 @@ services:
     restart: unless-stopped
     command: [uvicorn, institution.service:app, --host, 0.0.0.0, --port, "8000", --workers, "1"]
     environment:
-      AETHERION_COLLEGE: "Security & Defense"
-      AETHERION_REQUIRE_AUTH: "true"
-      AETHERION_API_KEYS: ${AETHERION_API_KEYS:?Required}
-      AETHERION_JWT_SECRET: ${AETHERION_JWT_SECRET:?Required}
-      AETHERION_CHAT_MODEL: ${AETHERION_CHAT_MODEL:?Required}
+      ASCH_COLLEGE: "Security & Defense"
+      ASCH_REQUIRE_AUTH: "true"
+      ASCH_API_KEYS: ${ASCH_API_KEYS:-${AETHERION_API_KEYS:?Required}}
+      ASCH_JWT_SECRET: ${ASCH_JWT_SECRET:-${AETHERION_JWT_SECRET:?Required}}
+      ASCH_CHAT_MODEL: ${ASCH_CHAT_MODEL:-${AETHERION_CHAT_MODEL:?Required}}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Required}
     expose: ["8000"]
     security_opt: ["no-new-privileges:true"]

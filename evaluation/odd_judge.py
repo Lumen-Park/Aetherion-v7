@@ -2,7 +2,7 @@
 Does a judge from another model family catch what the other six miss?
 
 All seven judges normally use the same model, so they may share its blind
-spots. This takes 100 questions with known answers, lets the council vote on
+spots. This takes 100 questions with known answers, lets the judge panel vote on
 the model's answers, then swaps one judge to another model family and does the
 same 100 again.
 
@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from math import comb, sqrt
 from pathlib import Path
 
-from agents.council.council import AetherionCouncil
+from agents.council.council import JudgePanel
 from core.protocol import LLMWrapper
 
 FOLDER = Path(__file__).parent / "odd_judge_results"
@@ -46,11 +46,21 @@ class RealLLM(LLMWrapper):
         return response
 
 
+# small models like to write an essay first and then run out of space before
+# they vote, so Ollama only lets them write the vote
+VOTE = {
+    "type": "object",
+    "properties": {
+        "verdict": {"type": "string", "enum": list(VERDICTS)},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "score": {"type": "number", "minimum": 0, "maximum": 10},
+    },
+    "required": ["verdict", "confidence", "score"],
+}
+
+
 class JudgeLLM(RealLLM):
-    """
-    Skips the written reason. The judges write it after the verdict, so it
-    can't change their vote, but it takes most of the time.
-    """
+    """Only asks for the vote, without the written reason."""
 
     def generate(self, prompt, model=None):
         if not self.available or self.client is None:
@@ -58,18 +68,10 @@ class JudgeLLM(RealLLM):
         reply = self.client.chat(
             model=model or self.model,
             messages=[{"role": "user", "content": prompt}],
-            options={
-                "temperature": self.temperature,
-                "stop": ['"reasoning"'],
-                "num_predict": 400,
-            },
+            format=VOTE,
+            options={"temperature": self.temperature, "num_predict": 100},
         )
-        text = reply["message"]["content"]
-        if '"verdict"' not in text:  # wrote the reason first
-            return super().generate(prompt, model=model)
-        if "}" not in text:
-            text = text.rstrip().rstrip(",") + "}"
-        return {"content": text}
+        return {"content": reply["message"]["content"]}
 
 
 def read(name):
@@ -295,7 +297,7 @@ def main():
         return
     if not args.run or (args.run == "odd") != bool(args.odd_model):
         parser.error("use --run same, or --run odd with --odd-model")
-    council = AetherionCouncil(
+    council = JudgePanel(
         JudgeLLM(args.model, temperature=0),
         {SEAT: args.odd_model} if args.odd_model else None,
     )

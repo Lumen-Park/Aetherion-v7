@@ -2,19 +2,19 @@
 export const PUBLIC_DEMO = "public-demo";
 
 export const getToken = () =>
-  localStorage.getItem("aetherion_token") ||
-  sessionStorage.getItem("aetherion_token");
+  localStorage.getItem("asch_token") ||
+  sessionStorage.getItem("asch_token");
 
 export const clearToken = () => {
-  localStorage.removeItem("aetherion_token");
-  sessionStorage.removeItem("aetherion_token");
+  localStorage.removeItem("asch_token");
+  sessionStorage.removeItem("asch_token");
 };
 
 export const saveToken = (token, remember) => {
   clearToken();
-  (remember ? localStorage : sessionStorage).setItem("aetherion_token", token);
+  (remember ? localStorage : sessionStorage).setItem("asch_token", token);
 };
 
 // Tasks, rules and agents all belong to this workspace.
 export const getWorkspace = () =>
-  localStorage.getItem("aetherion_workspace") || "default";
+  localStorage.getItem("asch_workspace") || "default";

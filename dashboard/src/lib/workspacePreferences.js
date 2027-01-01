@@ -1,4 +1,4 @@
-export const PREFERENCES_KEY = "aetherion_device_preferences_v1";
+export const PREFERENCES_KEY = "asch_device_preferences_v1";
 export const defaultPreferences = Object.freeze({
   appearance: "midnight",
   textSize: "comfortable",

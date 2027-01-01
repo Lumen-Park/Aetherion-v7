@@ -139,10 +139,10 @@ class EmailSender:
         host = self.smtp_config.get("host", "")
         password = self.smtp_config.get("password", "")
         if host not in ("localhost", "127.0.0.1") and password:
-            from utils.logger import AetherionLogger
+            from utils.logger import AschLogger
             from utils.secrets import SecretsManager
 
-            logger = AetherionLogger()
+            logger = AschLogger()
             # Check if the password is encrypted (SecretsManager can decrypt it)
             try:
                 decrypted = SecretsManager.decrypt(password)

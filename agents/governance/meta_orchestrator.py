@@ -1,6 +1,6 @@
 """
-Meta-Orchestrator – Supreme Controller of Aetherion v3.4
-Includes Human Override API, Budget Enforcement, Weighted Council, Reputation Feedback,
+Meta-Orchestrator – Supreme Controller of Asch v3.4
+Includes Human Override API, Budget Enforcement, Weighted judge panel, Reputation Feedback,
 Tamper‑Proof Audit Logging, and lazy metrics imports for test compatibility.
 """
 
@@ -16,7 +16,7 @@ from core.auth import AuthManager
 from core.memory import KnowledgeGraph
 from core.protocol import LLMWrapper
 from core.task_state import TaskContext, TaskState, TaskStateManager
-from utils.logger import AetherionLogger
+from utils.logger import AschLogger
 from utils.sandbox import SandboxExecutor
 from utils.tamper_log import TamperProofLogger
 
@@ -47,7 +47,7 @@ class PipelineMode(Enum):
 
 
 class MetaOrchestrator:
-    """Supreme Controller with human override, weighted Council, reputation, and tamper‑proof audit."""
+    """Supreme Controller with human override, weighted judge panel, reputation, and tamper‑proof audit."""
 
     def __init__(self, config: Optional[OrchestratorConfig] = None):
         self.config = config or OrchestratorConfig()
@@ -56,7 +56,7 @@ class MetaOrchestrator:
             confidence_threshold=self.config.confidence_gate
         )
         self.knowledge_graph = KnowledgeGraph()
-        self.logger = AetherionLogger()
+        self.logger = AschLogger()
 
         network_mode = os.getenv("SANDBOX_NETWORK_MODE", "none")
         allowed_domains = [
@@ -80,9 +80,9 @@ class MetaOrchestrator:
         self.auth_manager = AuthManager()
 
         audit_log_path = os.getenv(
-            "AETHERION_AUDIT_LOG_PATH", "./audit/audit.log"
+            "ASCH_AUDIT_LOG_PATH", "./audit/audit.log"
         )
-        private_key_path = os.getenv("AETHERION_AUDIT_PRIVATE_KEY")
+        private_key_path = os.getenv("ASCH_AUDIT_PRIVATE_KEY")
         self.audit_log = TamperProofLogger(
             log_path=audit_log_path, private_key_path=private_key_path
         )
@@ -97,7 +97,7 @@ class MetaOrchestrator:
 
         self.workspace_constitution = None
         self.workspace_enabled_agents = None
-        # something with start/vote/finish that wants to follow the council
+        # something with start/vote/finish that wants to follow the judge panel
         self.live_council = None
 
     # ------------------------------------------------------------------
@@ -134,9 +134,9 @@ class MetaOrchestrator:
 
     def _get_council(self):
         if self._council is None:
-            from agents.council.council import AetherionCouncil
+            from agents.council.council import JudgePanel
 
-            self._council = AetherionCouncil(llm=self.llm)
+            self._council = JudgePanel(llm=self.llm)
         return self._council
 
     def _get_curator(self):
@@ -539,7 +539,7 @@ class MetaOrchestrator:
         return not any(d in code.lower() for d in dangerous)
 
     # ------------------------------------------------------------------
-    # Council integration (with lazy metrics)
+    # Judge panel integration (with lazy metrics)
     # ------------------------------------------------------------------
     def _council_review(self) -> TaskContext:
         from api.metrics import (
@@ -670,7 +670,7 @@ class MetaOrchestrator:
             TaskState.DEVELOPING,
             {"code_output": f"Invention Blueprint: {latex_path}"},
         )
-        # Run through council review
+        # Run through judge panel review
         ctx = self._council_review()
         # Transition to human review
         ctx = self._transition(TaskState.HUMAN_REVIEW, {})

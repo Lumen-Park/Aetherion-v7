@@ -18,20 +18,20 @@ except ImportError:
 
 
 class AuthManager:
-    """Handles authentication and authorization for Aetherion operations."""
+    """Handles authentication and authorization for Asch operations."""
 
     def __init__(self):
         self.auth_enabled = (
-            os.getenv("AETHERION_REQUIRE_AUTH", "false").lower() == "true"
+            os.getenv("ASCH_REQUIRE_AUTH", "false").lower() == "true"
         )
         self.api_keys = self._load_api_keys()
-        self.jwt_secret = os.getenv("AETHERION_JWT_SECRET", "")
+        self.jwt_secret = os.getenv("ASCH_JWT_SECRET", "")
 
     def _load_api_keys(self) -> Dict[str, Dict[str, Any]]:
         """Load API keys from environment or config file."""
         keys = {}
-        # Format: AETHERION_API_KEYS="key1:admin,key2:operator"
-        key_string = os.getenv("AETHERION_API_KEYS", "")
+        # Format: ASCH_API_KEYS="key1:admin,key2:operator"
+        key_string = os.getenv("ASCH_API_KEYS", "")
         if key_string:
             for item in key_string.split(","):
                 if ":" in item:

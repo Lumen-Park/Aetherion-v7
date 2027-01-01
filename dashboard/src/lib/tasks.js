@@ -1,11 +1,11 @@
 export const MODES = {
   pipeline: {
     label: "Build something",
-    hint: "Writes code, tests it in a sandbox, then the council votes.",
+    hint: "Writes code, tests it in a sandbox, then the judge panel votes.",
   },
   lab: {
     label: "Research a question",
-    hint: "Experts look into it and the council checks their answer.",
+    hint: "Experts look into it and the judge panel checks their answer.",
   },
   invent: {
     label: "Work out an invention",
@@ -34,7 +34,7 @@ const STEPS = {
   FORENSICS: "Looking for problems",
   EDGE_CASES: "Checking edge cases",
   EVALUATING: "Scoring the result",
-  COUNCIL: "The council is voting",
+  COUNCIL: "The judge panel is voting",
 };
 
 /** What the task is doing right now, in normal words. */

@@ -15,7 +15,7 @@ const pages = [
   ["/", "Overview", LayoutDashboard],
   ["/workspace", "Chat", MessageSquare],
   ["/tasks", "Tasks", ListChecks],
-  ["/council", "Council", Armchair],
+  ["/judge-panel", "Judge panel", Armchair],
   ["/agents", "Agents", Users],
   ["/rules", "Rules", Scale],
 ];
@@ -26,7 +26,7 @@ export default function Shell({ onLogout, error }) {
   return (
     <div className={`shell ${inChat ? "shell-chat" : ""}`}>
       <div className="rail">
-        <NavLink to="/" className="rail-brand" aria-label="Aetherion overview">
+        <NavLink to="/" className="rail-brand" aria-label="Asch overview">
           <BrandLockup />
         </NavLink>
         <nav aria-label="Main">

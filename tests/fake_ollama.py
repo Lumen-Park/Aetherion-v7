@@ -13,12 +13,12 @@ CODE = "```python\ndef add(a, b):\n    return a + b\n\nprint(add(2, 3))\n```"
 
 def answer(prompt: str, wants_schema: bool, system: str = "") -> str:
     """Pick a believable answer by looking at what was asked."""
-    if "You are Council judge" in system:
+    if "You are panel judge" in system:
         vote = {"verdict": "approve", "confidence": 0.9}
         return json.dumps({**vote, "reason": "Looks fine."})
     if wants_schema:
         return json.dumps({"assessment": "Looks fine", "confidence": 0.9})
-    if "on the Aetherion Council" in prompt:
+    if "on the Asch judge panel" in prompt:
         vote = {"verdict": "approve", "confidence": 0.9, "score": 9}
         return json.dumps({**vote, "reasoning": "Simple and correct."})
     if "You are the Curator" in prompt:

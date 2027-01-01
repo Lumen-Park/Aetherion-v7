@@ -1,6 +1,6 @@
 # Compliance & Data Protection
 
-Aetherion provides built‑in features to assist with GDPR, CCPA, and SOC2
+Asch provides built‑in features to assist with GDPR, CCPA, and SOC2
 compliance for self‑hosted deployments.
 
 ## GDPR / CCPA Endpoints
@@ -45,11 +45,11 @@ Records and retrieves the consent status for a workspace. Consent must be
 
 ## Audit Trail (SOC2 Readiness)
 
-Aetherion includes a cryptographically chained, append‑only audit log that
+Asch includes a cryptographically chained, append‑only audit log that
 records:
 
 - Every human override (operator, task ID, reason, timestamp)
-- Every Council verdict
+- Every judge panel verdict
 - Every constitution change
 
 The log supports external verification via RSA digital signatures. Combined
@@ -69,7 +69,7 @@ retention policies externally.
 
 When deploying with OAuth2/OIDC, SMTP email, or external APIs (Alpha Vantage,
 weather APIs), those services operate under their own privacy policies.
-Aetherion itself does not send data to these services unless explicitly
+Asch itself does not send data to these services unless explicitly
 configured by the administrator.
 
 ## Legal Documents

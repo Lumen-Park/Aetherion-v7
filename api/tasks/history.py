@@ -1,5 +1,5 @@
 """
-Remembers what was launched, and passes council votes to the dashboard live.
+Remembers what was launched, and passes judge panel votes to the dashboard live.
 Everything is in Redis because the worker and the API are separate programs.
 """
 
@@ -149,7 +149,7 @@ def per_day(entries: List[dict], days: int = 14) -> List[dict]:
 
 
 # ---------------------------------------------------------------------------
-# Live council
+# Live judge panel
 # ---------------------------------------------------------------------------
 class LiveCouncil:
     """The worker calls this while the judges vote."""
@@ -202,7 +202,7 @@ def get_session(task_id: str) -> Optional[dict]:
 
 
 def latest_session(user: dict) -> Optional[dict]:
-    """The last council session this user may see."""
+    """The last judge panel session this user may see."""
     for task_id in redis_client.zrevrange(LATEST_SESSIONS, 0, -1):
         session = get_session(task_id.decode())
         if session and can_see(session, user):

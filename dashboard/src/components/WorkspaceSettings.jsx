@@ -81,14 +81,14 @@ export default function WorkspaceSettings({
                     : "Profile saved locally"}
               </div>
               <p>
-                Your Chief of Staff and Council use your preferred name
+                Your Chief of Staff and judge panel use your preferred name
                 throughout the workspace.
               </p>
               <button className="ae-settings-primary" onClick={onEditProfile}>
-                Edit profile & Council names <ArrowUpRight size={15} />
+                Edit profile & judge names <ArrowUpRight size={15} />
               </button>
               <div className="ae-settings-card">
-                <span className="ae-settings-label">Your council</span>
+                <span className="ae-settings-label">Your judge panel</span>
                 <div className="ae-settings-judges">
                   {profile.council.map((name, index) => (
                     <span key={index}>{name}</span>
@@ -249,7 +249,7 @@ export default function WorkspaceSettings({
                 <p>
                   {local
                     ? "Conversations and saved document revisions live in this browser. Preview responses are illustrative."
-                    : "Conversations and saved documents use your Aetherion server. Appearance and voice preferences are specific to this device."}
+                    : "Conversations and saved documents use your Asch server. Appearance and voice preferences are specific to this device."}
                 </p>
                 <p>
                   Export a conversation from its header or a document from the

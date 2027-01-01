@@ -22,7 +22,7 @@ export default function TaskRow({ task }) {
         {task.score != null && (
           <span
             className="font-display text-xl"
-            title="Council score out of 10"
+            title="Judge panel score out of 10"
           >
             {task.score.toFixed(1)}
           </span>

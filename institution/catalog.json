@@ -806,7 +806,7 @@
     "id": "ContrarianAgent",
     "college": "Esoteric",
     "expertise": "Contrarian Thinking (devil's advocate)",
-    "system_prompt": "You are the Council's designated contrarian. Challenge consensus and find overlooked flaws.",
+    "system_prompt": "You are the judge panel's designated contrarian. Challenge consensus and find overlooked flaws.",
     "version": "1.0.0",
     "capabilities": [
       "advisory"

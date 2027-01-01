@@ -1,0 +1,23 @@
+{
+  "name": "asch-desktop",
+  "version": "3.4.0",
+  "description": "Asch in its own window",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "electron": "^43.1.1",
+    "electron-builder": "^26.15.3"
+  },
+  "author": "Asch Labs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lumen-Park/Aetherion-v7.git"
+  }
+}

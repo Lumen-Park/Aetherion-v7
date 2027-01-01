@@ -1,6 +1,6 @@
 # Agent Roster & Architecture
 
-Aetherion v3.4 includes **70+ specialised domain-expert agents** across 14 academic colleges. Each agent is a Python class inheriting from `CollegeAgent` and is dynamically selected by the Curator based on the task goal.
+Asch v3.4 includes **70+ specialised domain-expert agents** across 14 academic colleges. Each agent is a Python class inheriting from `CollegeAgent` and is dynamically selected by the Curator based on the task goal.
 
 ## How Agents Work
 
@@ -9,7 +9,7 @@ Aetherion v3.4 includes **70+ specialised domain-expert agents** across 14 acade
    - **Monolithic**: Direct Python instantiation within the Celery worker.
    - **Microservice**: Each agent runs as an independent FastAPI container, called via HTTP.
 3. **Analysis** – Each agent receives the goal and returns a structured assessment (JSON) with confidence, concerns, recommendations, and references.
-4. **Synthesis** – The Synthesizer merges all expert findings into a unified research brief for the Council.
+4. **Synthesis** – The Synthesizer merges all expert findings into a unified research brief for the judge panel.
 
 ## Agent Colleges
 

@@ -128,7 +128,7 @@ function Details({ id }) {
             className={`h-2.5 w-2.5 rounded-full ${isActive(task) ? "animate-pulse" : ""}`}
             style={{ background: STATUS[task.status]?.color }}
           />
-          {voting ? "The council is voting" : stepText(task)}
+          {voting ? "The judge panel is voting" : stepText(task)}
         </span>
         <span>{MODES[task.mode]?.label || task.mode}</span>
         <span>Started {timeAgo(task.created_at)}</span>
@@ -149,7 +149,7 @@ function Details({ id }) {
         <section>
           <SeatArc {...session} live={voting} />
           <p className="mb-5 mt-3 text-center">
-            {session ? sessionText(session) : "The council votes at the end."}
+            {session ? sessionText(session) : "The judge panel votes at the end."}
           </p>
           {session && <VoteList {...session} live={voting} />}
         </section>

@@ -1,5 +1,5 @@
 """
-Aetherion API + dashboard. Start it with: python run.py
+Asch API + dashboard. Start it with: python run.py
 """
 
 import asyncio
@@ -45,7 +45,7 @@ async def lifespan(app):
     manager = AuthManager()
     if manager.auth_enabled and len(manager.jwt_secret) < 32:
         raise RuntimeError(
-            "Login is turned on, so AETHERION_JWT_SECRET must be a random "
+            "Login is turned on, so ASCH_JWT_SECRET must be a random "
             "string of at least 32 characters. Make one with: "
             'python -c "import secrets; print(secrets.token_urlsafe(48))"'
         )
@@ -59,7 +59,7 @@ async def lifespan(app):
 
 
 app = FastAPI(
-    title="Aetherion API",
+    title="Asch API",
     description="Autonomous AI Research Institution – Web Dashboard",
     version=__version__,
     lifespan=lifespan,
@@ -130,7 +130,7 @@ app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(tasks.router, prefix="/api/tasks", tags=["Tasks"])
 app.include_router(overview.router, prefix="/api", tags=["Overview"])
 app.include_router(agents.router, prefix="/api/agents", tags=["Agents"])
-app.include_router(council.router, prefix="/api/council", tags=["Council"])
+app.include_router(council.router, prefix="/api/council", tags=["Judge panel"])
 app.include_router(websocket.router, prefix="/api/ws", tags=["WebSocket"])
 app.include_router(oauth_routes.router, prefix="/api/oauth", tags=["OAuth"])
 app.include_router(constitution.router, prefix="/api", tags=["Constitution"])
@@ -141,7 +141,7 @@ app.include_router(institution.router, prefix="/api", tags=["Institution"])
 app.include_router(metrics_router, prefix="/api", tags=["Metrics"])
 app.include_router(experience_router, prefix="/api", tags=["Experience"])
 
-# the real chat + council review endpoints the workspace page talks to
+# the real chat + judge panel review endpoints the workspace page talks to
 app.include_router(runtime.router, prefix="/api", tags=["Live workspace"])
 app.include_router(reviews.router, prefix="/api", tags=["Reviews"])
 
@@ -150,12 +150,12 @@ app.include_router(reviews.router, prefix="/api", tags=["Reviews"])
 # Dashboard
 # ---------------------------------------------------------------------------
 DASHBOARD = Path(
-    os.getenv("AETHERION_DASHBOARD_DIR")
+    os.getenv("ASCH_DASHBOARD_DIR")
     or Path(__file__).resolve().parents[1] / "dashboard" / "dist"
 ).resolve()
 
 NOT_BUILT = """
-<h1>Aetherion API is running</h1>
+<h1>Asch API is running</h1>
 <p>The dashboard isn't built yet. Run <code>python run.py --build</code>
 or look at the <a href="/docs">API docs</a>.</p>
 """

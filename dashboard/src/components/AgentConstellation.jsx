@@ -25,7 +25,7 @@ const aliases = {
   constraint: "Legal",
   evaluator: "Evaluation",
   documentation: "Research",
-  "aetherion prime": "Strategy",
+  "asch prime": "Strategy",
   "chief of staff": "Strategy",
 };
 
@@ -243,7 +243,7 @@ export default function AgentConstellation({
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label="Interactive constellation of Aetherion's fourteen colleges"
+        aria-label="Interactive constellation of Asch's fourteen colleges"
       />
       <div className="aw-constellation-meta">
         <span>

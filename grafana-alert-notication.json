@@ -1,5 +1,5 @@
 {
-  "name": "aetherion-alerts",
+  "name": "asch-alerts",
   "type": "email",
   "isDefault": true,
   "sendReminder": false,

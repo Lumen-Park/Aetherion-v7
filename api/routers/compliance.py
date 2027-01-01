@@ -57,7 +57,7 @@ async def export_user_data(
             buf,
             media_type="application/x-gzip",
             headers={
-                "Content-Disposition": f"attachment; filename=aetherion_export_{workspace_id}.tar.gz"
+                "Content-Disposition": f"attachment; filename=asch_export_{workspace_id}.tar.gz"
             },
         )
     except InvalidWorkspaceId:

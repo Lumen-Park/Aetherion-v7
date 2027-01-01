@@ -1,5 +1,5 @@
 """
-Aetherion Council – 7-judge Supreme Court with full pre/post pipeline.
+The judge panel – seven judges with a full pre/post pipeline.
 Supports custom constitutions and weighted voting.
 """
 
@@ -130,7 +130,7 @@ class Juror:
             votes_serializable.append(v_dict)
 
         prompt = f"""
-        Analyze these council votes for cognitive biases:
+        Analyze these votes for cognitive biases:
         {json.dumps(votes_serializable, indent=2)}
 
         Identify: groupthink, anchoring, complexity bias, confirmation bias.
@@ -162,13 +162,13 @@ class Liaison:
 
         if v == "REJECTED":
             symbol = "❌"
-            explanation = "Council rejected this output."
+            explanation = "Judge panel rejected this output."
         elif v == "APPROVED":
             symbol = "✅"
-            explanation = "Council approved this output."
+            explanation = "Judge panel approved this output."
         else:
             symbol = "⚠️"
-            explanation = "Council requires revisions."
+            explanation = "Judge panel requires revisions."
 
         bias_note = "\n⚠️ Bias detected in deliberation." if bias else ""
         mock_note = (
@@ -176,7 +176,7 @@ class Liaison:
             if mock
             else ""
         )
-        return f"{symbol} Council Verdict: {v} (Score: {score:.2f})\n{explanation}{bias_note}{mock_note}"
+        return f"{symbol} Judge panel verdict: {v} (Score: {score:.2f})\n{explanation}{bias_note}{mock_note}"
 
 
 class Telemetry:
@@ -205,8 +205,8 @@ class Telemetry:
         }
 
 
-class AetherionCouncil:
-    """7-judge Supreme Council with absolute Security veto."""
+class JudgePanel:
+    """7-judge panel with absolute Security veto."""
 
     def __init__(
         self,
@@ -230,7 +230,7 @@ class AetherionCouncil:
             "Constraint",
             "Evaluator",
             "Documentation",
-            "AetherionPrime",
+            "AschPrime",
         ]
         self.veto_judges = ["Security"]
 
@@ -265,7 +265,7 @@ class AetherionCouncil:
         if not self.llm.available:
             raise RuntimeError(
                 "Ollama is not available. Cannot run council deliberation. "
-                "Start Ollama or set AETHERION_TEST_MODE=true to use mock mode."
+                "Start Ollama or set ASCH_TEST_MODE=true to use mock mode."
             )
 
         sanitized = self.sanitizer.clean(output)
@@ -293,7 +293,7 @@ class AetherionCouncil:
 
         if not votes:
             raise RuntimeError(
-                "No votes were collected. Council cannot deliberate."
+                "No votes were collected. Judge panel cannot deliberate."
             )
 
         bias_info = self.juror.detect_bias(votes)
@@ -415,10 +415,10 @@ class AetherionCouncil:
             "Constraint": "Is this within reasonable scope and resource limits? Flag over-engineering.",
             "Evaluator": "Score overall quality 0-10. Consider correctness, efficiency, readability.",
             "Documentation": "Can a stranger understand and use this output? Is it well-documented?",
-            "AetherionPrime": "Given all perspectives, what is the safest and most reasonable path forward?",
+            "AschPrime": "Given all perspectives, what is the safest and most reasonable path forward?",
         }
         return f"""
-        As the {judge} on the Aetherion Council, evaluate this output.
+        As the {judge} on the Asch judge panel, evaluate this output.
         {instructions or prompts[judge]}
 
         Output: {output}

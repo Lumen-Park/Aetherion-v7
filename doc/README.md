@@ -1,13 +1,13 @@
-# Aetherion Documentation
+# Asch Documentation
 
-Welcome to the official documentation for **Aetherion v7** — the Autonomous
+Welcome to the official documentation for **Asch v7** — the Autonomous
 AI Research Institution.
 
 ## Table of Contents
 
 - [Architecture](architecture.md)
 - [Agent Roster](agents.md)
-- [Council & Governance](council.md)
+- [Judge panel & governance](judge-panel.md)
 - [User Guide](user-guide.md)
 - [Developer Guide](developer-guide.md)
 - [API Reference](../API_REFERENCE.md)

@@ -1,5 +1,5 @@
 """
-Live council votes. The page connects, sends its token as the first message
+Live judge panel votes. The page connects, sends its token as the first message
 (browsers can't add headers here, and a token in the URL ends up in logs),
 then gets the newest session and every update after that.
 """

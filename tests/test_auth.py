@@ -15,15 +15,15 @@ class TestAuthManager:
         assert manager.authorize(auth_info, "operator") is True
 
     def test_auth_enabled_without_token_fails(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
+        monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
         manager = AuthManager()
         assert manager.authenticate(None) is None
         assert manager.authenticate("") is None
 
     def test_api_key_authentication_success(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
+        monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
         monkeypatch.setenv(
-            "AETHERION_API_KEYS", "test-key-123:admin,other-key:operator"
+            "ASCH_API_KEYS", "test-key-123:admin,other-key:operator"
         )
         manager = AuthManager()
         auth_info = manager.authenticate("test-key-123")
@@ -31,14 +31,14 @@ class TestAuthManager:
         assert auth_info["role"] == "admin"
 
     def test_api_key_authentication_failure(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
-        monkeypatch.setenv("AETHERION_API_KEYS", "valid:admin")
+        monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
+        monkeypatch.setenv("ASCH_API_KEYS", "valid:admin")
         manager = AuthManager()
         assert manager.authenticate("wrong-key") is None
 
     def test_api_key_empty_string(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
-        monkeypatch.setenv("AETHERION_API_KEYS", "key1:admin")
+        monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
+        monkeypatch.setenv("ASCH_API_KEYS", "key1:admin")
         manager = AuthManager()
         assert manager.authenticate("") is None
 
@@ -47,7 +47,7 @@ class TestAuthManager:
         assert manager.verify_api_key(None) is None
 
     def test_authorization_admin_can_do_anything(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
+        monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
         manager = AuthManager()
         auth_info = {"role": "admin"}
         assert manager.authorize(auth_info, "admin") is True
@@ -55,7 +55,7 @@ class TestAuthManager:
         assert manager.authorize(auth_info, "viewer") is True
 
     def test_authorization_operator_limited(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
+        monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
         manager = AuthManager()
         auth_info = {"role": "operator"}
         assert manager.authorize(auth_info, "admin") is False
@@ -63,7 +63,7 @@ class TestAuthManager:
         assert manager.authorize(auth_info, "viewer") is True
 
     def test_authorization_viewer_limited(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
+        monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
         manager = AuthManager()
         auth_info = {"role": "viewer"}
         assert manager.authorize(auth_info, "admin") is False
@@ -71,7 +71,7 @@ class TestAuthManager:
         assert manager.authorize(auth_info, "viewer") is True
 
     def test_authorize_unknown_role_defaults_to_viewer(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
+        monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
         manager = AuthManager()
         auth_info = {"role": "unknown"}
         assert manager.authorize(auth_info, "admin") is False
@@ -111,8 +111,8 @@ class TestAuthManager:
 
     def test_authenticate_with_jwt(self, monkeypatch):
         secret = "a-very-long-secret-key-that-is-at-least-32-bytes-long!!"
-        monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
-        monkeypatch.setenv("AETHERION_JWT_SECRET", secret)
+        monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
+        monkeypatch.setenv("ASCH_JWT_SECRET", secret)
         manager = AuthManager()
         token = AuthManager.generate_jwt("user", "operator", secret)
         auth_info = manager.authenticate(token)
@@ -121,9 +121,9 @@ class TestAuthManager:
 
     def test_authenticate_api_key_first_then_jwt(self, monkeypatch):
         secret = "a-very-long-secret-key-that-is-at-least-32-bytes-long!!"
-        monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
-        monkeypatch.setenv("AETHERION_API_KEYS", "api-key:admin")
-        monkeypatch.setenv("AETHERION_JWT_SECRET", secret)
+        monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
+        monkeypatch.setenv("ASCH_API_KEYS", "api-key:admin")
+        monkeypatch.setenv("ASCH_JWT_SECRET", secret)
         manager = AuthManager()
         assert manager.authenticate("api-key")["role"] == "admin"
         token = AuthManager.generate_jwt("user", "operator", secret)
@@ -131,18 +131,18 @@ class TestAuthManager:
 
     def test_load_api_keys_malformed_entry_ignored(self, monkeypatch):
         monkeypatch.setenv(
-            "AETHERION_API_KEYS", "valid:admin,badentry,another:operator"
+            "ASCH_API_KEYS", "valid:admin,badentry,another:operator"
         )
         manager = AuthManager()
         assert len(manager.api_keys) == 2
 
     def test_load_api_keys_empty_string(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_API_KEYS", "")
+        monkeypatch.setenv("ASCH_API_KEYS", "")
         manager = AuthManager()
         assert manager.api_keys == {}
 
     def test_jwt_not_available_fallback(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_JWT_SECRET", "secret")
+        monkeypatch.setenv("ASCH_JWT_SECRET", "secret")
         import core.auth
 
         monkeypatch.setattr(core.auth, "JWT_AVAILABLE", False)
@@ -152,7 +152,7 @@ class TestAuthManager:
             AuthManager.generate_jwt("user", "role", "secret")
 
     def test_authenticate_with_oauth_token(self, monkeypatch):
-        monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
+        monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
         manager = AuthManager()
         with patch("core.oauth.OAuthManager.get_user_info") as mock_get_info:
             mock_get_info.return_value = {

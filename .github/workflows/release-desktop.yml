@@ -21,14 +21,14 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: aetherion-desktop/package-lock.json
+          cache-dependency-path: asch-desktop/package-lock.json
 
       - name: Install dependencies
-        working-directory: aetherion-desktop
+        working-directory: asch-desktop
         run: npm ci
 
       - name: Build Electron app
-        working-directory: aetherion-desktop
+        working-directory: asch-desktop
         run: npx electron-builder --publish never
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -36,8 +36,8 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v5
         with:
-          name: aetherion-desktop-${{ matrix.os }}
-          path: aetherion-desktop/dist/*
+          name: asch-desktop-${{ matrix.os }}
+          path: asch-desktop/dist/*
           retention-days: 1
 
   release:

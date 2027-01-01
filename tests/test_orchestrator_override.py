@@ -12,7 +12,7 @@ import pytest
 @pytest.fixture(scope="session")
 def temp_chromadb_path():
     """Create a temporary directory for ChromaDB that persists for the session."""
-    temp_dir = tempfile.mkdtemp(prefix="aetherion_test_")
+    temp_dir = tempfile.mkdtemp(prefix="asch_test_")
     yield temp_dir
     # Cleanup after all tests in session
     try:

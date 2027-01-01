@@ -97,7 +97,7 @@ export default function Constitution() {
     <form onSubmit={save}>
       <h1 className="page-title">Rules</h1>
       <p className="page-subtitle">
-        Who sits on the council, what each judge looks for, and the score a
+        Who sits on the judge panel, what each judge looks for, and the score a
         result needs. Every new task follows this.
       </p>
 

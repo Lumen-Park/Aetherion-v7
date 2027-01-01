@@ -1,6 +1,6 @@
 # Security Architecture
 
-Aetherion was designed with defence‑in‑depth principles from the ground up.
+Asch was designed with defence‑in‑depth principles from the ground up.
 Every layer — sandbox, network, authentication, secrets, and audit — is hardened
 for production self‑hosted deployments.
 
@@ -47,13 +47,13 @@ Three role levels are enforced:
 | `operator` | Can run pipelines, lab experiments, view agents |
 | `viewer` | Read‑only access |
 
-When `AETHERION_REQUIRE_AUTH=false` (default for local use), the API is open.
-For production, set `AETHERION_REQUIRE_AUTH=true` and configure at least one
+When `ASCH_REQUIRE_AUTH=false` (default for local use), the API is open.
+For production, set `ASCH_REQUIRE_AUTH=true` and configure at least one
 authentication provider.
 
 ## Tamper‑Proof Audit Logging
 
-Every human override and Council verdict is recorded in a cryptographically
+Every human override and judge panel verdict is recorded in a cryptographically
 chained append‑only log (`audit/audit.log`). Each entry contains:
 
 - The SHA‑256 hash of the previous entry
@@ -67,7 +67,7 @@ An external party can verify the log’s integrity using the public key and the
 
 Sensitive values (SMTP passwords, API keys) can be stored encrypted in `.env`.
 The `SecretsManager` uses Fernet symmetric encryption with a key derived from a
-master password via PBKDF2 (`AETHERION_MASTER_KEY`). Encrypted values have the
+master password via PBKDF2 (`ASCH_MASTER_KEY`). Encrypted values have the
 format `ENC[base64‑encoded‑ciphertext]`.
 
 ## Rate Limiting

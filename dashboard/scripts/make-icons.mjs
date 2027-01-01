@@ -18,17 +18,17 @@ const NONE = "transparent";
 const files = {
   "dashboard/public/icon-192.png": [192, 0.66, GREEN, 0],
   "dashboard/public/icon-512.png": [512, 0.66, GREEN, 0],
-  "aetherion-desktop/assets/icon.png": [1024, 0.64, GREEN, 0.22],
-  "aetherion-mobile/assets/icon.png": [1024, 0.66, GREEN, 0],
-  "aetherion-mobile/assets/adaptive-icon.png": [1024, 0.48, NONE, 0],
-  "aetherion-mobile/assets/monochrome-icon.png": [1024, 0.48, NONE, 0, "#fff"],
-  "aetherion-mobile/assets/splash-icon.png": [1024, 0.6, NONE, 0],
-  "aetherion-mobile/assets/favicon.png": [64, 0.9, NONE, 0],
+  "asch-desktop/assets/icon.png": [1024, 0.64, GREEN, 0.22],
+  "asch-mobile/assets/icon.png": [1024, 0.66, GREEN, 0],
+  "asch-mobile/assets/adaptive-icon.png": [1024, 0.48, NONE, 0],
+  "asch-mobile/assets/monochrome-icon.png": [1024, 0.48, NONE, 0, "#fff"],
+  "asch-mobile/assets/splash-icon.png": [1024, 0.6, NONE, 0],
+  "asch-mobile/assets/favicon.png": [64, 0.9, NONE, 0],
 };
 
 // this one has a background so you also see it on a white tab bar
 writeFileSync(
-  new URL("dashboard/public/aetherion-mark.svg", root),
+  new URL("dashboard/public/asch-mark.svg", root),
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
     `<rect width="100" height="100" rx="20" fill="${GREEN}"/>` +
     `${mark('x="11" y="14" width="78" height="72"')}</svg>\n`,

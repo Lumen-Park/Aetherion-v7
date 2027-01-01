@@ -37,7 +37,7 @@ class Curator:
             return []
         colleges_desc = self._build_colleges_description()
         prompt = f"""
-        You are the Curator of Aetherion, an AI research institution with these colleges:
+        You are the Curator of Asch, an AI research institution with these colleges:
 
         {colleges_desc}
 

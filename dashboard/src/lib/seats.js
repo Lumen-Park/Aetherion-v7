@@ -1,5 +1,5 @@
-// The Aetherion mark: seven council seats in a half circle around you.
-// The logo, the live council and the icon files all use these numbers.
+// The Asch mark: seven judge panel seats in a half circle around you.
+// The logo, the live judge panel and the icon files all use these numbers.
 const CENTER_X = 50;
 const CENTER_Y = 66;
 const INNER = 23;
@@ -38,7 +38,7 @@ export function seatPaths(count = 7) {
 export const YOU = { cx: CENTER_X, cy: CENTER_Y, r: 10.5 };
 export const VIEW_BOX = "5 21 90 56.5";
 
-/** Text and colour for every verdict the council can give. */
+/** Text and colour for every verdict the judge panel can give. */
 export const VERDICTS = {
   approve: { label: "Approve", color: "var(--yes)" },
   revision: { label: "Needs changes", color: "var(--maybe)" },
@@ -49,6 +49,9 @@ export const VERDICTS = {
   REJECTED: { label: "Rejected", color: "var(--no)" },
 };
 
-/** AetherionPrime -> Aetherion Prime, PhysicistAgent -> Physicist */
+/** AschPrime -> Asch Prime, PhysicistAgent -> Physicist */
 export const niceName = (name = "") =>
-  name.replace(/Agent$/, "").replace(/([a-z])([A-Z])/g, "$1 $2");
+  name
+    .replace(/^Aetherion/, "Asch") // votes from before the rename
+    .replace(/Agent$/, "")
+    .replace(/([a-z])([A-Z])/g, "$1 $2");

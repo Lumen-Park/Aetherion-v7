@@ -110,5 +110,5 @@ test("export names strip path separators and keep a useful document title", () =
     artifactFilename("../../report\\notes"),
     "..-..-report-notes.md",
   );
-  assert.equal(artifactFilename(""), "aetherion-document.md");
+  assert.equal(artifactFilename(""), "asch-document.md");
 });

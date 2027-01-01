@@ -535,7 +535,7 @@ export default function ArtifactStudio({
         ) : (
           <article className="ae-studio-paper">
             <div className="ae-studio-paper-caption">
-              <span>Aetherion document</span>
+              <span>Asch document</span>
               <FileText size={16} />
             </div>
             <div className="aw-markdown">

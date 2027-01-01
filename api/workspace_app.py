@@ -32,8 +32,8 @@ async def lifespan(app):
     await asyncio.gather(*pending, return_exceptions=True)
 
 
-app = FastAPI(title="Aetherion Live Workspace", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in os.getenv("AETHERION_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if x.strip()], allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], allow_headers=["Authorization", "Content-Type"])
+app = FastAPI(title="Asch Live Workspace", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in os.getenv("ASCH_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if x.strip()], allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], allow_headers=["Authorization", "Content-Type"])
 # Mount persistent CRUD and authenticated event routes from the legacy router.
 from fastapi import APIRouter
 persistent = APIRouter()
@@ -62,7 +62,7 @@ def health():
     return {
         "status": "alive",
         "demo": False,
-        "model_configured": bool(os.getenv("AETHERION_CHAT_MODEL")),
+        "model_configured": bool(os.getenv("ASCH_CHAT_MODEL")),
         "modes": ["quick", "standard", "research", "council"],
     }
 
@@ -76,7 +76,7 @@ def readiness():
             and auth.api_keys
             and len(auth.jwt_secret) >= 32
         ),
-        "model": bool(os.getenv("AETHERION_CHAT_MODEL", "").strip()),
+        "model": bool(os.getenv("ASCH_CHAT_MODEL", "").strip()),
         "database": False,
     }
     try:
@@ -89,7 +89,7 @@ def readiness():
     payload = {
         "status": "ready" if ready else "not_ready",
         "checks": checks,
-        "model": os.getenv("AETHERION_CHAT_MODEL", "").strip() or None,
+        "model": os.getenv("ASCH_CHAT_MODEL", "").strip() or None,
     }
     if not ready:
         raise HTTPException(status_code=503, detail=payload)
@@ -107,8 +107,8 @@ class IdentityExchange(BaseModel):
 @app.post("/api/auth/identity/exchange")
 async def exchange(body: IdentityExchange):
     import httpx
-    url = os.getenv("AETHERION_SUPABASE_URL", "").rstrip("/")
-    key = os.getenv("AETHERION_SUPABASE_PUBLISHABLE_KEY", "")
+    url = os.getenv("ASCH_SUPABASE_URL", "").rstrip("/")
+    key = os.getenv("ASCH_SUPABASE_PUBLISHABLE_KEY", "")
     if not url.startswith("https://") or not key:
         raise HTTPException(503, "Account sign-in is not configured on this server.")
     try:
@@ -121,9 +121,10 @@ async def exchange(body: IdentityExchange):
     if not user.get("id") or not (user.get("email_confirmed_at") or user.get("phone_confirmed_at")):
         raise HTTPException(401, "A verified email or phone number is required.")
     # Only administrator-controlled app metadata grants mission permissions.
-    role = user.get("app_metadata", {}).get(
-        "aetherion_role", os.getenv("AETHERION_IDENTITY_DEFAULT_ROLE", "operator")
-    )
+    default = os.getenv("ASCH_IDENTITY_DEFAULT_ROLE", "operator")
+    metadata = user.get("app_metadata", {})
+    # aetherion_role is the old name, those people must keep their role
+    role = metadata.get("asch_role", metadata.get("aetherion_role", default))
     if role not in ("admin", "operator", "viewer"): role = "viewer"
     auth = AuthManager()
     token = auth.generate_jwt("identity:" + user["id"], role, auth.jwt_secret, expires_in_hours=1)

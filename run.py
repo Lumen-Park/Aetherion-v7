@@ -46,7 +46,7 @@ def start_worker():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Start Aetherion")
+    parser = argparse.ArgumentParser(description="Start Asch")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--build", action="store_true", help="rebuild the UI")
@@ -66,8 +66,8 @@ def main():
         build_dashboard()
 
     llm = LLMWrapper()
-    if os.getenv("AETHERION_TEST_MODE") == "true":
-        print("⚠️  AETHERION_TEST_MODE=true in .env, so answers are fake.")
+    if os.getenv("ASCH_TEST_MODE") == "true":
+        print("⚠️  ASCH_TEST_MODE=true in .env, so answers are fake.")
         print("   Set it to false to use your real model.")
     elif llm.available:
         print(f"✅ Ollama is running (model: {llm.model})")

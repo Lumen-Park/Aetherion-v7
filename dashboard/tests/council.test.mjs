@@ -20,9 +20,9 @@ test("votes are counted in words", () => {
   assert.equal(countVotes([]), "");
 });
 
-test("the council text follows the session", () => {
+test("the judge panel text follows the session", () => {
   const session = { judges: ["A", "B"], votes: [{}], verdict: null };
-  assert.equal(sessionText(null), "The council hasn't met yet.");
+  assert.equal(sessionText(null), "The judge panel hasn't met yet.");
   assert.equal(sessionText(session), "1 of 2 judges voted");
   session.verdict = { verdict: "APPROVED", score: 8.55 };
   assert.match(sessionText(session), /^Approved with 8\.\d out of 10$/);

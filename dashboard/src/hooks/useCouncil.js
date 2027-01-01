@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { followCouncil } from "../api/client";
 
-/** The newest council session, updated with every vote. */
+/** The newest judge panel session, updated with every vote. */
 export default function useCouncil() {
   const [session, setSession] = useState(null);
   const [status, setStatus] = useState("connecting");

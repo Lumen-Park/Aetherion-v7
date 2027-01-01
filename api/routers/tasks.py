@@ -146,7 +146,7 @@ def list_tasks(user: dict = Depends(get_current_user)):
 
 @router.get("/{task_id}")
 def task_details(task_id: str, user: dict = Depends(get_current_user)):
-    """One task with its council session and the finished work."""
+    """One task with its judge panel session and the finished work."""
     check_access(task_id, user)
     try:
         entry = history.get(task_id)

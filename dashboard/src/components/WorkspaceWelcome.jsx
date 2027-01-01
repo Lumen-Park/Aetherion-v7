@@ -13,7 +13,7 @@ export default function WorkspaceWelcome({ nickname = "", freeze = false }) {
         {nickname && nickname !== "Operator" && `, ${nickname}`}
       </h1>
       <p>
-        Ask a question, or pick Council to have seven judges check the answer.
+        Ask a question, or pick Judge panel to have seven judges check the answer.
       </p>
     </div>
   );

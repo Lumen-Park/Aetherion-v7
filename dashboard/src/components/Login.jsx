@@ -40,7 +40,7 @@ const FIELDS = {
     label: "Access key",
     type: "password",
     autoComplete: "current-password",
-    note: "One of the keys in AETHERION_API_KEYS on the server.",
+    note: "One of the keys in ASCH_API_KEYS on the server.",
     button: "Sign in",
   },
 };
@@ -61,8 +61,8 @@ function Opening() {
         You have the last word.
       </h1>
       <p>
-        Give Aetherion a goal. Its experts research it, write it and test it,
-        then the council votes. It all runs on your own machine.
+        Give Asch a goal. Its experts research it, write it and test it,
+        then the judge panel votes. It all runs on your own machine.
       </p>
     </section>
   );
@@ -79,7 +79,7 @@ export default function Login({ onLogin }) {
     [cooldown, setCooldown] = useState(0);
   const [country, setCountry] = useState(() => {
     try {
-      const saved = localStorage.getItem("aetherion_phone_country");
+      const saved = localStorage.getItem("asch_phone_country");
       if (countries.some((c) => c.code === saved)) return saved;
     } catch {}
     return suggestedCountry(navigator.languages);
@@ -94,7 +94,7 @@ export default function Login({ onLogin }) {
     const controller = new AbortController();
     let saved;
     try {
-      saved = localStorage.getItem("aetherion_phone_country");
+      saved = localStorage.getItem("asch_phone_country");
     } catch {}
     if (countries.some((item) => item.code === saved)) {
       setRegionSource("saved");
@@ -136,7 +136,7 @@ export default function Login({ onLogin }) {
     setRegionSource("chosen");
     setError("");
     try {
-      localStorage.setItem("aetherion_phone_country", next);
+      localStorage.setItem("asch_phone_country", next);
     } catch {}
   };
   const accept = async (session) => {
@@ -394,14 +394,14 @@ export default function Login({ onLogin }) {
           <>
             <h2>Try the demo</h2>
             <p className="login-hint">
-              The answers are examples. Install Aetherion to get real ones.
+              The answers are examples. Install Asch to get real ones.
             </p>
             <button
               className="btn-primary w-full"
               onClick={() =>
                 callback.current({
                   token: PUBLIC_DEMO,
-                  workspace: "aetherion-prime",
+                  workspace: "asch-prime",
                   remember: false,
                 })
               }

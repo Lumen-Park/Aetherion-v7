@@ -231,7 +231,7 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
               c.textAlign = "center";
               c.fillStyle = "#b0c3bc";
               c.font = "18px sans-serif";
-              c.fillText("Aetherion", 512, 60);
+              c.fillText("Asch", 512, 60);
               c.fillStyle = "#f4f8f6";
               c.font = "46px sans-serif";
               c.fillText(state.status.replaceAll("_", " "), 512, 132);
@@ -308,7 +308,7 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
       className="cr-scene"
       ref={host}
       role="region"
-      aria-label="Seven silver role sculptures seated around the Council table, with a live status wall."
+      aria-label="Seven silver role sculptures seated around the judge panel table, with a live status wall."
     >
       {error && (
         <p>
@@ -316,7 +316,7 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           remain below.
         </p>
       )}
-      <div className="cr-seat-controls" aria-label="Council seats">
+      <div className="cr-seat-controls" aria-label="Judge panel seats">
         {review.pack.seats.map((seat, index) => (
           <button
             key={seat.id}

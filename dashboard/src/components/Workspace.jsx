@@ -51,8 +51,8 @@ import {
   makeDemo,
 } from "./WorkspaceParts";
 import "./workspace-premium.css";
-const STORE = "aetherion_conversations_v1",
-  PROFILE = "aetherion_operator_profile";
+const STORE = "asch_conversations_v1",
+  PROFILE = "asch_operator_profile";
 const modes = [
   {
     id: "quick",
@@ -74,7 +74,7 @@ const modes = [
   },
   {
     id: "council",
-    name: "Council",
+    name: "Judge panel",
     icon: ShieldCheck,
     description: "Review through seven perspectives",
   },
@@ -90,8 +90,7 @@ const principles = [
 ];
 export default function Workspace({ onLogout }) {
   const token =
-    localStorage.getItem("aetherion_token") ||
-    sessionStorage.getItem("aetherion_token");
+    localStorage.getItem("asch_token") || sessionStorage.getItem("asch_token");
   return token === "public-demo" ? (
     <DemoWorkspace onLogout={onLogout} />
   ) : (
@@ -118,7 +117,7 @@ function DemoWorkspace({ onLogout }) {
       : [createChat()];
   });
   const [activeId, setActiveId] = useState(() =>
-    read("aetherion_active_chat", null),
+    read("asch_active_chat", null),
   );
   const active =
     conversations.find((c) => c.id === activeId) || conversations[0];
@@ -177,7 +176,7 @@ function DemoWorkspace({ onLogout }) {
       );
   }, [conversations]);
   useEffect(() => {
-    save("aetherion_active_chat", active.id);
+    save("asch_active_chat", active.id);
     setAttachments([]);
     setArtifactId(null);
   }, [active.id]);
@@ -325,7 +324,7 @@ function DemoWorkspace({ onLogout }) {
       active.messages
         .map(
           (m) =>
-            `## ${m.role === "user" ? profile.nickname : "Aetherion"}\n\n${m.content}`,
+            `## ${m.role === "user" ? profile.nickname : "Asch"}\n\n${m.content}`,
         )
         .join("\n\n"),
       `${active.title.replace(/[^a-z0-9]/gi, "-") || "conversation"}.md`,
@@ -422,7 +421,7 @@ function DemoWorkspace({ onLogout }) {
             setMobileSidebar(false);
           }}
         >
-          <ShieldCheck size={17} /> Council chamber
+          <ShieldCheck size={17} /> Judge panel chamber
         </button>
         <button
           className={`aw-nav ${panel === "constitution" ? "selected" : ""}`}
@@ -470,9 +469,7 @@ function DemoWorkspace({ onLogout }) {
           <span>
             <i /> Design preview
           </span>
-          <p>
-            The answers here are examples. Install Aetherion to get real ones.
-          </p>
+          <p>The answers here are examples. Install Asch to get real ones.</p>
           <button onClick={() => setModal({ type: "about" })}>
             About this workspace <ArrowUpRight size={14} />
           </button>
@@ -516,7 +513,7 @@ function DemoWorkspace({ onLogout }) {
       <main className="aw-main">
         <p className="aw-sr-only" role="status" aria-live="polite">
           {currentStream
-            ? "Aetherion is composing a preview response."
+            ? "Asch is composing a preview response."
             : active.messages.length
               ? "Response ready. You can edit, copy, retry, or branch."
               : "New conversation ready."}
@@ -578,7 +575,7 @@ function DemoWorkspace({ onLogout }) {
                     <i />
                     <i />
                   </span>
-                  Meet your Council <ArrowUpRight size={13} />
+                  Meet your judge panel <ArrowUpRight size={13} />
                 </button>
                 <span />
                 <button onClick={() => openPanel("constitution")}>
@@ -702,7 +699,7 @@ function DemoWorkspace({ onLogout }) {
             )}
             <textarea
               ref={composer}
-              aria-label="Message Aetherion"
+              aria-label="Message Asch"
               placeholder="Write a message"
               value={draft}
               onChange={(e) =>
@@ -829,7 +826,7 @@ function DemoWorkspace({ onLogout }) {
                 },
                 {
                   icon: ShieldCheck,
-                  label: "Ask the Council",
+                  label: "Ask the judge panel",
                   mode: "council",
                   prompt:
                     "Review my next product decision from seven different perspectives.",
@@ -942,7 +939,7 @@ function DemoWorkspace({ onLogout }) {
                 {
                   {
                     activity: "Mission activity",
-                    council: "Council chamber",
+                    council: "Judge panel chamber",
                     artifact: "Artifact studio",
                     constitution: "Constitution",
                   }[panel]
@@ -1013,7 +1010,7 @@ function DemoWorkspace({ onLogout }) {
                   className="aw-panel-link"
                   onClick={() => setPanel("council")}
                 >
-                  <ShieldCheck size={16} /> Open Council chamber{" "}
+                  <ShieldCheck size={16} /> Open judge panel chamber{" "}
                   <ArrowUpRight size={14} />
                 </button>
               </>
@@ -1105,7 +1102,7 @@ function DemoWorkspace({ onLogout }) {
                   </div>
                 )}
                 <button className="aw-panel-link" onClick={openProfile}>
-                  <Settings2 size={15} /> Personalize your Council{" "}
+                  <Settings2 size={15} /> Personalize your judge panel{" "}
                   <ArrowUpRight size={14} />
                 </button>
               </>
@@ -1181,12 +1178,12 @@ function DemoWorkspace({ onLogout }) {
               search: "Find a conversation.",
               manage: "Conversation settings",
               edit: "Refine the answer.",
-              about: "Aetherion, reimagined.",
+              about: "Asch, reimagined.",
             }[modal.type]
           }
           subtitle={
             modal.type === "profile"
-              ? "Your name. Your Council. Your institution."
+              ? "Your name. Your judge panel. Your institution."
               : modal.type === "about"
                 ? "An interactive design preview of the conversation-first workspace."
                 : ""
@@ -1211,7 +1208,11 @@ function DemoWorkspace({ onLogout }) {
                 <div className="aw-command-actions">
                   {[
                     ["New conversation", Plus, () => newChat()],
-                    ["Council chamber", ShieldCheck, () => setPanel("council")],
+                    [
+                      "Judge panel chamber",
+                      ShieldCheck,
+                      () => setPanel("council"),
+                    ],
                     ["Artifact studio", FileText, () => setPanel("artifact")],
                     ["Personalize workspace", Settings2, () => openProfile()],
                   ].map(([label, Icon, action]) => (
@@ -1276,7 +1277,7 @@ function DemoWorkspace({ onLogout }) {
                   />
                 </label>
               </div>
-              <div className="aw-section-label">Your seven council members</div>
+              <div className="aw-section-label">Your seven judges</div>
               <div className="aw-profile-fields">
                 {profileDraft.council.map((name, i) => (
                   <label key={i}>
@@ -1383,7 +1384,7 @@ function DemoWorkspace({ onLogout }) {
               <p>
                 This workspace combines a responsive orbital sculpture,
                 persistent conversations, an editable artifact studio, and a
-                seven-member Council view.
+                seven-member judge panel view.
               </p>
               <p>
                 <b>Working locally:</b> drafts, search, streaming

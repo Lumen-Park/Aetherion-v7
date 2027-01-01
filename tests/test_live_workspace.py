@@ -14,12 +14,12 @@ from core.auth import AuthManager
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("AETHERION_REQUIRE_AUTH", "true")
+    monkeypatch.setenv("ASCH_REQUIRE_AUTH", "true")
     monkeypatch.setenv(
-        "AETHERION_API_KEYS", "alice:operator,bob:operator,reader:viewer"
+        "ASCH_API_KEYS", "alice:operator,bob:operator,reader:viewer"
     )
-    monkeypatch.setenv("AETHERION_JWT_SECRET", "test-secret-" * 6)
-    monkeypatch.setenv("AETHERION_CONVERSATIONS_DB", str(tmp_path / "chat.db"))
+    monkeypatch.setenv("ASCH_JWT_SECRET", "test-secret-" * 6)
+    monkeypatch.setenv("ASCH_CONVERSATIONS_DB", str(tmp_path / "chat.db"))
     with TestClient(app) as c:
         yield c
 
@@ -101,7 +101,7 @@ def test_readiness_reports_configuration_and_storage(client, monkeypatch):
         "checks": {"auth": True, "model": False, "database": True},
         "model": None,
     }
-    monkeypatch.setenv("AETHERION_CHAT_MODEL", "qwen3:8b")
+    monkeypatch.setenv("ASCH_CHAT_MODEL", "qwen3:8b")
     ready = client.get("/health/ready")
     assert ready.status_code == 200
     assert ready.json() == {
@@ -583,14 +583,14 @@ def test_allowlisted_research_sources_are_cited_and_persisted(
 
     async def provider(messages):
         captured["messages"] = messages
-        yield "The source supports this claim [Source: Aetherion guide]."
+        yield "The source supports this claim [Source: Asch guide]."
 
     async def fetch_sources(urls):
         assert urls == ["https://docs.example.test/guide"]
         return (
             [
                 {
-                    "title": "Aetherion guide",
+                    "title": "Asch guide",
                     "url": urls[0],
                     "content": "A bounded source excerpt.",
                 }
@@ -600,7 +600,7 @@ def test_allowlisted_research_sources_are_cited_and_persisted(
                     "id": "web-1",
                     "url": urls[0],
                     "domain": "docs.example.test",
-                    "title": "Aetherion guide",
+                    "title": "Asch guide",
                     "type": "text/html",
                     "chars": 25,
                     "status": "retrieved",
@@ -627,7 +627,7 @@ def test_allowlisted_research_sources_are_cited_and_persisted(
         "https://docs.example.test/guide"
     ]
     assert messages[-1]["metadata"]["sources"][-1]["status"] == "retrieved"
-    assert "[Source: Aetherion guide]" in captured["messages"][-1]["content"]
+    assert "[Source: Asch guide]" in captured["messages"][-1]["content"]
     assert any(
         event["event"] == "research.source"
         and json.loads(event["payload"])["status"] == "retrieved"
@@ -636,7 +636,7 @@ def test_allowlisted_research_sources_are_cited_and_persisted(
 
 
 def test_research_sources_fail_closed_without_allowlist(client, monkeypatch):
-    monkeypatch.delenv("AETHERION_RESEARCH_ALLOWLIST", raising=False)
+    monkeypatch.delenv("ASCH_RESEARCH_ALLOWLIST", raising=False)
     cid = create(client)
     response = client.post(
         f"/api/conversations/{cid}/live",
@@ -651,7 +651,7 @@ def test_research_sources_fail_closed_without_allowlist(client, monkeypatch):
     assert response.status_code == 202
     result = wait_finished(client, cid)[-1]
     assert result["metadata"]["status"] == "failed"
-    assert "AETHERION_RESEARCH_ALLOWLIST" in result["content"]
+    assert "ASCH_RESEARCH_ALLOWLIST" in result["content"]
 
 
 def test_cancel_keeps_partial_and_blocks_overlap(client, monkeypatch):
@@ -726,8 +726,8 @@ def test_response_timeout_preserves_partial_and_cleans_up_provider(
 def test_council_persists_seven_votes_and_security_veto(client, monkeypatch):
     async def provider(messages):
         system = messages[0]["content"]
-        if "Council judge" in system:
-            judge = system.split("Council judge ", 1)[1].split(".", 1)[0]
+        if "panel judge" in system:
+            judge = system.split("panel judge ", 1)[1].split(".", 1)[0]
             verdict = "reject" if judge == "Security" else "approve"
             yield json.dumps(
                 {
@@ -737,7 +737,7 @@ def test_council_persists_seven_votes_and_security_veto(client, monkeypatch):
                 }
             )
             return
-        yield "The Council reviewed the request and recorded its advisory verdict."
+        yield "The judge panel reviewed the request and recorded its advisory verdict."
 
     monkeypatch.setattr(runtime, "tokens", provider)
     cid = create(client)
@@ -793,7 +793,7 @@ def test_council_human_approval_can_be_recorded(client):
         owner,
         cid,
         "assistant",
-        "Council answer",
+        "Judge panel answer",
         metadata={
             "status": "completed",
             "council": {
@@ -813,7 +813,7 @@ def test_council_human_approval_can_be_recorded(client):
 
 
 def test_provider_failure_is_never_demo(client, monkeypatch):
-    monkeypatch.delenv("AETHERION_CHAT_MODEL", raising=False)
+    monkeypatch.delenv("ASCH_CHAT_MODEL", raising=False)
     cid = create(client)
     client.post(
         f"/api/conversations/{cid}/live",
@@ -822,7 +822,7 @@ def test_provider_failure_is_never_demo(client, monkeypatch):
     )
     result = wait_finished(client, cid)[-1]
     assert result["metadata"]["status"] == "failed"
-    assert "Configure AETHERION_CHAT_MODEL" in result["content"]
+    assert "Configure ASCH_CHAT_MODEL" in result["content"]
     assert (
         client.post(
             f"/api/conversations/{cid}/live",

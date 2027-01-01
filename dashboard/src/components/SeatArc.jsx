@@ -2,7 +2,7 @@ import React from "react";
 import { niceName, seatPaths, VERDICTS, VIEW_BOX, YOU } from "../lib/seats";
 
 /**
- * The council as seats around you. A seat is empty until its judge voted.
+ * The judge panel as seats around you. A seat is empty until its judge voted.
  * votes: [{ agent, verdict, score, reasoning }]
  */
 export default function SeatArc({
@@ -16,7 +16,7 @@ export default function SeatArc({
   const next = live ? votes.length : -1;
   const text = judges.length
     ? `${votes.length} of ${judges.length} judges voted`
-    : "No council session yet";
+    : "No votes yet";
 
   return (
     <svg

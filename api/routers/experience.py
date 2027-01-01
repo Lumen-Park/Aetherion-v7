@@ -15,7 +15,7 @@ def client_address(request):
         peer = ipaddress.ip_address(request.client.host)
         networks = [
             ipaddress.ip_network(value.strip())
-            for value in os.getenv("AETHERION_TRUSTED_PROXY_CIDRS", "").split(",")
+            for value in os.getenv("ASCH_TRUSTED_PROXY_CIDRS", "").split(",")
             if value.strip()
         ]
         forwarded = request.headers.get("x-forwarded-for", "")
@@ -45,7 +45,7 @@ def experience_context(request: Request, response: Response):
     # Shared caches must never serve one visitor's region to another.
     response.headers["Cache-Control"] = "private, no-store"
     country = None
-    path = os.getenv("AETHERION_GEOIP_DATABASE", "").strip()
+    path = os.getenv("ASCH_GEOIP_DATABASE", "").strip()
     address = client_address(request)
     if path and address:
         try:

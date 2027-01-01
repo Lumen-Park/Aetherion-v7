@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "aetherion"
+name = "asch"
 version = "7.0.0"
-description = "Autonomous AI Research Institution with 74 agents and a Supreme Council"
+description = "Autonomous AI Research Institution with 74 agents and a judge panel"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
@@ -54,7 +54,7 @@ dev = [
 ]
 
 [project.scripts]
-aetherion = "main:main"
+asch = "main:main"
 
 [project.urls]
 Homepage = "https://github.com/Lumen-Park/Aetherion-v7"

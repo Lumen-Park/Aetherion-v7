@@ -32,7 +32,7 @@ const questions = [
   "How are dependence and uncertainty accounted for?",
   "What is established, and what remains conjectural?",
 ];
-const localKey = "aetherion_demo_reviews_v1";
+const localKey = "asch_demo_reviews_v1";
 const label = (value) => value.replaceAll("_", " ");
 
 function demoReview(artifact, domain) {
@@ -83,7 +83,7 @@ function demoReview(artifact, domain) {
       title: artifact?.title || "An idea for review",
       content:
         artifact?.content ||
-        "# Demonstration dossier\n\nA sample document for exploring the Council review interface. No experiment, proof or external work has been verified.",
+        "# Demonstration dossier\n\nA sample document for exploring the judge panel review interface. No experiment, proof or external work has been verified.",
       revision: artifact?.revision || 1,
     },
     pack: {
@@ -389,8 +389,8 @@ export default function CouncilReview({
           .replace(/[-:]/g, "")
           .replace(/\.\d{3}Z$/, "Z");
     download(
-      `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Aetherion//Council Review//EN\r\nBEGIN:VEVENT\r\nUID:${review.id}@aetherion\r\nDTSTAMP:${stamp(new Date())}\r\nDTSTART:${stamp(start)}\r\nDTEND:${stamp(end)}\r\nSUMMARY:Aetherion Council review\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`,
-      "council-review.ics",
+      `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Asch//Judge Panel Review//EN\r\nBEGIN:VEVENT\r\nUID:${review.id}@asch\r\nDTSTAMP:${stamp(new Date())}\r\nDTSTART:${stamp(start)}\r\nDTEND:${stamp(end)}\r\nSUMMARY:Asch judge panel review\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`,
+      "judge-panel-review.ics",
     );
   }
   const approved =
@@ -407,7 +407,7 @@ export default function CouncilReview({
       className="cr-workspace"
       role="dialog"
       aria-modal="true"
-      aria-label="Council review workspace"
+      aria-label="Judge panel review workspace"
       ref={root}
       tabIndex={-1}
       onKeyDown={(event) => {
@@ -437,12 +437,12 @@ export default function CouncilReview({
     >
       <header className="cr-header">
         <div>
-          <span>The Aetherion council</span>
-          <h1>Council reviews</h1>
+          <span>The Asch judge panel</span>
+          <h1>Judge panel reviews</h1>
         </div>
         <div>
           <small>{local ? "Demonstration" : ""}</small>
-          <button aria-label="Close Council review" onClick={onClose}>
+          <button aria-label="Close judge panel review" onClick={onClose}>
             <X size={20} />
           </button>
         </div>
@@ -473,7 +473,7 @@ export default function CouncilReview({
           <label>
             Review domain
             <select value={domain} onChange={(e) => setDomain(e.target.value)}>
-              <option value="general">General Council</option>
+              <option value="general">General judge panel</option>
               <option value="physics_math">Physics & mathematics</option>
               <option value="pure_math">Pure mathematics</option>
             </select>
@@ -573,14 +573,14 @@ export default function CouncilReview({
                   {watch
                     ? "Return to dossier"
                     : local
-                      ? "Preview 3D Council"
-                      : "Watch Live Council"}
+                      ? "Preview in 3D"
+                      : "Watch live"}
                 </button>
                 <button
                   onClick={() =>
                     download(
                       `# ${review.document.title}\n\nStatus: ${review.status}\nMode: ${local ? "Demonstration" : "Advisory review"}\n\n${review.document.content}\n\n## Review record\n\n${JSON.stringify({ questions: review.questions, votes: review.votes, decision: review.decision }, null, 2)}`,
-                      "council-dossier.md",
+                      "judge-panel-dossier.md",
                     )
                   }
                 >
@@ -598,7 +598,7 @@ export default function CouncilReview({
                 <Suspense
                   fallback={
                     <div className="cr-scene-loading">
-                      Preparing the Council chamber…
+                      Preparing the judge panel chamber…
                     </div>
                   }
                 >
@@ -997,7 +997,7 @@ export default function CouncilReview({
                                 }
                                 download(
                                   JSON.stringify({ ...data, events }, null, 2),
-                                  "council-audit.json",
+                                  "judge-panel-audit.json",
                                 );
                               } catch (e) {
                                 setError(e.message);

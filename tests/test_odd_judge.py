@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from agents.council.council import AetherionCouncil
+from agents.council.council import JudgePanel
 from evaluation import odd_judge
 from evaluation.odd_judge import SEAT, chosen_letter, collect, compare, mcnemar
 
@@ -35,10 +35,10 @@ def make_questions(*rights):
 def test_only_the_odd_seat_uses_the_other_model():
     llm = FakeLLM()
     questions = make_questions(False, True)
-    collect(AetherionCouncil(llm), "same", questions, 2)
+    collect(JudgePanel(llm), "same", questions, 2)
     assert llm.calls == [None] * 14
     llm.calls.clear()
-    collect(AetherionCouncil(llm, {SEAT: "qwen"}), "odd", questions, 2)
+    collect(JudgePanel(llm, {SEAT: "qwen"}), "odd", questions, 2)
     assert llm.calls.count(None) == 12 and llm.calls.count("qwen") == 2
 
     votes = odd_judge.read("votes_odd.jsonl")
@@ -55,14 +55,14 @@ def test_only_the_odd_seat_uses_the_other_model():
 def test_it_continues_where_it_stopped():
     llm = FakeLLM()
     questions = make_questions(True)
-    collect(AetherionCouncil(llm), "same", questions, 1)
+    collect(JudgePanel(llm), "same", questions, 1)
     path = odd_judge.FOLDER / "votes_same.jsonl"
     path.write_text("".join(path.read_text().splitlines(True)[:5]))
     votes = odd_judge.read("votes_same.jsonl")
     with pytest.raises(ValueError):
         compare(questions, votes, votes)
     llm.calls.clear()
-    collect(AetherionCouncil(llm), "same", questions, 1)
+    collect(JudgePanel(llm), "same", questions, 1)
     assert len(llm.calls) == 2
 
 
@@ -86,22 +86,22 @@ def test_mcnemar():
 
 
 def test_no_made_up_votes(monkeypatch):
-    monkeypatch.setenv("AETHERION_TEST_MODE", "true")
+    monkeypatch.setenv("ASCH_TEST_MODE", "true")
     for kind in (odd_judge.RealLLM, odd_judge.JudgeLLM):
         with pytest.raises(RuntimeError):
             kind("llama").generate("hi")
 
 
-def test_the_reason_is_skipped(monkeypatch):
+def test_judges_only_send_their_vote(monkeypatch):
     class Client:
-        text = '```json\n{\n "verdict": "revision",\n "score": 4.0,\n '
-
         def chat(self, **kwargs):
-            assert kwargs["options"]["stop"] == ['"reasoning"']
-            return {"message": {"content": self.text}}
+            assert kwargs["model"] == "qwen"
+            assert kwargs["format"]["required"][0] == "verdict"
+            vote = {"verdict": "revision", "confidence": 1, "score": 4}
+            return {"message": {"content": json.dumps(vote)}}
 
     monkeypatch.setattr(odd_judge.JudgeLLM, "client", Client())
     monkeypatch.setattr(odd_judge.JudgeLLM, "available", True)
-    content = odd_judge.JudgeLLM("llama").generate("hi")["content"]
-    vote = AetherionCouncil(FakeLLM())._parse_vote(content, "Critic")
+    reply = odd_judge.JudgeLLM("llama").generate("hi", model="qwen")
+    vote = JudgePanel(FakeLLM())._parse_vote(reply["content"], "Critic")
     assert (vote.verdict.value, vote.score) == ("revision", 4.0)

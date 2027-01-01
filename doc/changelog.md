@@ -4,8 +4,8 @@
 
 ### Added
 - New design and logo: seven seats around you, one per judge. The seats fill
-  in while the council votes.
-- The Council page shows votes live.
+  in while the judge panel votes.
+- The Judge panel page shows votes live.
 - The Overview page shows your real tasks.
 - You can reject a result too, not only accept it.
 - The desktop app remembers its server and window, and waits for the server if
@@ -14,6 +14,10 @@
 - `python run.py` starts the API, dashboard and worker with one command.
 - `tests/fake_ollama.py`, so you can try everything without a model.
 - Tests that run the whole pipeline and the API.
+
+### Changed
+- Aetherion is called Asch now, and the Supreme Council is the judge panel. Your
+  old `AETHERION_` settings, saved rules and chats still work.
 
 ### Fixed
 - Other websites open in your browser can no longer read the live votes or

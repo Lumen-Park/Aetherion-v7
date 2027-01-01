@@ -1,10 +1,10 @@
-# Aetherion API Reference
+# Asch API Reference
 
-The Aetherion REST API is served by FastAPI. Full interactive documentation (Swagger UI) is available at
+The Asch REST API is served by FastAPI. Full interactive documentation (Swagger UI) is available at
 `/docs` when the server is running.
 
 All endpoints are prefixed with `/api`. Authentication is required when
-`AETHERION_REQUIRE_AUTH=true` is set; otherwise the API runs in open mode.
+`ASCH_REQUIRE_AUTH=true` is set; otherwise the API runs in open mode.
 
 ## Authentication
 
@@ -194,7 +194,7 @@ PUT body:
 
 ---
 
-Council
+Judge panel
 
 Method Endpoint Description
 GET /api/council/stats Approval rate, average score

@@ -33,7 +33,7 @@ export function BrandLockup({ size = 34, className = "" }) {
   return (
     <span className={`ae-lockup ${className}`}>
       <BrandMark size={size} />
-      <span className="ae-wordmark">Aetherion</span>
+      <span className="ae-wordmark">Asch</span>
     </span>
   );
 }
