@@ -3,6 +3,7 @@ import { NavLink, Outlet, Route, Routes, useParams } from "react-router-dom";
 import { networkAPI } from "../../api/client";
 import useLoad from "../../hooks/useLoad";
 import { ErrorState, LoadingState } from "../AsyncState";
+import { BlindCheck, BlindChecks, NewBlindCheck } from "./Blind";
 import CollegeReview from "./CollegeReview";
 import { CollegeReviews, NewCollegeReview } from "./Colleges";
 import Feed from "./Feed";
@@ -20,6 +21,7 @@ const tabs = [
   ["/network", "Feed"],
   ["/network/rooms", "Rooms"],
   ["/network/colleges", "College reviews"],
+  ["/network/blind", "Blind checks"],
   ["/network/people", "People"],
   ["/network/library", "Library"],
   ["/network/notices", "Notices"],
@@ -41,8 +43,8 @@ function Layout({ me, reload }) {
       </nav>
       {me.alone && (
         <p className="mb-7 border-l-2 border-line pl-4 text-muted">
-          Login is off, so you're the only person here. To invite others, give
-          everyone their own key. The steps are in doc/network.md.
+          Login is off, so you're the only person here. Start Asch with python
+          run.py --host 0.0.0.0 and others can knock.
         </p>
       )}
       <Outlet context={{ me, reload }} />
@@ -78,6 +80,9 @@ export default function Network() {
         <Route path="colleges" element={<CollegeReviews />} />
         <Route path="colleges/new" element={<NewCollegeReview />} />
         <Route path="colleges/:id" element={<Fresh of={CollegeReview} />} />
+        <Route path="blind" element={<BlindChecks />} />
+        <Route path="blind/new" element={<NewBlindCheck />} />
+        <Route path="blind/:id" element={<Fresh of={BlindCheck} />} />
         <Route path="people" element={<People />} />
         <Route path="people/:id" element={<Fresh of={Profile} />} />
         <Route path="library" element={<Library />} />

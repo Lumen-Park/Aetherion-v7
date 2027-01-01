@@ -127,5 +127,5 @@ with `.env`.
 ## Planned
 
 - Sign votes, reviews and research records with these keys, so anyone can check
-  who said what.
+  who said what. [Blind checks](blind-checks.md) are already signed by each group.
 - Get back in with the help of four of seven people you chose.

@@ -143,6 +143,21 @@ accept or reject it. People follow a group easily, that's what Solomon Asch
 showed, so your own view comes first. You can look at the votes first if you
 want, but the audit log says so.
 
+## Blind checks between groups
+
+Two groups, each with their own Asch server, test the same claim. Both lock their
+answer before they see the other one, then both open together. Asch counts how
+many **independent** checks the result is really worth: two groups with the same
+data count as about one.
+
+Nobody is in the middle. Every step is signed, so the servers can talk to each
+other or you send a file, and anyone can check the proof with
+`python scripts/verify_blind_check.py file.json`. Your data never leaves your
+computer. How to start: [doc/blind-checks.md](doc/blind-checks.md).
+
+**We're looking for the other group.** The [first blind check](doc/first-blind-check.md)
+needs two people who don't know each other, two cups and an afternoon.
+
 ## Phone app
 
 ![Overview, a task and its votes on a phone](doc/images/phone.png)

@@ -3,6 +3,10 @@
 ## Unreleased - cleanup and fixes
 
 ### Added
+- Blind checks: groups with their own Asch servers test the same claim, lock their
+  answers, and open them together. Asch counts how independent they are. See
+  `doc/blind-checks.md`. The first one is open for anyone:
+  `doc/first-blind-check.md`.
 - Accounts without any outside service: every device has its own secret key, with a
   recovery code on paper, invites and roles. See `doc/identity.md`.
 - The Asch Network: profiles, rooms, research records, objections, reviews, a
