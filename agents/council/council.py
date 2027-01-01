@@ -208,8 +208,14 @@ class Telemetry:
 class AetherionCouncil:
     """7-judge Supreme Council with absolute Security veto."""
 
-    def __init__(self, llm: Optional[LLMWrapper] = None):
+    def __init__(
+        self,
+        llm: Optional[LLMWrapper] = None,
+        judge_models: Optional[Dict[str, str]] = None,
+    ):
         self.llm = llm or LLMWrapper()
+        # judges that use another model, like {"Evaluator": "qwen2.5:3b"}
+        self.judge_models = judge_models or {}
         self.sanitizer = SanitizerAgent(self.llm)
         self.forensic = ForensicAnalyst(self.llm)
         self.edge_gen = EdgeCaseGenerator(self.llm)
@@ -380,7 +386,10 @@ class AetherionCouncil:
                 edge_cases,
                 instructions=rules.get(judge, {}).get("prompt"),
             )
-            response = self.llm.generate(prompt)
+            model = self.judge_models.get(judge)
+            response = self.llm.generate(
+                prompt, **({"model": model} if model else {})
+            )
             vote = self._parse_vote(response["content"], judge)
             votes.append(vote)
             if live:
