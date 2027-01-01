@@ -4,10 +4,34 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self'"
     />
     <title>Asch</title>
     <style>
+      :root {
+        --ink: #eaecf0;
+        --table: #0a1628;
+        --muted: #9ba5b5;
+        --deep: #07101e;
+        --field: #07101e;
+        --line: #263a58;
+        --brass: #d9b25f;
+        --no: #ee8a7f;
+        color-scheme: dark;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --ink: #0a1628;
+          --table: #ffffff;
+          --muted: #525d73;
+          --deep: #f4f4f4;
+          --field: #ffffff;
+          --line: #d6d6d6;
+          --brass: #835c0c;
+          --no: #ab3527;
+          color-scheme: light;
+        }
+      }
       body {
         display: grid;
         place-content: center;
@@ -15,23 +39,30 @@
         margin: 0;
         padding: 24px;
         box-sizing: border-box;
-        color: #eaecf0;
-        background: #0a1628;
-        font: 16px/1.55 'Segoe UI', system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--table);
+        font:
+          16px/1.55 'Segoe UI',
+          system-ui,
+          sans-serif;
       }
       main {
         width: min(440px, 88vw);
       }
       h1 {
         margin: 28px 0 8px;
-        font: 32px/1.2 'Palatino Linotype', Palatino, Georgia, serif;
+        font:
+          32px/1.2 'Palatino Linotype',
+          Palatino,
+          Georgia,
+          serif;
       }
       p {
         margin: 0 0 24px;
-        color: #9ba5b5;
+        color: var(--muted);
       }
       code {
-        color: #eaecf0;
+        color: var(--ink);
       }
       form {
         display: flex;
@@ -49,36 +80,39 @@
         flex: 1;
         min-width: 0;
         color: inherit;
-        background: #07101e;
-        border: 1px solid #263a58;
+        background: var(--field);
+        border: 1px solid var(--line);
       }
       button {
         font-weight: 600;
-        color: #07101e;
-        background: #eaecf0;
+        color: var(--deep);
+        background: var(--ink);
         border: 0;
       }
       :focus-visible {
-        outline: 2px solid #d9b25f;
+        outline: 2px solid var(--brass);
         outline-offset: 2px;
       }
       #message {
         min-height: 1.6em;
         margin-top: 12px;
-        color: #ee8a7f;
+        color: var(--no);
       }
     </style>
   </head>
   <body>
     <main>
-      <svg viewBox="5 21 90 56.5" width="120" aria-hidden="true">
-        <path fill="#eaecf0" d="M27.12 68.32L6.35 71.55A44 44 0 0 1 7.67 54.00L27.72 60.29A23 23 0 0 0 27.12 68.32ZM28.79 57.09L9.01 50.00A44 44 0 0 1 18.56 35.22L33.16 50.33A23 23 0 0 0 28.79 57.09ZM35.64 48.04L21.65 32.35A44 44 0 0 1 37.11 23.93L42.70 44.19A23 23 0 0 0 35.64 48.04ZM45.98 43.35L41.20 22.89A44 44 0 0 1 58.80 22.89L54.02 43.35A23 23 0 0 0 45.98 43.35ZM57.30 44.19L62.89 23.93A44 44 0 0 1 78.35 32.35L64.36 48.04A23 23 0 0 0 57.30 44.19ZM66.84 50.33L81.44 35.22A44 44 0 0 1 90.99 50.00L71.21 57.09A23 23 0 0 0 66.84 50.33ZM72.28 60.29L92.33 54.00A44 44 0 0 1 93.65 71.55L72.88 68.32A23 23 0 0 0 72.28 60.29Z" />
-        <circle fill="#d9b25f" cx="50" cy="66" r="10.5" />
-      </svg>
+      <picture>
+        <source
+          srcset="assets/logo-light.png"
+          media="(prefers-color-scheme: light)"
+        />
+        <img src="assets/logo.png" alt="" height="130" />
+      </picture>
       <h1 id="title">The server isn't running</h1>
       <p id="help">
-        Start it with <code>python run.py</code> in the Asch folder. This
-        window connects by itself.
+        Start it with <code>python run.py</code> in the Asch folder. This window
+        connects by itself.
       </p>
       <label for="address">Server address</label>
       <form>

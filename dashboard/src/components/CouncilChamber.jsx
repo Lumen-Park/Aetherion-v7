@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import useTheme from "../hooks/useTheme";
 import useWorkspacePreferences from "../hooks/useWorkspacePreferences";
 
 // Procedural role sculptures. No remote models, textures, or tracking requests.
@@ -8,6 +9,7 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
     snapshot = useRef({ review, selected });
   const [error, setError] = useState(false);
   const preferences = useWorkspacePreferences();
+  const black = useTheme().look === "black";
   useEffect(() => {
     snapshot.current = { review, selected };
     update.current?.();
@@ -33,17 +35,18 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           renderer.toneMapping = THREE.ACESFilmicToneMapping;
           renderer.toneMappingExposure = 1.2;
           element.appendChild(renderer.domElement);
+          const room = black ? "#000000" : "#12233c";
           scene = new THREE.Scene();
-          scene.background = new THREE.Color("#12233c");
-          scene.fog = new THREE.Fog("#12233c", 18, 42);
+          scene.background = new THREE.Color(room);
+          scene.fog = new THREE.Fog(room, 18, 42);
           const camera = new THREE.PerspectiveCamera(39, 1, 0.1, 80);
           camera.position.set(0, 8.4, 14.8);
           camera.lookAt(0, 0.4, 0);
-          scene.add(new THREE.HemisphereLight(0xdee8e3, 0x1f4238, 2));
+          scene.add(new THREE.HemisphereLight(0xdee4ee, 0x1a2c4a, 2));
           const light = new THREE.DirectionalLight(0xf4f7f6, 3.5);
           light.position.set(4, 9, 3);
           scene.add(light);
-          const rim = new THREE.PointLight(0xaec1ba, 40, 20);
+          const rim = new THREE.PointLight(0xaebacd, 40, 20);
           rim.position.set(-5, 4, -4);
           scene.add(rim);
           function material(color, metalness = 0.45, roughness = 0.35) {
@@ -64,14 +67,14 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           }
           const floor = mesh(
             new THREE.CylinderGeometry(12, 12, 0.15, 96),
-            material(0x1e4036, 0.6, 0.5),
+            material(0x1c2f4d, 0.6, 0.5),
             0,
             -0.15,
             0,
           );
           const table = mesh(
             new THREE.CylinderGeometry(3.65, 3.8, 0.28, 96),
-            material(0x2b5b4d, 0.78, 0.25),
+            material(0x2a4570, 0.78, 0.25),
             0,
             0.75,
             0,
@@ -79,7 +82,7 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           table.scale.z = 0.6;
           const inlay = mesh(
             new THREE.TorusGeometry(3.2, 0.025, 8, 120),
-            material(0xabbeb7, 0.55, 0.24),
+            material(0xaab4c4, 0.55, 0.24),
             0,
             0.91,
             0,
@@ -88,7 +91,7 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           inlay.scale.y = 0.58;
           mesh(
             new THREE.CylinderGeometry(0.9, 1.35, 0.9, 48),
-            material(0x21463b, 0.6, 0.3),
+            material(0x213a60, 0.6, 0.3),
             0,
             0.3,
             0,
@@ -100,12 +103,12 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
               z = Math.sin(angle) * 3.1;
             const base = mesh(
               new THREE.CylinderGeometry(0.62, 0.75, 0.22, 48),
-              material(0x21463c),
+              material(0x213a60),
               x,
               0.05,
               z,
             );
-            const haloMat = material(0x91aaa2, 0.7, 0.2);
+            const haloMat = material(0x93a0b4, 0.7, 0.2);
             const halo = mesh(
               new THREE.TorusGeometry(0.64, 0.035, 8, 48),
               haloMat,
@@ -116,21 +119,21 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
             halo.rotation.x = Math.PI / 2;
             const body = mesh(
               new THREE.CapsuleGeometry(0.26, 0.6, 8, 24),
-              material(0xbfcec8, 0.82, 0.28),
+              material(0xc3cad6, 0.82, 0.28),
               x,
               0.8,
               z,
             );
             const head = mesh(
               new THREE.SphereGeometry(0.235, 24, 24),
-              material(0xd5e2dc, 0.72, 0.25),
+              material(0xd9dee7, 0.72, 0.25),
               x,
               1.6,
               z,
             );
             const tablet = mesh(
               new THREE.BoxGeometry(0.45, 0.045, 0.32),
-              material(0x387866, 0.3, 0.2),
+              material(0x3a5f96, 0.3, 0.2),
               x * 0.71,
               1,
               z * 0.66,
@@ -156,14 +159,14 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           screen.rotation.x = -0.06;
           const backdrop = mesh(
             new THREE.BoxGeometry(8.4, 2.4, 0.15),
-            material(0x2a5a4c, 0.65, 0.3),
+            material(0x294571, 0.65, 0.3),
             0,
             3.2,
             -5.62,
           );
           const gavel = mesh(
             new THREE.CylinderGeometry(0.15, 0.15, 0.5, 24),
-            material(0x93aba2, 0.7, 0.32),
+            material(0x95a2b6, 0.7, 0.32),
             2,
             0.99,
             0.5,
@@ -171,7 +174,7 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
           gavel.rotation.z = Math.PI / 2;
           const handle = mesh(
             new THREE.CylinderGeometry(0.045, 0.045, 0.65, 16),
-            material(0x8ca69d, 0.25, 0.42),
+            material(0x8d9ab0, 0.25, 0.42),
             2,
             1.02,
             0.8,
@@ -212,7 +215,7 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
                     ? 0xea9a91
                     : vote
                       ? 0xdcbb74
-                      : 0xa2b7b0;
+                      : 0xa2aec0;
               seat.haloMat.color.setHex(color);
               seat.haloMat.emissive.setHex(color);
               seat.haloMat.emissiveIntensity = index === focus ? 0.8 : 0.15;
@@ -302,10 +305,12 @@ export default function CouncilChamber({ review, selected = 0, onSelect }) {
       materials.forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());
     };
-  }, [preferences.motion]);
+  }, [preferences.motion, black]);
   return (
     <div
       className="cr-scene"
+      data-theme="dark"
+      data-look={black ? "black" : "navy"} // the 3D room is dark, also in light mode
       ref={host}
       role="region"
       aria-label="Seven silver role sculptures seated around the judge panel table, with a live status wall."

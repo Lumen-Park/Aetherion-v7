@@ -98,7 +98,7 @@ export default function PickPeople({ picked, onChange, most = 1 }) {
             <li key={person.id}>
               <button
                 type="button"
-                className="w-full px-4 py-2.5 text-left hover:bg-white/5"
+                className="w-full px-4 py-2.5 text-left hover:bg-tint"
                 onClick={() => add(person)}
               >
                 <b className="font-semibold">{person.name}</b>{" "}

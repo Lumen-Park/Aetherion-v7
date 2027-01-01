@@ -5,7 +5,11 @@ import { useFonts } from 'expo-font';
 import { Marcellus_400Regular } from '@expo-google-fonts/marcellus/400Regular';
 import { AlbertSans_400Regular } from '@expo-google-fonts/albert-sans/400Regular';
 import { AlbertSans_600SemiBold } from '@expo-google-fonts/albert-sans/600SemiBold';
-import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import {
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+} from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
@@ -20,30 +24,19 @@ import Council from './src/screens/Council';
 import Overview from './src/screens/Overview';
 import Task from './src/screens/Task';
 import Tasks from './src/screens/Tasks';
-import { colors, fonts } from './src/theme';
+import { fonts } from './src/theme';
+import { ThemeProvider, useTheme } from './src/useTheme';
 
 SplashScreen.preventAutoHideAsync();
 
 const Tabs = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-const theme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    primary: colors.ink,
-    background: colors.table,
-    card: colors.deep,
-    text: colors.ink,
-    border: colors.line,
-  },
-};
-
-const header = {
+const headerFor = (colors) => ({
   headerStyle: { backgroundColor: colors.table },
   headerTitleStyle: { fontFamily: fonts.title, fontSize: 22 },
   headerShadowVisible: false,
-};
+});
 
 const tabs = [
   ['Overview', Overview, 'home'],
@@ -53,11 +46,12 @@ const tabs = [
 ];
 
 function Home() {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <Tabs.Navigator
       screenOptions={{
-        ...header,
+        ...headerFor(colors),
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: {
           fontFamily: fonts.body,
@@ -83,14 +77,15 @@ function Home() {
   );
 }
 
-export default function App() {
+function Pages() {
+  const { colors, mode, ready: themeReady } = useTheme();
   const [signedIn, setSignedIn] = useState(null); // null = still looking
   const [fontsReady, fontError] = useFonts({
     Marcellus_400Regular,
     AlbertSans_400Regular,
     AlbertSans_600SemiBold,
   });
-  const ready = signedIn !== null && (fontsReady || fontError);
+  const ready = themeReady && signedIn !== null && (fontsReady || fontError);
 
   useEffect(() => {
     whenSignedOut(() => setSignedIn(false));
@@ -104,12 +99,24 @@ export default function App() {
   }, [ready]);
 
   if (!ready) return null;
+  const base = mode === 'dark' ? DarkTheme : DefaultTheme;
+  const theme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: colors.ink,
+      background: colors.table,
+      card: colors.deep,
+      text: colors.ink,
+      border: colors.line,
+    },
+  };
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       {signedIn ? (
         <NavigationContainer theme={theme}>
-          <Stack.Navigator screenOptions={header}>
+          <Stack.Navigator screenOptions={headerFor(colors)}>
             <Stack.Screen
               name="Home"
               component={Home}
@@ -122,5 +129,13 @@ export default function App() {
         <Connect onDone={() => setSignedIn(true)} />
       )}
     </SafeAreaProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <Pages />
+    </ThemeProvider>
   );
 }

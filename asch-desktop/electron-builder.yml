@@ -8,6 +8,8 @@ files:
   - offline.js
   - offline.html
   - assets/icon.png
+  - assets/logo.png
+  - assets/logo-light.png
 directories:
   output: dist
 win:

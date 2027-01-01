@@ -3,11 +3,13 @@ import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { cleanAddress } from '../api/address';
 import { getServer, needsKey, signIn } from '../api/client';
-import { Button, Field, Screen, styles, Text } from '../ui';
+import { Button, Field, Screen, Text } from '../ui';
 import { BrandMark } from '../ui/SeatArc';
+import { useTheme } from '../useTheme';
 
 /** First the address of your server, then a key if the server wants one. */
 export default function Connect({ onDone }) {
+  const { styles } = useTheme();
   const [address, setAddress] = useState(getServer());
   const [key, setKey] = useState('');
   const [askKey, setAskKey] = useState(false);
@@ -45,8 +47,8 @@ export default function Connect({ onDone }) {
           Seven judges check the work. You have the last word.
         </Text>
         <Text kind="muted" style={{ marginTop: 12, marginBottom: 28 }}>
-          On your computer, start Asch with "python run.py --host 0.0.0.0".
-          Then type that computer's address here.
+          On your computer, start Asch with "python run.py --host 0.0.0.0". Then
+          type that computer's address here.
         </Text>
         <Text style={{ marginBottom: 6 }}>Server address</Text>
         <Field

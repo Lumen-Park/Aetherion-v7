@@ -2,8 +2,9 @@ import React from 'react';
 import { View } from 'react-native';
 import { api, getServer, signOut } from '../api/client';
 import { useCouncil, useLoad } from '../hooks';
-import { Button, Loading, Screen, styles, TaskRow, Text } from '../ui';
+import { Button, Loading, Screen, TaskRow, Text, ThemePicker } from '../ui';
 import SeatArc from '../ui/SeatArc';
+import { useTheme } from '../useTheme';
 import { sessionText } from '../words';
 
 function headline({ review, queued, running }) {
@@ -22,6 +23,7 @@ function problem({ ollama, redis, worker, model }) {
 }
 
 export default function Overview({ navigation }) {
+  const { styles } = useTheme();
   const { data, error, reload } = useLoad(api.overview, 5000);
   const { session } = useCouncil();
   if (!data)
@@ -75,7 +77,13 @@ export default function Overview({ navigation }) {
           ))}
         </View>
       )}
-      <Text kind="small">Connected to {getServer()}</Text>
+      <Text kind="heading" style={{ marginBottom: 10 }}>
+        Colours
+      </Text>
+      <ThemePicker />
+      <Text kind="small" style={{ marginTop: 28 }}>
+        Connected to {getServer()}
+      </Text>
       <Button
         title="Sign out"
         kind="secondary"

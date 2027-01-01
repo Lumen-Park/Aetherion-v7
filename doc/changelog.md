@@ -7,9 +7,11 @@
   feed and a library. See `doc/network.md`.
 - Notifications when a task needs your decision, like "One judge disagrees", and
   for news from the network. Turn them on with **Notify me**.
-- New logo and colours: the shield with the blue feather, navy and gold. Seven
+- New logo: the shield with the blue feather, and the gold crest. Seven
   seats fill in while the judge panel votes.
 - The Judge panel page shows votes live.
+- Pick your colours: white, cream, navy or black, or the same as your device. In
+  the browser, the desktop app and the phone app.
 - The Overview page shows your real tasks.
 - You can reject a result too, not only accept it.
 - The desktop app remembers its server and window, and waits for the server if
@@ -24,10 +26,12 @@
 ### Changed
 - Judges solve the task themselves before they see the result, then vote. It's
   slower, because every judge needs two model calls now.
+- Withdrawn records show the date, and every wax seal has its meaning under it.
 - Aetherion is called Asch now, and the Supreme Council is the judge panel. Your
   old `AETHERION_` settings, saved rules and chats still work.
 
 ### Fixed
+- You get a notification for every task that needs you, not only the newest six.
 - People who signed in with a provider that gave no email all shared one
   account. Now everyone gets their own.
 - Other websites open in your browser can no longer read the live votes or

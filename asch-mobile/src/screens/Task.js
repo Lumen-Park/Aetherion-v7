@@ -2,21 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { api } from '../api/client';
 import { useCouncil, useLoad } from '../hooks';
-import { colors } from '../theme';
-import {
-  Button,
-  Dot,
-  Field,
-  Loading,
-  Screen,
-  styles,
-  Text,
-  VoteList,
-} from '../ui';
+import { Button, Dot, Field, Loading, Screen, Text, VoteList } from '../ui';
 import SeatArc from '../ui/SeatArc';
+import { useTheme } from '../useTheme';
 import { isActive, sessionText, STATUS, stepText } from '../words';
 
 function Decision({ id, onDone }) {
+  const { colors, styles } = useTheme();
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -79,6 +71,7 @@ function Decision({ id, onDone }) {
 }
 
 export default function Task({ route }) {
+  const { colors, styles } = useTheme();
   const { id } = route.params;
   const {
     data: task,

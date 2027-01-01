@@ -5,7 +5,7 @@
     "version": "3.4.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#0a1628",
     "ios": {
       "supportsTablet": true,
@@ -28,18 +28,20 @@
       "expo-font",
       "expo-secure-store",
       "expo-status-bar",
+      "expo-system-ui",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
           "imageWidth": 220,
-          "backgroundColor": "#0a1628"
+          "image": "./assets/splash-icon-light.png",
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#0a1628"
+          }
         }
       ],
-      [
-        "expo-build-properties",
-        { "android": { "usesCleartextTraffic": true } }
-      ]
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
     ]
   }
 }

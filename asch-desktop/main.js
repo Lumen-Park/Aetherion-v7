@@ -1,5 +1,13 @@
 const path = require('path');
-const { app, BrowserWindow, Menu, ipcMain, screen, shell } = require('electron');
+const {
+  app,
+  BrowserWindow,
+  Menu,
+  ipcMain,
+  nativeTheme,
+  screen,
+  shell,
+} = require('electron');
 const {
   DEFAULT_SERVER,
   cleanAddress,
@@ -47,7 +55,7 @@ function createWindow() {
     minHeight: 560,
     title: 'Asch',
     icon: path.join(__dirname, 'assets', 'icon.png'),
-    backgroundColor: '#0a1628',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0a1628' : '#ffffff',
     show: false,
     autoHideMenuBar: true,
     webPreferences: {

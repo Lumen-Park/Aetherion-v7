@@ -33,7 +33,7 @@ export default function Notices() {
           <li key={notice.id} className="border-t border-line first:border-0">
             <Link
               to={notice.link}
-              className={`flex items-baseline justify-between gap-4 px-5 py-3.5 hover:bg-white/5 ${notice.read ? "text-muted" : "font-semibold"}`}
+              className={`flex items-baseline justify-between gap-4 px-5 py-3.5 hover:bg-tint ${notice.read ? "text-muted" : "font-semibold"}`}
             >
               <span className="min-w-0 break-words">{notice.text}</span>
               <Time at={notice.at} />

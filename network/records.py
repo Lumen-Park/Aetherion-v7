@@ -494,6 +494,7 @@ def detail(db, me: str, record_id: str) -> dict:
         ],
         "votes": [dict(r) for r in rows("votes", "revision DESC, at")],
         "judges_error": record["judges_error"] if is_author else "",
+        "withdrawn_at": record["withdrawn_at"],
         "withdrawn_reason": record["withdrawn_reason"],
         "withdrawn_by": record["withdrawn_by"]
         and card_of(db, record["withdrawn_by"]),

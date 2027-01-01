@@ -1,18 +1,22 @@
 import React from "react";
 import feather from "../brand/feather.webp";
+import featherLight from "../brand/feather-light.webp";
 import wordmark from "../brand/wordmark.webp";
+import wordmarkLight from "../brand/wordmark-light.webp";
+import useTheme from "../hooks/useTheme";
 import "./brand.css";
 
-/** The shield with the blue feather. The feather is the one who disagrees. */
+/** The shield with the blue feather, silver in the dark and black in the light. The feather is the one who disagrees. */
 export default function BrandMark({
   size = 36,
   active = false,
   className = "",
   label = "",
 }) {
+  const { mode } = useTheme();
   return (
     <img
-      src={feather}
+      src={mode === "light" ? featherLight : feather}
       alt={label}
       width={Math.round(size * 0.833)}
       height={size}
@@ -23,10 +27,15 @@ export default function BrandMark({
 }
 
 export function BrandLockup({ size = 38, className = "" }) {
+  const { mode } = useTheme();
   return (
     <span className={`ae-lockup ${className}`}>
       <BrandMark size={size} />
-      <img src={wordmark} alt="Asch" className="ae-wordmark" />
+      <img
+        src={mode === "light" ? wordmarkLight : wordmark}
+        alt="Asch"
+        className="ae-wordmark"
+      />
     </span>
   );
 }

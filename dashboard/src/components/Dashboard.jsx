@@ -6,6 +6,7 @@ import useCouncil from "../hooks/useCouncil";
 import useLoad from "../hooks/useLoad";
 import { countVotes, sessionText } from "../lib/council";
 import AlertSwitch from "./AlertSwitch";
+import ThemePicker from "./ThemePicker";
 import { ErrorState, LoadingState } from "./AsyncState";
 import DayChart from "./DayChart";
 import SeatArc from "./SeatArc";
@@ -151,6 +152,9 @@ export default function Dashboard() {
           </dl>
         </section>
       )}
+
+      {/* big screens have this in the menu */}
+      <ThemePicker className="mt-12 min-[900px]:hidden" />
     </>
   );
 }

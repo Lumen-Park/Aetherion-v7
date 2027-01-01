@@ -10,6 +10,8 @@ import {
   suggestedCountry,
 } from "../lib/experience";
 import crest from "../brand/crest.webp";
+import crestLight from "../brand/crest-light.webp";
+import useTheme from "../hooks/useTheme";
 import { BrandLockup } from "./BrandMark";
 import CountryPicker from "./CountryPicker";
 import "./login.css";
@@ -47,9 +49,13 @@ const FIELDS = {
 
 /** The crest: seven stars for seven judges, and one feather that disagrees. */
 function Opening() {
+  const { mode } = useTheme();
   return (
     <section className="login-opening">
-      <img src={crest} alt="Asch crest: Consensus non veritas" />
+      <img
+        src={mode === "light" ? crestLight : crest}
+        alt="Asch crest: Consensus non veritas"
+      />
       <h1>
         Seven judges check the work.
         <br />

@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 
-const FINISHED = "#2560b8";
-const FAILED = "#e2665a"; // checked: you can tell them apart when colour blind
+// checked: you can tell them apart when colour blind, in light and dark
+const FINISHED = "var(--chart-done)";
+const FAILED = "var(--chart-failed)";
 const HEIGHT = 120;
 
 const dayName = (day, style) =>
@@ -55,7 +56,7 @@ export default function DayChart({ days }) {
           <button
             key={day.day}
             type="button"
-            className="group flex h-full flex-1 cursor-default flex-col items-center justify-end gap-0.5 rounded-t hover:bg-white/5"
+            className="group flex h-full flex-1 cursor-default flex-col items-center justify-end gap-0.5 rounded-t hover:bg-tint"
             onPointerEnter={() => setActive(i)}
             onFocus={() => setActive(i)}
             onBlur={() => setActive(null)}

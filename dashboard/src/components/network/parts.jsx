@@ -83,7 +83,7 @@ export const RecordRow = ({ record }) => (
   <li className="border-t border-line first:border-0">
     <Link
       to={`/network/records/${record.id}`}
-      className="block px-5 py-4 hover:bg-white/5"
+      className="block px-5 py-4 hover:bg-tint"
     >
       <span className="flex items-baseline justify-between gap-4">
         <span className="min-w-0 break-words font-semibold">

@@ -11,7 +11,7 @@ const RoomRow = ({ room }) => (
   <li className="border-t border-line first:border-0">
     <Link
       to={`/network/rooms/${room.id}`}
-      className="block px-5 py-4 hover:bg-white/5"
+      className="block px-5 py-4 hover:bg-tint"
     >
       <span className="flex items-baseline justify-between gap-4">
         <b className="min-w-0 break-words font-semibold">{room.title}</b>

@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { api } from '../api/client';
 import { useLoad } from '../hooks';
-import { colors } from '../theme';
-import { Button, Field, Loading, Screen, styles, TaskRow, Text } from '../ui';
+import { Button, Field, Loading, Screen, TaskRow, Text } from '../ui';
+import { useTheme } from '../useTheme';
 import { isActive, MODES } from '../words';
 
 export default function Tasks({ navigation }) {
+  const { colors, styles } = useTheme();
   const { data, error, reload } = useLoad(api.tasks, (latest) =>
     latest?.tasks.some(isActive) ? 3000 : 15000,
   );

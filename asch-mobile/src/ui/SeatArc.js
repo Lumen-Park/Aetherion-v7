@@ -2,16 +2,22 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Image } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { seatPaths, VIEW_BOX, YOU } from '../seats';
-import { colors } from '../theme';
+import { useTheme } from '../useTheme';
 import { VERDICTS } from '../words';
 
 const RATIO = 56.5 / 90;
 
+const LOGOS = {
+  dark: require('../../assets/logo.png'),
+  light: require('../../assets/logo-light.png'),
+};
+
 /** The logo. */
 export function BrandMark({ size = 120 }) {
+  const { mode } = useTheme();
   return (
     <Image
-      source={require('../../assets/logo.png')}
+      source={LOGOS[mode]}
       accessibilityLabel="Asch"
       style={{ alignSelf: 'center', width: size * 0.833, height: size }}
     />
@@ -19,6 +25,7 @@ export function BrandMark({ size = 120 }) {
 }
 
 function NextSeat({ path, size }) {
+  const { colors } = useTheme();
   const light = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const step = (toValue) =>
@@ -38,6 +45,7 @@ function NextSeat({ path, size }) {
 
 /** The judge panel around you. Seats get a colour when their judge voted. */
 export default function SeatArc({ session, size = 300 }) {
+  const { colors } = useTheme();
   const { judges = [], votes = [], verdict } = session || {};
   const seats = seatPaths(judges.length || 7);
   const next = session && !verdict && seats[votes.length];
@@ -51,7 +59,7 @@ export default function SeatArc({ session, size = 300 }) {
       <Svg viewBox={VIEW_BOX} width={size} height={size * RATIO}>
         {seats.map((path, i) => {
           const vote = votes.find((v) => v.agent === judges[i]);
-          const color = VERDICTS[vote?.verdict]?.color;
+          const color = colors[VERDICTS[vote?.verdict]?.color];
           return (
             <Path
               key={path}
@@ -64,8 +72,8 @@ export default function SeatArc({ session, size = 300 }) {
         })}
         <Circle
           {...YOU}
-          fill={verdict ? colors.brass : 'transparent'}
-          stroke={colors.brass}
+          fill={verdict ? colors.gold : 'transparent'}
+          stroke={colors.gold}
           strokeWidth={0.6}
         />
       </Svg>

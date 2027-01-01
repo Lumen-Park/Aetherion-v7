@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import useAlerts from "../hooks/useAlerts";
 import { BrandLockup } from "./BrandMark";
+import ThemePicker from "./ThemePicker";
 
 const pages = [
   ["/", "Overview", LayoutDashboard],
@@ -47,6 +48,7 @@ export default function Shell({ onLogout, error }) {
             </NavLink>
           ))}
         </nav>
+        <ThemePicker />
         <button
           className="rail-link rail-foot"
           onClick={onLogout}

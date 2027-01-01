@@ -295,6 +295,7 @@ def test_reproduced_and_withdrawn(ana, ben):
     seen = ben.get(f"/records/{record}")
     assert seen["status"] == "withdrawn"
     assert seen["withdrawn_reason"] == "Wrong instrument"
+    assert seen["withdrawn_at"]
 
 
 def test_changing_your_mind_in_public_gets_a_medal(ana):

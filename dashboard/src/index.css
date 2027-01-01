@@ -6,26 +6,92 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Navy and gold from the Asch seal. Gold only means "the judges or you decided
+/* Black, navy and white are the Asch colours, gold comes from the seal. Gold only means "the judges or you decided
    something" and feather blue only means "someone objects", so don't use them
    for decoration. */
 :root {
   --table: #0a1628;
   --deep: #07101e;
+  --field: #07101e;
   --raised: #11213a;
   --line: #263a58;
   --ink: #eaecf0;
   --muted: #9ba5b5;
   --brass: #d9b25f;
+  --gold: #d9b25f; /* for shapes, brass is for text */
   --feather: #7ea6f4;
   --yes: #7fc8a0;
   --maybe: #e0a458;
   --no: #ee8a7f;
+  --empty: #6b7789; /* seats and switches nobody used yet */
+  --ink-hover: #ffffff;
+  --chart-done: #2560b8;
+  --chart-failed: #e2665a;
+  --shine: #ffffff12; /* light on the top edge of a card */
+  --shade: #050a1266;
+  --scrim: #050a12b0; /* behind a pop-up */
   --display: "Marcellus", "Palatino Linotype", serif;
   --body: "Albert Sans Variable", "Segoe UI", system-ui, sans-serif;
   --rail: 224px;
   --tabs: 0px; /* height of the bottom menu on small screens */
   color-scheme: dark;
+}
+[data-theme="light"] {
+  --table: #ffffff;
+  --deep: #f4f4f4;
+  --field: #ffffff;
+  --raised: #ffffff;
+  --line: #d6d6d6;
+  --ink: #0a1628;
+  --muted: #525d73;
+  --brass: #835c0c;
+  --gold: #ad7c14;
+  --feather: #2456c0;
+  --yes: #1d6b45;
+  --maybe: #8f4f05;
+  --no: #ab3527;
+  --empty: #7b8394;
+  --ink-hover: #2a3d5e;
+  --chart-failed: #d4543f;
+  --shine: #ffffff00;
+  --shade: #0a162818;
+  --scrim: #0a162880;
+  color-scheme: light;
+}
+[data-look="cream"] {
+  --table: #f4f1e9;
+  --deep: #eae5d8;
+  --field: #fffdf8;
+  --raised: #fffdf8;
+  --line: #d2cab8;
+  --shade: #4a3f2422;
+  --scrim: #2a241880;
+}
+[data-look="black"] {
+  --table: #000000;
+  --deep: #000000;
+  --field: #000000;
+  --raised: #121212;
+  --line: #303030;
+  --ink: #ffffff;
+  --muted: #a3a3a3;
+  --empty: #707070;
+  --ink-hover: #d9d9d9;
+  --shade: #000000;
+  --scrim: #000000c0;
+}
+/* see-through versions, made from the colours above */
+:root,
+[data-theme] {
+  --tint: color-mix(in srgb, var(--ink) 5%, transparent);
+  --tint-strong: color-mix(in srgb, var(--ink) 10%, transparent);
+  --hairline: color-mix(in srgb, var(--line) 60%, transparent);
+  --brass-tint: color-mix(in srgb, var(--brass) 8%, transparent);
+  --brass-line: color-mix(in srgb, var(--brass) 40%, transparent);
+  --yes-tint: color-mix(in srgb, var(--yes) 10%, transparent);
+  --yes-line: color-mix(in srgb, var(--yes) 35%, transparent);
+  --no-tint: color-mix(in srgb, var(--no) 8%, transparent);
+  --no-line: color-mix(in srgb, var(--no) 40%, transparent);
 }
 
 @layer base {
@@ -41,7 +107,7 @@
     outline-offset: 3px;
   }
   ::selection {
-    background: #d9b25f55;
+    background: var(--brass-line);
   }
 }
 
@@ -59,10 +125,10 @@
     @apply rounded-lg border border-line bg-raised;
   }
   .field {
-    @apply w-full rounded-md border border-line bg-deep px-3.5 py-2.5 text-ink outline-none;
+    @apply w-full rounded-md border border-line bg-field px-3.5 py-2.5 text-ink outline-none;
   }
   .field::placeholder {
-    color: #7d8899;
+    color: var(--muted);
   }
   .field:focus {
     border-color: var(--muted);
@@ -76,7 +142,7 @@
     @apply bg-ink text-deep;
   }
   .btn-primary:hover {
-    @apply bg-white;
+    background: var(--ink-hover);
   }
   .btn-secondary {
     @apply border border-line text-ink;
@@ -182,7 +248,8 @@
     border-top: 1px solid var(--line);
   }
   .rail-brand,
-  .rail-foot {
+  .rail-foot,
+  .rail .theme-picker {
     display: none;
   }
   .rail nav {
@@ -216,7 +283,7 @@
 }
 .seat {
   fill: transparent;
-  stroke: #526075;
+  stroke: var(--empty);
   stroke-width: 0.5;
   transition: fill 0.5s;
 }
@@ -228,17 +295,41 @@
 }
 @keyframes seat-next {
   50% {
-    fill: #526075;
+    fill: var(--empty);
   }
 }
 .seat-you {
   fill: transparent;
-  stroke: var(--brass);
+  stroke: var(--gold);
   stroke-width: 0.6;
   transition: fill 0.5s;
 }
 .seat-you-ready {
-  fill: var(--brass);
+  fill: var(--gold);
+}
+
+/* --- colours ---------------------------------------------------------- */
+.theme-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.theme-picker select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.rail .theme-picker {
+  margin: 0 0 10px 12px;
+}
+.shell-chat .rail .theme-picker {
+  display: none; /* it's in the chat settings */
 }
 
 /* --- on/off switch ---------------------------------------------------- */
@@ -247,7 +338,7 @@
   flex: none;
   width: 42px;
   height: 24px;
-  border: 1px solid #526075;
+  border: 1px solid var(--empty);
   border-radius: 12px;
   transition: background 0.15s;
 }

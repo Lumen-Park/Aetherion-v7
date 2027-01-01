@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import "./lib/oldNames";
 import App from "./APP";
 import "./index.css";
+import "./lib/theme";
 
 const rootElement = document.getElementById("root");
 

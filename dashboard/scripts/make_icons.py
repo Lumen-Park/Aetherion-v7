@@ -33,9 +33,11 @@ def navy(size):
     return small.resize((size, size), Image.BICUBIC).convert("RGBA")
 
 
-def icon(name, size, height, background=False, corners=0, white=False):
+def icon(
+    name, size, height, background=False, corners=0, white=False, logo=None
+):
     image = navy(size) if background else Image.new("RGBA", (size, size))
-    logo = resized(feather, size * height)
+    logo = resized(logo or feather, size * height)
     if white:
         flat = Image.new("RGBA", logo.size, "white")
         flat.putalpha(logo.getchannel("A"))
@@ -54,7 +56,7 @@ def icon(name, size, height, background=False, corners=0, white=False):
 
 
 feather = load("feather")
-icon("dashboard/public/icon-192.png", 192, 0.8, True)
+black = load("feather-light")  # for light mode
 icon("dashboard/public/icon-512.png", 512, 0.8, True)
 icon("asch-desktop/assets/icon.png", 1024, 0.8, True, 0.22)
 icon("asch-mobile/assets/icon.png", 1024, 0.8, True)
@@ -62,10 +64,20 @@ icon("asch-mobile/assets/icon.png", 1024, 0.8, True)
 icon("asch-mobile/assets/adaptive-icon.png", 1024, 0.56)
 icon("asch-mobile/assets/monochrome-icon.png", 1024, 0.56, white=True)
 icon("asch-mobile/assets/splash-icon.png", 1024, 0.9)
+icon("asch-mobile/assets/splash-icon-light.png", 1024, 0.9, logo=black)
 icon("asch-mobile/assets/favicon.png", 64, 0.9, True, 0.2)
-resized(feather, 480).save(ROOT / "asch-mobile/assets/logo.png", optimize=True)
+for name, logo in (("logo", feather), ("logo-light", black)):
+    for app in ("asch-mobile", "asch-desktop"):
+        resized(logo, 480).save(
+            ROOT / f"{app}/assets/{name}.png", optimize=True
+        )
 
-for name, height in (("feather", 640), ("wordmark", 96)):
+for name, height in (
+    ("feather", 640),
+    ("feather-light", 640),
+    ("wordmark", 96),
+    ("wordmark-light", 96),
+):
     resized(load(name), height).save(
         ROOT / f"dashboard/src/brand/{name}.webp", quality=88
     )

@@ -19,6 +19,10 @@ decision, or when something happens in the network. It works while Asch is open
 in a tab or in the desktop app, and only when you're looking at something else.
 Browsers only allow it on https or localhost. The phone app doesn't have it yet.
 
+Pick your **colours** at the bottom of the menu: white, cream, navy, black, or
+the same as your device. On a small screen it's at the bottom of the Overview,
+and in Chat it's under Settings.
+
 New tasks follow the Agents and Rules pages. Tasks that are already running
 keep the old settings.
 
@@ -40,4 +44,5 @@ key or one of the providers you configured.
 ## Desktop and phone
 
 How to start them is in the [README](../README.md). The desktop app shows the
-same pages. The phone app has Overview, Tasks, Judges and Agents.
+same pages. The phone app has Overview, Tasks, Judges and Agents. Its colours are at the
+bottom of the Overview.

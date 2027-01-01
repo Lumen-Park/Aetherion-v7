@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { SectionList, Switch, View } from 'react-native';
+import { SectionList, View } from 'react-native';
 import { api } from '../api/client';
 import { useLoad } from '../hooks';
-import { colors } from '../theme';
-import { Field, Loading, Screen, styles, Text } from '../ui';
+import { Field, Loading, OnOff, Screen, Text } from '../ui';
+import { useTheme } from '../useTheme';
 import { niceName } from '../words';
 
 export default function Agents() {
+  const { styles } = useTheme();
   const { data, error, reload, setData } = useLoad(api.agents);
   const [search, setSearch] = useState('');
   const [saving, setSaving] = useState(false);
@@ -89,14 +90,11 @@ export default function Agents() {
             <Text kind="small">{item.expertise}</Text>
           </View>
           {canEdit && (
-            <Switch
-              accessibilityLabel={niceName(item.name)}
+            <OnOff
+              label={niceName(item.name)}
               value={item.enabled}
               disabled={saving}
-              onValueChange={(value) => toggle(item.name, value)}
-              trackColor={{ false: colors.line, true: colors.yes }}
-              thumbColor={colors.ink}
-              activeThumbColor={colors.ink}
+              onChange={(value) => toggle(item.name, value)}
             />
           )}
         </View>

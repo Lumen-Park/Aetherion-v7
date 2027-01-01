@@ -4,19 +4,22 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
+  Switch,
   Text as PlainText,
   TextInput,
   View,
 } from 'react-native';
-import { colors, fonts } from '../theme';
+import { CHOICES } from '../theme';
+import { useTheme } from '../useTheme';
 import { STATUS, stepText, VERDICTS, niceName } from '../words';
 
 export function Text({ kind, style, ...props }) {
+  const { styles } = useTheme();
   return <PlainText style={[styles.text, styles[kind], style]} {...props} />;
 }
 
 export function Screen({ children, onRefresh, error }) {
+  const { colors, styles } = useTheme();
   return (
     <ScrollView
       style={styles.screen}
@@ -43,11 +46,13 @@ export function Screen({ children, onRefresh, error }) {
   );
 }
 
-export const Loading = () => (
-  <ActivityIndicator color={colors.ink} style={{ marginTop: 60 }} />
-);
+export function Loading() {
+  const { colors } = useTheme();
+  return <ActivityIndicator color={colors.ink} style={{ marginTop: 60 }} />;
+}
 
 export function Button({ title, onPress, disabled, kind = 'primary', style }) {
+  const { colors, styles } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -74,16 +79,20 @@ export function Button({ title, onPress, disabled, kind = 'primary', style }) {
   );
 }
 
-export const Field = ({ style, ...props }) => (
-  <TextInput
-    placeholderTextColor="#7f978e"
-    selectionColor={colors.brass}
-    style={[styles.field, style]}
-    {...props}
-  />
-);
+export function Field({ style, ...props }) {
+  const { colors, styles } = useTheme();
+  return (
+    <TextInput
+      placeholderTextColor={colors.muted}
+      selectionColor={colors.brass}
+      style={[styles.field, style]}
+      {...props}
+    />
+  );
+}
 
 export function TaskRow({ task, onPress }) {
+  const { styles } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -106,11 +115,14 @@ export function TaskRow({ task, onPress }) {
   );
 }
 
-export const Dot = ({ color }) => (
-  <View style={[styles.dot, { backgroundColor: color }]} />
-);
+/** `color` is a name from theme.js. */
+export function Dot({ color }) {
+  const { colors, styles } = useTheme();
+  return <View style={[styles.dot, { backgroundColor: colors[color] }]} />;
+}
 
 export function VoteList({ session }) {
+  const { colors, styles } = useTheme();
   const { judges, votes, verdict } = session;
   return judges.map((judge, i) => {
     const vote = votes.find((v) => v.agent === judge);
@@ -122,7 +134,7 @@ export function VoteList({ session }) {
           <Text kind="bold">{niceName(judge)}</Text>
           <Text
             kind={vote ? 'bold' : 'small'}
-            style={result && { color: result.color }}
+            style={result && { color: colors[result.color] }}
           >
             {vote
               ? `${result?.label || vote.verdict}, ${vote.score.toFixed(1)}`
@@ -135,75 +147,42 @@ export function VoteList({ session }) {
   });
 }
 
-export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.table },
-  content: {
-    width: '100%',
-    maxWidth: 680, // tablets
-    alignSelf: 'center',
-    padding: 20,
-    paddingBottom: 48,
-  },
-  text: {
-    color: colors.ink,
-    fontFamily: fonts.body,
-    fontSize: 16,
-    lineHeight: 23,
-  },
-  title: { fontFamily: fonts.title, fontSize: 32, lineHeight: 38 },
-  heading: { fontFamily: fonts.title, fontSize: 22, lineHeight: 28 },
-  bold: { fontFamily: fonts.bold },
-  muted: { color: colors.muted },
-  small: { color: colors.muted, fontSize: 14, lineHeight: 20 },
-  error: { color: colors.no, marginBottom: 18 },
-  button: {
-    minHeight: 48,
-    paddingHorizontal: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 7,
-  },
-  primary: { backgroundColor: colors.ink },
-  secondary: { borderWidth: 1, borderColor: colors.line },
-  field: {
-    minHeight: 48,
-    padding: 13,
-    color: colors.ink,
-    fontFamily: fonts.body,
-    fontSize: 16,
-    backgroundColor: colors.deep,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 7,
-  },
-  panel: {
-    backgroundColor: colors.raised,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 9,
-    padding: 16,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    minHeight: 64,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderColor: colors.line,
-  },
-  status: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 3 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  vote: {
-    paddingVertical: 13,
-    gap: 3,
-    borderTopWidth: 1,
-    borderColor: colors.line,
-  },
-  between: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 12,
-  },
-});
+/** White, cream, navy, black, or whatever the phone uses. */
+export function ThemePicker() {
+  const { colors, styles, choice, choose } = useTheme();
+  return (
+    <View accessibilityRole="radiogroup" style={styles.choices}>
+      {Object.entries(CHOICES).map(([id, label]) => (
+        <Pressable
+          key={id}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: choice === id }}
+          aria-checked={choice === id}
+          onPress={() => choose(id)}
+          style={[
+            styles.choice,
+            choice === id && { backgroundColor: colors.ink },
+          ]}
+        >
+          <Text style={choice === id && { color: colors.deep }}>{label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export function OnOff({ label, value, onChange, disabled }) {
+  const { colors, mode } = useTheme();
+  const knob = mode === 'dark' ? colors.ink : colors.raised;
+  return (
+    <Switch
+      accessibilityLabel={label}
+      value={value}
+      disabled={disabled}
+      onValueChange={onChange}
+      trackColor={{ false: colors.empty, true: colors.yes }}
+      thumbColor={knob}
+      activeThumbColor={knob}
+    />
+  );
+}

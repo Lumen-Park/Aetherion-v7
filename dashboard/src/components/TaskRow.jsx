@@ -7,7 +7,7 @@ export default function TaskRow({ task }) {
     <li className="border-t border-line first:border-0">
       <Link
         to={`/tasks/${task.task_id}`}
-        className="flex items-center gap-4 px-5 py-3.5 hover:bg-white/5"
+        className="flex items-center gap-4 px-5 py-3.5 hover:bg-tint"
       >
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{task.goal}</span>

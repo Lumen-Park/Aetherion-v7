@@ -17,6 +17,8 @@ export default {
           "yes",
           "maybe",
           "no",
+          "tint",
+          "field",
         ].map((name) => [name, `var(--${name})`]),
       ),
       fontFamily: { display: "var(--display)" },

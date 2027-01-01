@@ -6,9 +6,9 @@ originals for printing.
 | File | Use it for |
 |---|---|
 | `asch-official-seal-navy` | report cover, certificate |
-| `asch-crest-with-motto-navy` | poster, About page, and the sign-in page |
+| `asch-crest-with-motto-navy` | poster, About page, and the sign-in page in navy and black |
 | `asch-crest-without-motto-navy` | when the motto is written separately |
-| `asch-crest-line-art-for-printing` | printing |
+| `asch-crest-line-art-for-printing` | printing, and the sign-in page in white and cream |
 | `asch-crest-card-cream` | invitation or thank-you |
 | `asch-wax-seal-red-for-announcements` | launch or news post |
 | `asch-wax-seal-green-for-approved` | "finished" or "passed" post, and checked records |
@@ -26,5 +26,18 @@ The app's own icons come from `dashboard/brand/`, see
 - `notification-badge.png`: the small one in Android's top bar. It's all white,
   so it looks empty on a white page.
 
-Colours: navy everywhere, gold only when the judges or you decided, feather blue
+- `icon-512.png`, `icon-192.png`, `apple-touch-icon.png`: the app icons
+- `favicon.ico`: the tab in older browsers
+
+## Rules
+
+- Silver logo on dark, black logo on light. Never the black one on dark.
+- Don't stretch it, recolour it or make it glow. Leave space around it.
+- The crest has to be big. For small places use the logo.
+- Every seal needs its word next to it: green is "reviewed by independent
+  people" (not "true"), red is news, broken black is withdrawn.
+- Never use a seal for something nobody approved.
+
+Colours: black `#000000`, navy `#0A1628` and white `#FFFFFF`. The apps have a
+cream look too. Gold only when the judges or you decided, feather blue
 only for objections.

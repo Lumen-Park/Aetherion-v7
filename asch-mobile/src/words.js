@@ -1,11 +1,10 @@
-import { colors } from './theme';
-
-// What the server calls things, in words for people.
+// What the server calls things, in words for people. The colours are names
+// from theme.js.
 export const VERDICTS = {
-  approve: { label: 'Approve', color: colors.yes },
-  revision: { label: 'Needs changes', color: colors.maybe },
-  reject: { label: 'Reject', color: colors.no },
-  abstain: { label: 'No opinion', color: '#6d877e' },
+  approve: { label: 'Approve', color: 'yes' },
+  revision: { label: 'Needs changes', color: 'maybe' },
+  reject: { label: 'Reject', color: 'no' },
+  abstain: { label: 'No opinion', color: 'empty' },
   APPROVED: { label: 'Approved' },
   REVISION: { label: 'Needs changes' },
   REJECTED: { label: 'Rejected' },
@@ -18,12 +17,12 @@ export const MODES = {
 };
 
 export const STATUS = {
-  queued: { label: 'Waiting for a worker', color: colors.muted },
-  running: { label: 'Working', color: colors.ink },
-  review: { label: 'Needs your decision', color: colors.brass },
-  approved: { label: 'Accepted', color: colors.yes },
-  rejected: { label: 'Rejected', color: colors.no },
-  failed: { label: 'Failed', color: colors.no },
+  queued: { label: 'Waiting for a worker', color: 'muted' },
+  running: { label: 'Working', color: 'ink' },
+  review: { label: 'Needs your decision', color: 'brass' },
+  approved: { label: 'Accepted', color: 'yes' },
+  rejected: { label: 'Rejected', color: 'no' },
+  failed: { label: 'Failed', color: 'no' },
 };
 
 const STEPS = {

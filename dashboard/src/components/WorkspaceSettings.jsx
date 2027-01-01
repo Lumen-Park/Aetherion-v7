@@ -16,6 +16,7 @@ import useWorkspacePreferences, {
 import { defaultPreferences } from "../lib/workspacePreferences";
 import "./workspace-settings.css";
 import MemorySettings from "./MemorySettings";
+import ThemePicker from "./ThemePicker";
 
 const sections = [
   ["profile", "Profile", UserRound],
@@ -114,11 +115,15 @@ export default function WorkspaceSettings({
               <h3>Set the atmosphere.</h3>
               <p>Choose how your workspace looks and moves.</p>
               <fieldset>
+                <legend>Colours</legend>
+                <ThemePicker />
+              </fieldset>
+              <fieldset>
                 <legend>Surface style</legend>
                 <div className="ae-settings-swatches">
                   {[
-                    ["midnight", "Midnight glass"],
-                    ["contrast", "Deep contrast"],
+                    ["midnight", "Standard"],
+                    ["contrast", "Plain"],
                   ].map(([value, label]) => (
                     <button
                       key={value}

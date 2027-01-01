@@ -33,11 +33,12 @@ const JUDGES = [
   "AschPrime",
 ];
 
-// green: other people checked it. Broken and black: it no longer counts.
+// green: other people checked it, which doesn't mean it's true. Broken and
+// black: it no longer counts.
 const SEALS = {
-  reviewed: [green, "Seal: checked by others"],
-  reproduced: [green, "Seal: checked by others"],
-  withdrawn: [black, "Broken seal: withdrawn"],
+  reviewed: [green, "Reviewed by independent people"],
+  reproduced: [green, "Reviewed by independent people"],
+  withdrawn: [black, "Withdrawn"],
 };
 
 /** Links in the evidence are clickable, the rest is plain text. */
@@ -402,7 +403,14 @@ export default function Record() {
         </p>
         {record.withdrawn_by && (
           <Words className="mt-3 border-l-2 border-line pl-4">
-            {record.withdrawn_by.name} withdrew it: {record.withdrawn_reason}
+            {record.withdrawn_by.name} withdrew it on{" "}
+            {new Date(record.withdrawn_at * 1000).toLocaleDateString(
+              undefined,
+              {
+                dateStyle: "long",
+              },
+            )}
+            : {record.withdrawn_reason}
           </Words>
         )}
       </header>
@@ -546,12 +554,17 @@ export default function Record() {
 
         <aside className="grid content-start gap-7">
           {SEALS[record.status] && (
-            <img
-              src={SEALS[record.status][0]}
-              alt={SEALS[record.status][1]}
-              width="150"
-              height="150"
-            />
+            <figure className="w-[150px]">
+              <img
+                src={SEALS[record.status][0]}
+                alt=""
+                width="150"
+                height="150"
+              />
+              <figcaption className="mt-2 text-center text-sm">
+                {SEALS[record.status][1]}
+              </figcaption>
+            </figure>
           )}
           <section>
             <h2 className="section-title mb-2">Authors</h2>
