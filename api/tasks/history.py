@@ -20,7 +20,7 @@ MAX_TASKS = 500
 SESSION = "council_session:"
 LATEST_SESSIONS = "council_sessions"
 CHANNEL = "council_events"
-SESSION_TTL = 24 * 3600
+SESSION_TTL = 7 * 24 * 3600
 # the worker kills a task after 10 minutes, so this one isn't coming back
 STALLED_AFTER = 15 * 60
 
@@ -45,6 +45,15 @@ def owner_of(user: dict) -> str:
     if user.get("auth_disabled"):
         return "local-admin"
     return str(user.get("sub") or user.get("email") or "")
+
+
+def public(entry: dict, now: Optional[float] = None) -> dict:
+    """What the browser gets: no owner, and dead tasks shown as failed."""
+    shown = {key: value for key, value in entry.items() if key != "owner"}
+    if shown.get("status") == "running":
+        if (now or time.time()) - shown["updated_at"] > STALLED_AFTER:
+            shown["status"] = "failed"
+    return shown
 
 
 # ---------------------------------------------------------------------------
@@ -95,7 +104,7 @@ def update(task_id: str, state: str, verdict: Optional[dict] = None):
 
 
 def visible_to(user: dict) -> List[dict]:
-    """Newest first. Leaves out who owns the task, nobody needs that."""
+    """Newest first."""
     ids = redis_client.zrevrange(TASKS_BY_TIME, 0, -1)
     if not ids:
         return []
@@ -105,11 +114,7 @@ def visible_to(user: dict) -> List[dict]:
     for entry in entries:
         if not can_see(entry, user):
             continue
-        quiet_for = now - entry["updated_at"]
-        if entry["status"] == "running" and quiet_for > STALLED_AFTER:
-            entry["status"] = "failed"
-        entry.pop("owner", None)
-        result.append(entry)
+        result.append(public(entry, now))
     return result
 
 
@@ -191,11 +196,15 @@ class LiveCouncil:
             pass  # a missing live view must not break the vote itself
 
 
+def get_session(task_id: str) -> Optional[dict]:
+    raw = redis_client.get(SESSION + task_id)
+    return json.loads(raw) if raw else None
+
+
 def latest_session(user: dict) -> Optional[dict]:
     """The last council session this user may see."""
     for task_id in redis_client.zrevrange(LATEST_SESSIONS, 0, -1):
-        raw = redis_client.get(SESSION + task_id.decode())
-        session = json.loads(raw) if raw else None
+        session = get_session(task_id.decode())
         if session and can_see(session, user):
             return session
     return None

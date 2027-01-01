@@ -40,7 +40,14 @@ def overview(user: dict = Depends(get_current_user)):
     llm = LLMWrapper()
     counts = {
         name: sum(1 for task in tasks if task["status"] == name)
-        for name in ("queued", "running", "review", "approved", "failed")
+        for name in (
+            "queued",
+            "running",
+            "review",
+            "approved",
+            "rejected",
+            "failed",
+        )
     }
     return {
         "system": {

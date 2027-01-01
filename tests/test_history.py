@@ -9,9 +9,12 @@ from starlette.websockets import WebSocketDisconnect
 from agents.colleges.all_colleges import AGENT_REGISTRY
 from agents.council.council import AetherionCouncil
 from agents.governance.curator import Curator
+from agents.governance.meta_orchestrator import MetaOrchestrator
 from api import main
 from api.routers import overview, tasks
-from api.tasks import celery_tasks, history
+from api.routers.tasks import TaskResponse
+from api.tasks import celery_tasks, history, redis_state
+from core.task_state import TaskContext, TaskState
 from core.workspace import DEFAULT_CONSTITUTION, WorkspaceManager
 from fake_redis import FakeRedis
 
@@ -165,6 +168,40 @@ def test_launching_saves_the_task(client, monkeypatch):
     assert page["counts"]["queued"] == 1
     assert page["agents"] == 74
     assert len(page["per_day"]) == 14
+
+
+def test_task_details(client, store, monkeypatch):
+    job = TaskResponse(task_id="1", status="completed", result="x = 1")
+    monkeypatch.setattr(tasks, "read_status", lambda task, task_id: job)
+    history.add("1", "goal", "code", "default", "sam")
+    history.LiveCouncil("1", "goal", "sam").start(["Critic"])
+    details = client.get("/api/tasks/1", headers=key("boss")).json()
+    assert details["result"] == "x = 1"
+    assert details["council"]["judges"] == ["Critic"]
+    assert "owner" not in details and "owner" not in details["council"]
+    assert client.get("/api/tasks/1", headers=key("sam-key")).status_code == 404
+    assert client.get("/api/tasks/2", headers=key("boss")).status_code == 404
+
+
+@pytest.mark.parametrize(
+    "decision, status", [("approve", "approved"), ("reject", "rejected")]
+)
+def test_you_have_the_last_word(
+    client, store, monkeypatch, tmp_path, decision, status
+):
+    monkeypatch.chdir(tmp_path)  # the orchestrator opens its database here
+    monkeypatch.setattr(redis_state, "redis_client", store)
+    monkeypatch.setattr(
+        MetaOrchestrator, "_store_successful_output", lambda self, ctx: None
+    )
+    history.add("1", "goal", "code", "default", "sam")
+    waiting = TaskContext("1", TaskState.HUMAN_REVIEW, "goal")
+    redis_state.RedisStateManager.save("1", waiting)
+    url = f"/api/tasks/override/1?reason=checked&decision={decision}"
+    assert client.post(url, headers=key("sam-key")).status_code == 403
+    assert client.post(url, headers=key("boss")).status_code == 200
+    assert history.get("1")["status"] == status
+    assert client.post(url, headers=key("boss")).status_code == 404  # only once
 
 
 def test_bad_workspace_in_a_task(client):

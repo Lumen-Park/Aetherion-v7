@@ -144,6 +144,27 @@ def list_tasks(user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=503, detail=NO_REDIS)
 
 
+@router.get("/{task_id}")
+def task_details(task_id: str, user: dict = Depends(get_current_user)):
+    """One task with its council session and the finished work."""
+    check_access(task_id, user)
+    try:
+        entry = history.get(task_id)
+        session = history.get_session(task_id)
+    except redis.RedisError:
+        raise HTTPException(status_code=503, detail=NO_REDIS)
+    if not entry:
+        raise HTTPException(status_code=404, detail="Task not found")
+    job = read_status(run_pipeline_task, task_id)
+    if job.status == "failed" and entry["status"] in ("queued", "running"):
+        entry["status"] = "failed"  # the worker was killed mid-way
+    return {
+        **history.public(entry),
+        "council": history.public(session) if session else None,
+        "result": job.result,
+    }
+
+
 @router.post("/pipeline", response_model=TaskResponse)
 def run_pipeline(
     request: TaskRequest,
@@ -259,9 +280,10 @@ def get_lab_status(
 def override_task(
     task_id: str,
     reason: str,
+    decision: Literal["approve", "reject"] = "approve",
     user: dict = Depends(require_role("admin")),
 ):
-    """Apply human override to a rejected task (admin only)."""
+    """Accept or reject a task that waits for a human (admin only)."""
     from agents.governance.meta_orchestrator import MetaOrchestrator
     from api.tasks.redis_state import RedisStateManager
     
@@ -278,12 +300,14 @@ def override_task(
     orchestrator.current_context = ctx
     orchestrator.state_manager.current_context = ctx
     
-    success = orchestrator.accept_override(task_id, user.get("sub", "admin"), reason, auth_token=user.get("auth_token"))
+    success = orchestrator.accept_override(task_id, user.get("sub", "admin"), reason, auth_token=user.get("auth_token"), approve=decision == "approve")
     if not success:
         raise HTTPException(
             status_code=400,
             detail="Override failed. The task has to be in human review.",
         )
     RedisStateManager.delete(task_id)
-    history.update(task_id, "APPROVED")
+    history.update(
+        task_id, "APPROVED" if decision == "approve" else "REJECTED"
+    )
     return {"status": "success", "task_id": task_id}

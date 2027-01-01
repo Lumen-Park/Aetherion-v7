@@ -19,9 +19,8 @@ LOGIN_TIMEOUT = 10
 HEARTBEAT = 20
 
 
-def public(session: dict) -> dict:
-    session = {k: v for k, v in session.items() if k != "owner"}
-    return {"type": "session", "session": session}
+def message_for(session: dict) -> dict:
+    return {"type": "session", "session": history.public(session)}
 
 
 async def sign_in(websocket: WebSocket):
@@ -44,7 +43,7 @@ async def forward_votes(websocket: WebSocket, user: dict):
             await channel.subscribe(history.CHANNEL)
             session = await asyncio.to_thread(history.latest_session, user)
             await websocket.send_json(
-                public(session) if session else {"type": "waiting"}
+                message_for(session) if session else {"type": "waiting"}
             )
             while True:
                 message = await channel.get_message(
@@ -55,7 +54,7 @@ async def forward_votes(websocket: WebSocket, user: dict):
                     continue
                 session = json.loads(message["data"])
                 if history.can_see(session, user):
-                    await websocket.send_json(public(session))
+                    await websocket.send_json(message_for(session))
     finally:
         await client.aclose()
 

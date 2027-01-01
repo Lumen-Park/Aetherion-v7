@@ -434,7 +434,7 @@ class AetherionCouncil:
                     verdict = Verdict.APPROVE
                 elif verdict_str == "reject":
                     verdict = Verdict.REJECT
-                elif verdict_str == "revision":
+                elif verdict_str in ("revision", "revise"):
                     verdict = Verdict.REVISION
                 else:
                     verdict = Verdict.ABSTAIN

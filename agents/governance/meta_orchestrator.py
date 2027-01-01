@@ -713,7 +713,9 @@ class MetaOrchestrator:
         operator: str,
         reason: str,
         auth_token: Optional[str] = None,
+        approve: bool = True,
     ) -> bool:
+        """The human's last word: accept the work, or reject it."""
         auth_info = self.auth_manager.authenticate(auth_token)
         if self.auth_manager.auth_enabled and not auth_info:
             self.logger.error(
@@ -738,7 +740,8 @@ class MetaOrchestrator:
             return False
 
         self.logger.info(
-            "Human override accepted",
+            "Human override",
+            approved=approve,
             task_id=task_id,
             operator=operator,
             reason=reason,
@@ -751,6 +754,7 @@ class MetaOrchestrator:
                 "task_id": task_id,
                 "operator": operator,
                 "reason": reason,
+                "approved": approve,
                 "previous_state": ctx.state.name,
                 "auth_info": (
                     auth_info.get("sub", "unknown") if auth_info else "unknown"
@@ -759,7 +763,7 @@ class MetaOrchestrator:
         )
 
         ctx = self._transition(
-            TaskState.APPROVED,
+            TaskState.APPROVED if approve else TaskState.REJECTED,
             {
                 "override": True,
                 "override_operator": operator,
@@ -767,6 +771,7 @@ class MetaOrchestrator:
                 "override_timestamp": time.time(),
             },
         )
-        self._store_successful_output(ctx)
+        if approve:
+            self._store_successful_output(ctx)
         self._transition(TaskState.DONE, {})
         return True

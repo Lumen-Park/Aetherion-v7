@@ -27,7 +27,11 @@ class KnowledgeGraph:
     def __init__(self, persist_dir: str = "./memory"):
         self.persist_dir = persist_dir
         os.makedirs(persist_dir, exist_ok=True)
-        self.client = chromadb.PersistentClient(path=persist_dir)
+        # chromadb reuses clients by path, and "./memory" isn't always the same
+        # folder, so give it the full one
+        self.client = chromadb.PersistentClient(
+            path=os.path.abspath(persist_dir)
+        )
         self.collection = self.client.get_or_create_collection(
             "aetherion_memory"
         )
