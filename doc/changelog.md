@@ -18,6 +18,8 @@
   see `evaluation/odd_judge_results/`.
 
 ### Changed
+- Judges solve the task themselves before they see the result, then vote. It's
+  slower, because every judge needs two model calls now.
 - Aetherion is called Asch now, and the Supreme Council is the judge panel. Your
   old `AETHERION_` settings, saved rules and chats still work.
 

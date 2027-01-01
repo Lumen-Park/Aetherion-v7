@@ -18,6 +18,8 @@ def answer(prompt: str, wants_schema: bool, system: str = "") -> str:
         return json.dumps({**vote, "reason": "Looks fine."})
     if wants_schema:
         return json.dumps({"assessment": "Looks fine", "confidence": 0.9})
+    if "one of seven judges" in prompt:
+        return "Add both numbers and return it.\nAnswer: a + b"
     if "on the Asch judge panel" in prompt:
         vote = {"verdict": "approve", "confidence": 0.9, "score": 9}
         return json.dumps({**vote, "reasoning": "Simple and correct."})

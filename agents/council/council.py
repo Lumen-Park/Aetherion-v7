@@ -24,6 +24,7 @@ class JudgeVote:
     confidence: float
     score: float
     reasoning: str
+    own_answer: str = ""
 
 
 class SanitizerAgent:
@@ -378,6 +379,12 @@ class JudgePanel:
 
         votes = []
         for judge in judges:
+            model = self.judge_models.get(judge)
+            extra = {"model": model} if model else {}
+            # the judge solves it before seeing the output, otherwise it
+            # mostly just agrees with what it's shown
+            own = self.llm.generate(self._solve_prompt(judge, goal), **extra)
+            own_answer = "" if own.get("mock") else own["content"].strip()
             prompt = self._judge_prompt(
                 judge,
                 output,
@@ -385,16 +392,27 @@ class JudgePanel:
                 forensic,
                 edge_cases,
                 instructions=rules.get(judge, {}).get("prompt"),
+                own_answer=own_answer,
             )
-            model = self.judge_models.get(judge)
-            response = self.llm.generate(
-                prompt, **({"model": model} if model else {})
-            )
+            response = self.llm.generate(prompt, **extra)
             vote = self._parse_vote(response["content"], judge)
+            vote.own_answer = own_answer
             votes.append(vote)
             if live:
                 live.vote(self._serialize_votes([vote])[0])
         return votes
+
+    def _solve_prompt(self, judge: str, goal: str) -> str:
+        return f"""
+        You are the {judge}, one of seven judges. Before you see anyone's
+        work, solve this yourself:
+
+        {goal}
+
+        Keep it short: two or three sentences on how you get there, then one
+        last line with "Answer: " and your answer. If it asks for code, say
+        what the code must do and which cases are easy to get wrong.
+        """
 
     def _judge_prompt(
         self,
@@ -404,7 +422,18 @@ class JudgePanel:
         forensic: Dict,
         edge_cases: List,
         instructions: Optional[str] = None,
+        own_answer: str = "",
     ) -> str:
+        own = ""
+        if own_answer:
+            own = f"""
+        You solved it yourself before seeing this output. Your answer:
+        {own_answer}
+
+        Start your reasoning with both answers and say if they match. If they
+        don't, work out which one is right. Never approve a wrong output, even
+        if it's well written.
+        """
         prompts = {
             "Critic": "Find the strongest argument against this output. Be skeptical.",
             "Security": (
@@ -425,12 +454,12 @@ class JudgePanel:
         Original Goal: {goal}
         Forensic Report: {json.dumps(forensic)}
         Edge Cases: {json.dumps(edge_cases)}
-
-        Return a JSON object with:
+        {own}
+        Return a JSON object, with your reasoning first:
+        - "reasoning": one or two sentences
         - "verdict": "approve", "reject", "revision", or "abstain"
         - "confidence": 0.0 to 1.0
         - "score": 0.0 to 10.0
-        - "reasoning": brief explanation
         """
 
     def _parse_vote(self, content: str, judge_name: str) -> JudgeVote:

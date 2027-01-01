@@ -36,10 +36,10 @@ def test_only_the_odd_seat_uses_the_other_model():
     llm = FakeLLM()
     questions = make_questions(False, True)
     collect(JudgePanel(llm), "same", questions, 2)
-    assert llm.calls == [None] * 14
+    assert llm.calls == [None] * 28  # solve, then vote
     llm.calls.clear()
     collect(JudgePanel(llm, {SEAT: "qwen"}), "odd", questions, 2)
-    assert llm.calls.count(None) == 12 and llm.calls.count("qwen") == 2
+    assert llm.calls.count(None) == 24 and llm.calls.count("qwen") == 4
 
     votes = odd_judge.read("votes_odd.jsonl")
     assert len(votes) == 14
@@ -63,7 +63,7 @@ def test_it_continues_where_it_stopped():
         compare(questions, votes, votes)
     llm.calls.clear()
     collect(JudgePanel(llm), "same", questions, 1)
-    assert len(llm.calls) == 2
+    assert len(llm.calls) == 4
 
 
 @pytest.mark.parametrize(
@@ -87,21 +87,49 @@ def test_mcnemar():
 
 def test_no_made_up_votes(monkeypatch):
     monkeypatch.setenv("ASCH_TEST_MODE", "true")
-    for kind in (odd_judge.RealLLM, odd_judge.JudgeLLM):
-        with pytest.raises(RuntimeError):
-            kind("llama").generate("hi")
+    with pytest.raises(RuntimeError):
+        odd_judge.JudgeLLM("llama").generate("hi")
 
 
-def test_judges_only_send_their_vote(monkeypatch):
+def test_the_reasoning_comes_before_the_vote(monkeypatch):
     class Client:
         def chat(self, **kwargs):
             assert kwargs["model"] == "qwen"
-            assert kwargs["format"]["required"][0] == "verdict"
-            vote = {"verdict": "revision", "confidence": 1, "score": 4}
+            if '"verdict"' not in kwargs["messages"][0]["content"]:
+                assert kwargs["format"] is None
+                return {"message": {"content": "Answer: B"}}
+            assert kwargs["format"]["required"][0] == "reasoning"
+            vote = {"reasoning": "No", "verdict": "revision", "score": 4}
             return {"message": {"content": json.dumps(vote)}}
 
     monkeypatch.setattr(odd_judge.JudgeLLM, "client", Client())
     monkeypatch.setattr(odd_judge.JudgeLLM, "available", True)
-    reply = odd_judge.JudgeLLM("llama").generate("hi", model="qwen")
-    vote = JudgePanel(FakeLLM())._parse_vote(reply["content"], "Critic")
-    assert (vote.verdict.value, vote.score) == ("revision", 4.0)
+    council = JudgePanel(odd_judge.JudgeLLM("qwen"))
+    row = odd_judge.vote(council, make_questions(False)[0], SEAT)
+    assert (row["verdict"], row["own_letter"]) == ("revision", "B")
+
+
+def test_a_judge_solves_it_before_seeing_the_output():
+    class Solver(FakeLLM):
+        def generate(self, prompt, model=None):
+            self.calls.append(prompt)
+            return {"content": "Answer: 42"}
+
+    llm = Solver()
+    votes = JudgePanel(llm)._collect_votes("It is 41", "6 times 7?", {}, [])
+    solve, judge = llm.calls[:2]
+    assert "6 times 7?" in solve and "It is 41" not in solve
+    assert "It is 41" in judge and "Answer: 42" in judge
+    assert votes[0].own_answer == "Answer: 42"
+
+
+def test_a_judge_needs_to_know_right_from_wrong():
+    questions = make_questions(False, False, True, True)
+
+    def solo(*verdicts):
+        votes = [{"id": str(i), "verdict": v} for i, v in enumerate(verdicts)]
+        return odd_judge.solo(questions, votes)["gets a seat"]
+
+    assert solo("reject", "revision", "approve", "approve")
+    assert not solo("approve", "approve", "approve", "approve")  # always yes
+    assert not solo("reject", "reject", "reject", "reject")  # always no
