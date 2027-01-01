@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { councilAPI } from "../api/client";
 import useCouncil from "../hooks/useCouncil";
 import useLoad from "../hooks/useLoad";
-import { sessionText } from "../lib/council";
+import { objectionText, sessionText } from "../lib/council";
 import SeatArc from "./SeatArc";
 import VoteList from "./VoteList";
 
@@ -18,6 +18,7 @@ export default function Council() {
   const { session, status } = useCouncil();
   const { data: stats } = useLoad(councilAPI.stats, 15000);
   const live = Boolean(session && !session.verdict);
+  const objection = objectionText(session);
 
   return (
     <>
@@ -27,13 +28,21 @@ export default function Council() {
       </p>
       <div className="mt-10 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <section className="text-center lg:sticky lg:top-12">
-          <SeatArc {...session} live={live} className="mx-auto max-w-lg" />
-          <p
-            className="mt-6 font-display text-2xl leading-snug"
-            aria-live="polite"
-          >
-            {sessionText(session)}
-          </p>
+          <SeatArc {...session} live={live} className="mx-auto max-w-80" />
+          <div className="mt-6" aria-live="polite">
+            {objection && (
+              <p className="font-display text-2xl leading-snug">{objection}</p>
+            )}
+            <p
+              className={
+                objection
+                  ? "mt-1 text-muted"
+                  : "font-display text-2xl leading-snug"
+              }
+            >
+              {sessionText(session)}
+            </p>
+          </div>
           {session && (
             <Link
               to={`/tasks/${session.task_id}`}

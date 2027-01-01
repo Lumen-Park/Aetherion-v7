@@ -49,13 +49,24 @@ def default_model() -> str:
     return short(os.getenv("OLLAMA_MODEL", "llama3"))
 
 
+def chat_model() -> str:
+    """The chat can have its own normal model."""
+    return short(os.getenv("ASCH_CHAT_MODEL") or default_model())
+
+
+def ollama_url() -> str:
+    url = (
+        os.getenv("OLLAMA_BASE_URL")
+        or os.getenv("OLLAMA_HOST")
+        or "http://127.0.0.1:11434"
+    ).rstrip("/")
+    return url if "://" in url else f"http://{url}"
+
+
 def installed() -> Optional[List[str]]:
     """The models you can choose, or None if Ollama doesn't answer."""
-    host = os.getenv("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
-    if "://" not in host:
-        host = f"http://{host}"
     try:
-        answer = httpx.get(f"{host}/api/tags", timeout=3)
+        answer = httpx.get(f"{ollama_url()}/api/tags", timeout=3)
         answer.raise_for_status()
         models = answer.json()["models"]
     except (httpx.HTTPError, ValueError, KeyError):

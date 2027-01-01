@@ -2,10 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { api } from '../api/client';
 import { useCouncil, useLoad } from '../hooks';
-import { Button, Dot, Field, Loading, Screen, Text, VoteList } from '../ui';
+import {
+  Button,
+  Dot,
+  Field,
+  Loading,
+  PanelText,
+  Screen,
+  Text,
+  VoteList,
+} from '../ui';
 import SeatArc from '../ui/SeatArc';
 import { useTheme } from '../useTheme';
-import { isActive, sessionText, STATUS, stepText } from '../words';
+import { isActive, STATUS, stepText } from '../words';
 
 function Decision({ id, onDone }) {
   const { colors, styles } = useTheme();
@@ -107,9 +116,13 @@ export default function Task({ route }) {
       </View>
       {task.status === 'review' && <Decision id={id} onDone={reload} />}
       <SeatArc session={session} size={270} />
-      <Text style={{ textAlign: 'center', marginVertical: 16 }}>
-        {session ? sessionText(session) : 'The judge panel votes at the end'}
-      </Text>
+      {session ? (
+        <PanelText session={session} style={{ marginBottom: 16 }} />
+      ) : (
+        <Text style={{ textAlign: 'center', marginVertical: 16 }}>
+          The judge panel votes at the end
+        </Text>
+      )}
       {session && <VoteList session={session} />}
       {task.result ? (
         <>

@@ -1,4 +1,4 @@
-import { VERDICTS } from "./seats.js";
+import { countObjections, VERDICTS } from "./seats.js";
 
 const WORDS = {
   approve: "approve",
@@ -27,6 +27,13 @@ export function onlyModel(votes = [], judges = []) {
   const everybody = judges.length > 1 && votes.length === judges.length;
   const known = votes.every((vote) => vote.model);
   return everybody && known && models.length === 1 ? models[0] : "";
+}
+
+/** "2 judges object", or null while nobody does. */
+export function objectionText(session) {
+  const count = countObjections(session?.votes);
+  if (!count) return session?.verdict ? "Nobody objects" : null;
+  return count === 1 ? "1 judge objects" : `${count} judges object`;
 }
 
 /** One sentence about where a judge panel session is right now. */

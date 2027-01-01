@@ -1,9 +1,8 @@
 import React from 'react';
 import { Pressable, useWindowDimensions } from 'react-native';
 import { useCouncil } from '../hooks';
-import { Button, Screen, Text, VoteList } from '../ui';
+import { Button, PanelText, Screen, Text, VoteList } from '../ui';
 import SeatArc from '../ui/SeatArc';
-import { sessionText } from '../words';
 
 export default function Council({ navigation }) {
   const { session, status } = useCouncil();
@@ -13,13 +12,7 @@ export default function Council({ navigation }) {
       error={status === 'offline' ? 'No live connection. Trying again.' : ''}
     >
       <SeatArc session={session} size={Math.min(width - 40, 420)} />
-      <Text
-        kind="heading"
-        accessibilityLiveRegion="polite"
-        style={{ textAlign: 'center', marginTop: 22 }}
-      >
-        {sessionText(session)}
-      </Text>
+      <PanelText session={session} />
       {session ? (
         <>
           <Pressable

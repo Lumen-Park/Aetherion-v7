@@ -11,11 +11,35 @@ import {
 } from 'react-native';
 import { CHOICES } from '../theme';
 import { useTheme } from '../useTheme';
-import { STATUS, stepText, VERDICTS, niceName, onlyModel } from '../words';
+import {
+  niceName,
+  onlyModel,
+  sessionText,
+  STATUS,
+  stepText,
+  VERDICTS,
+  whoObjects,
+} from '../words';
 
 export function Text({ kind, style, ...props }) {
   const { styles } = useTheme();
   return <PlainText style={[styles.text, styles[kind], style]} {...props} />;
+}
+
+/** "2 judges object", and below it how the vote is going. */
+export function PanelText({ session, style }) {
+  const objection = whoObjects(session);
+  return (
+    <View
+      accessibilityLiveRegion="polite"
+      style={[{ alignItems: 'center', gap: 4, marginTop: 16 }, style]}
+    >
+      {objection && <Text kind="heading">{objection}</Text>}
+      <Text kind={objection && 'muted'} style={{ textAlign: 'center' }}>
+        {sessionText(session)}
+      </Text>
+    </View>
+  );
 }
 
 export function Screen({ children, onRefresh, error }) {

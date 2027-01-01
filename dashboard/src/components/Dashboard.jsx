@@ -116,7 +116,7 @@ export default function Dashboard() {
           <SeatArc
             {...session}
             live={Boolean(session && !session.verdict)}
-            className="mx-auto max-w-72"
+            className="mx-auto max-w-52"
           />
           <p className="mt-3">{sessionText(session)}</p>
           {session && (

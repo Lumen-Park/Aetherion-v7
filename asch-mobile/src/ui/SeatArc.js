@@ -1,11 +1,17 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { Animated, Image } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
-import { seatPaths, VIEW_BOX, YOU } from '../seats';
+import Svg, {
+  ClipPath,
+  Defs,
+  G,
+  Image as Picture,
+  Polygon,
+} from 'react-native-svg';
+import { LAYERS, places, SEATS, VIEW_BOX } from '../seats';
 import { useTheme } from '../useTheme';
-import { VERDICTS } from '../words';
+import { countObjections } from '../words';
 
-const RATIO = 56.5 / 90;
+const RATIO = 954 / 800;
 
 const LOGOS = {
   dark: require('../../assets/logo.png'),
@@ -24,59 +30,86 @@ export function BrandMark({ size = 120 }) {
   );
 }
 
-function NextSeat({ path, size }) {
-  const { colors } = useTheme();
+const FRAME = require('../../assets/vote-frame.png');
+const HEART = require('../../assets/vote-heart.png');
+const PICTURES = {
+  silver: require('../../assets/vote-silver.png'),
+  dipped: require('../../assets/vote-dipped.png'),
+  blue: require('../../assets/vote-blue.png'),
+};
+
+const Layer = (props) => <Picture width="800" height="954" {...props} />;
+
+/** One feather of the emblem, cut out of a picture with all seven. */
+function Seat({ seat, picture, opacity }) {
+  // screens stay open behind each other, so a shared id would mix them up
+  const id = `seat${useId().replace(/\W/g, '')}`;
+  return (
+    <>
+      <Defs>
+        <ClipPath id={id}>
+          <Polygon points={SEATS[seat]} />
+        </ClipPath>
+      </Defs>
+      <G clipPath={`url(#${id})`} opacity={opacity}>
+        <Layer href={picture} />
+      </G>
+    </>
+  );
+}
+
+function NextSeat({ seat, width }) {
   const light = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const step = (toValue) =>
-      Animated.timing(light, { toValue, duration: 700, useNativeDriver: true });
-    const loop = Animated.loop(Animated.sequence([step(1), step(0)]));
+      Animated.timing(light, { toValue, duration: 800, useNativeDriver: true });
+    const loop = Animated.loop(Animated.sequence([step(0.5), step(0)]));
     loop.start();
     return () => loop.stop();
   }, [light]);
   return (
     <Animated.View style={{ position: 'absolute', opacity: light }}>
-      <Svg viewBox={VIEW_BOX} width={size} height={size * RATIO}>
-        <Path d={path} fill={colors.empty} />
+      <Svg viewBox={VIEW_BOX} width={width} height={width * RATIO}>
+        <Seat seat={seat} picture={PICTURES.silver} />
       </Svg>
     </Animated.View>
   );
 }
 
-/** The judge panel around you. Seats get a colour when their judge voted. */
+/**
+ * The judge panel as the Asch emblem. Silver agrees, a blue tip wants changes
+ * and blue rejects. The heart turns gold when the panel is done.
+ */
 export default function SeatArc({ session, size = 300 }) {
-  const { colors } = useTheme();
   const { judges = [], votes = [], verdict } = session || {};
-  const seats = seatPaths(judges.length || 7);
-  const next = session && !verdict && seats[votes.length];
+  const seats = places(judges.length || SEATS.length);
+  const next = session && !verdict ? seats[votes.length] : undefined;
+  const width = size * 0.75; // the emblem is higher than it is wide
   return (
     <Animated.View
       accessible
-      accessibilityLabel={`${votes.length} of ${seats.length} judges voted`}
-      style={{ alignSelf: 'center', width: size, height: size * RATIO }}
+      accessibilityLabel={`${votes.length} of ${seats.length} judges voted, ${countObjections(votes)} object`}
+      style={{ alignSelf: 'center', width, height: width * RATIO }}
     >
-      {next && <NextSeat path={next} size={size} />}
-      <Svg viewBox={VIEW_BOX} width={size} height={size * RATIO}>
-        {seats.map((path, i) => {
-          const vote = votes.find((v) => v.agent === judges[i]);
-          const color = colors[VERDICTS[vote?.verdict]?.color];
+      <Svg viewBox={VIEW_BOX} width={width} height={width * RATIO}>
+        <Layer href={FRAME} />
+        {SEATS.map((points, seat) => {
+          const judge = judges[seats.indexOf(seat)];
+          const vote = judge && votes.find((v) => v.agent === judge);
+          const picture = PICTURES[LAYERS[vote?.verdict]];
+          const faded = vote?.verdict === 'abstain' ? 0.5 : 1;
           return (
-            <Path
-              key={path}
-              d={path}
-              fill={color || 'transparent'}
-              stroke={color ? 'none' : colors.empty}
-              strokeWidth={0.5}
+            <Seat
+              key={points}
+              seat={seat}
+              picture={picture || PICTURES.silver}
+              opacity={picture ? faded : 0.22}
             />
           );
         })}
-        <Circle
-          {...YOU}
-          fill={verdict ? colors.gold : 'transparent'}
-          stroke={colors.gold}
-          strokeWidth={0.6}
-        />
+        {verdict && <Layer href={HEART} />}
       </Svg>
+      {next !== undefined && <NextSeat seat={next} width={width} />}
     </Animated.View>
   );
 }

@@ -624,7 +624,7 @@ export default function CollegeReview() {
             judges={JUDGES}
             votes={votes}
             live={judging}
-            className="mx-auto mb-4 max-w-xs"
+            className="mx-auto mb-4 max-w-52"
           />
           <VoteList judges={JUDGES} votes={votes} live={judging} />
         </section>

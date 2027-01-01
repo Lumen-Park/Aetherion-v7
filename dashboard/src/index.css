@@ -281,31 +281,28 @@
   display: block;
   width: 100%;
 }
-.seat {
-  fill: transparent;
-  stroke: var(--empty);
-  stroke-width: 0.5;
-  transition: fill 0.5s;
-}
-.seat-voted {
-  stroke: none;
+.seat-empty {
+  opacity: 0.22;
 }
 .seat-next {
-  animation: seat-next 1.4s ease-in-out infinite;
+  animation: seat-next 1.6s ease-in-out infinite;
 }
 @keyframes seat-next {
   50% {
-    fill: var(--empty);
+    opacity: 0.6;
   }
 }
-.seat-you {
-  fill: transparent;
-  stroke: var(--gold);
-  stroke-width: 0.6;
-  transition: fill 0.5s;
+.seat-voted {
+  animation: seat-voted 0.9s ease-out;
 }
-.seat-you-ready {
-  fill: var(--gold);
+@keyframes seat-voted {
+  from {
+    opacity: 0.22;
+    filter: brightness(2);
+  }
+}
+.seat-abstain {
+  opacity: 0.5;
 }
 
 /* --- colours ---------------------------------------------------------- */

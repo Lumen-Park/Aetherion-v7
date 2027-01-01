@@ -55,6 +55,18 @@ def test_choosing_a_model(client, ollama):
     assert [entry["new"] for entry in entries] == [ODD, {}]
 
 
+def test_the_chat_can_have_its_own_server_and_model(
+    client, ollama, monkeypatch
+):
+    monkeypatch.setenv("OLLAMA_BASE_URL", judge_models.ollama_url())
+    monkeypatch.setenv("OLLAMA_HOST", "127.0.0.1:1")
+    monkeypatch.setenv("ASCH_CHAT_MODEL", "qwen3.5:9b")
+    answer = client.get(URL, headers=key("boss")).json()
+    assert "llama3" in answer["installed"]
+    assert answer["default"] == "llama3"
+    assert answer["chat_default"] == "qwen3.5:9b"
+
+
 def test_only_admins_choose(client, ollama):
     sam = key("sam")
     assert not client.get(URL, headers=sam).json()["can_edit"]
