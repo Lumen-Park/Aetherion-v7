@@ -6,6 +6,7 @@ A rejection becomes an open objection, but it can't change the status.
 import threading
 
 from agents.council.council import JudgePanel
+from core import judge_models
 from core.protocol import LLMWrapper
 from network.records import find, latest, link, written_by
 from network.store import Problem, connect, insert, notify, now
@@ -31,6 +32,13 @@ _running = set()
 _lock = threading.Lock()
 
 
+def ready_models() -> dict:
+    try:
+        return judge_models.ready()
+    except judge_models.ModelMissing as error:
+        raise Problem(409, str(error))
+
+
 def is_running(record_id: str) -> bool:
     return record_id in _running
 
@@ -38,11 +46,9 @@ def is_running(record_id: str) -> bool:
 class Saver:
     """Saves each vote when it comes in, so the page can show it."""
 
-    def __init__(self, record_id: str, revision: int, model: str):
+    def __init__(self, record_id: str, revision: int):
         self.record = record_id
         self.revision = revision
-        self.model = model
-
         self.silent = 0
 
     def start(self, judges):
@@ -63,7 +69,7 @@ class Saver:
                 score=vote["score"],
                 reasoning=str(vote["reasoning"]),
                 own_answer=vote["own_answer"],
-                model=self.model,
+                model=vote["model"],
                 at=now(),
             )
             if vote["verdict"] == "reject":
@@ -86,6 +92,7 @@ def ask(me: str, record_id: str) -> threading.Thread:
     llm = LLMWrapper()
     if not llm.available:
         raise Problem(503, "Ollama isn't running, so the judges can't read.")
+    models = ready_models()
     with _lock:
         with connect() as db:
             written_by(db, record_id, me)
@@ -116,9 +123,9 @@ def ask(me: str, record_id: str) -> threading.Thread:
 
     def run():
         error = ""
-        saver = Saver(record_id, revision, llm.model)
+        saver = Saver(record_id, revision)
         try:
-            JudgePanel(llm).question(
+            JudgePanel(llm, models).question(
                 f"{work['body']}\n\nEvidence:\n{work['evidence'] or 'none'}",
                 record["question"],
                 # only the ones who didn't vote yet

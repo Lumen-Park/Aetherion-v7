@@ -8,6 +8,7 @@ from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
 from api.dependencies import get_current_user
 from api.routers.conversations import owner_id
+from core import judge_models
 from network import (
     chat_work,
     college_judges,
@@ -546,12 +547,16 @@ def start_college_review(user: User, body: NewCollegeReview):
 @router.get("/colleges/{review_id}")
 def college_review(user: User, review_id: str):
     with member(user) as (db, me):
-        return {
-            **colleges.detail(
-                db, me["id"], review_id, college_judges.is_running(review_id)
-            ),
-            "ai_reviewer": college_judges.can_review(),
-        }
+        review = colleges.detail(
+            db, me["id"], review_id, college_judges.is_running(review_id)
+        )
+    asking = review["mine"] and review["stage"] == "checking"
+    model = judge_models.reviewer() if asking else ""
+    return {
+        **review,
+        "ai_reviewer": model,
+        "ai_note": judge_models.PASSED.get(model, ""),
+    }
 
 
 @router.post("/colleges/{review_id}/check", status_code=204)

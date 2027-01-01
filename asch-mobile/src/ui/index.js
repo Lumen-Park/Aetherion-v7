@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { CHOICES } from '../theme';
 import { useTheme } from '../useTheme';
-import { STATUS, stepText, VERDICTS, niceName } from '../words';
+import { STATUS, stepText, VERDICTS, niceName, onlyModel } from '../words';
 
 export function Text({ kind, style, ...props }) {
   const { styles } = useTheme();
@@ -124,14 +124,17 @@ export function Dot({ color }) {
 export function VoteList({ session }) {
   const { colors, styles } = useTheme();
   const { judges, votes, verdict } = session;
-  return judges.map((judge, i) => {
+  const model = onlyModel(votes, judges);
+  const rows = judges.map((judge, i) => {
     const vote = votes.find((v) => v.agent === judge);
     const result = VERDICTS[vote?.verdict];
     const waiting = !verdict && i === votes.length ? 'Reading' : 'Not voted';
     return (
       <View key={judge} style={styles.vote}>
         <View style={styles.between}>
-          <Text kind="bold">{niceName(judge)}</Text>
+          <Text kind="bold" style={{ flex: 1 }}>
+            {niceName(judge)}
+          </Text>
           <Text
             kind={vote ? 'bold' : 'small'}
             style={result && { color: colors[result.color] }}
@@ -141,10 +144,21 @@ export function VoteList({ session }) {
               : waiting}
           </Text>
         </View>
+        {vote?.model ? <Text kind="small">{vote.model}</Text> : null}
         {vote?.reasoning ? <Text kind="muted">{vote.reasoning}</Text> : null}
       </View>
     );
   });
+  return (
+    <>
+      {rows}
+      {model ? (
+        <Text kind="small" style={{ marginTop: 12 }}>
+          Every judge used {model}, so they can all miss the same mistake.
+        </Text>
+      ) : null}
+    </>
+  );
 }
 
 /** White, cream, navy, black, or whatever the phone uses. */

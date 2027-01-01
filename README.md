@@ -100,8 +100,9 @@ ollama pull gemma4:12b
 Then set `OLLAMA_MODEL=gemma4:12b` in your `.env` and restart.
 
 These are examples to start with (January 2027), not models we have tested as
-judges. A bigger model isn't always a better judge, and right now all seven
-judges use the same one, so they can share its mistakes.
+judges. A bigger model isn't always a better judge, and if all seven judges use
+the same one they can share its mistakes. An admin can give each judge a
+different model in the chat under **Settings > Judges**.
 
 ## Or use Docker for everything
 
@@ -242,8 +243,7 @@ canned answers.
 
 ## Not finished yet
 
-- All agents and judges use one model. A different model for each judge is
-  planned.
+- All agents use one model. Only the judges can have different ones.
 - Only Ollama works for now. Other ways to run models (vLLM, LM Studio, a
   university's own server) are planned.
 - The network runs on one server. See the "planned" list in

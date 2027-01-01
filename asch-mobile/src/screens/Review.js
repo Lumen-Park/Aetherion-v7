@@ -265,6 +265,7 @@ function Place({ place }) {
           {result?.label || (place.done ? 'Done' : waiting)}
         </Text>
       </View>
+      {place.note ? <Text kind="small">{place.note}</Text> : null}
       {place.text ? <Text kind="muted">{place.text}</Text> : null}
     </View>
   );

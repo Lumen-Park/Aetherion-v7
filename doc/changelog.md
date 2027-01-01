@@ -25,6 +25,11 @@
 - A test of whether one judge with another model catches more mistakes. It didn't,
   see `evaluation/odd_judge_results/`.
 
+- Pick a different model for each judge in **Settings > Judges**. Every vote
+  shows its model, and you get a warning when all judges use the same one. See
+  `doc/judge-panel.md`.
+- AI reviewers in the colleges, with `qwen3.5:9b` or `llama3.1:8b`.
+
 ### Changed
 - Judges solve the task themselves before they see the result, then vote. It's
   slower, because every judge needs two model calls now.
@@ -33,6 +38,7 @@
   old `AETHERION_` settings, saved rules and chats still work.
 
 ### Fixed
+- A result that needs changes says so, not `REVISION_REQUIRED`.
 - Everyone can start tasks again when login is on, not only admins.
 - Only admins can run tasks in every workspace. Other people need access, see
   `doc/security.md`.

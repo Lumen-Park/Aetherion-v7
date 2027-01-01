@@ -9,6 +9,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
+from core.judge_models import short, think
 from core.protocol import (
     LLMWrapper,
     Verdict,
@@ -25,6 +26,7 @@ class JudgeVote:
     score: float
     reasoning: str
     own_answer: str = ""
+    model: str = ""
 
 
 class SanitizerAgent:
@@ -235,6 +237,16 @@ class JudgePanel:
         ]
         self.veto_judges = ["Security"]
 
+    def model_of(self, judge: str) -> str:
+        return self.judge_models.get(judge) or short(self.llm.model)
+
+    def ask(self, judge: str, prompt: str) -> Dict[str, Any]:
+        """One question to this judge's own model."""
+        model = self.judge_models.get(judge)
+        if not model:
+            return self.llm.generate(prompt)
+        return self.llm.generate(prompt, model=model, think=think(model))
+
     def deliberate(
         self,
         output: str,
@@ -389,11 +401,9 @@ class JudgePanel:
 
         votes = []
         for judge in judges:
-            model = self.judge_models.get(judge)
-            extra = {"model": model} if model else {}
             # the judge solves it before seeing the output, otherwise it
             # mostly just agrees with what it's shown
-            own = self.llm.generate(self._solve_prompt(judge, goal), **extra)
+            own = self.ask(judge, self._solve_prompt(judge, goal))
             own_answer = "" if own.get("mock") else own["content"].strip()
             prompt = self._judge_prompt(
                 judge,
@@ -404,9 +414,10 @@ class JudgePanel:
                 instructions=rules.get(judge, {}).get("prompt"),
                 own_answer=own_answer,
             )
-            response = self.llm.generate(prompt, **extra)
+            response = self.ask(judge, prompt)
             vote = self._parse_vote(response["content"], judge)
             vote.own_answer = own_answer
+            vote.model = self.model_of(judge)
             votes.append(vote)
             if live:
                 live.vote(self._serialize_votes([vote])[0])

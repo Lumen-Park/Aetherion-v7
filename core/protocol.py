@@ -186,6 +186,7 @@ class LLMWrapper:
         system: Optional[str] = None,
         model: Optional[str] = None,
         temperature: Optional[float] = None,
+        think: Any = None,
     ) -> Dict[str, Any]:
         if not self.available or self.client is None:
             return self._mock_response(prompt)
@@ -203,6 +204,7 @@ class LLMWrapper:
                 model=model_name,
                 messages=messages,
                 options={"temperature": temp},
+                think=think,
             )
             content = response["message"]["content"]
             confidence = self._estimate_confidence(content)

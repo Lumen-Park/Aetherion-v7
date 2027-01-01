@@ -8,6 +8,7 @@ import {
   LogOut,
   Check,
   Globe2,
+  Scale,
 } from "lucide-react";
 import { Modal } from "./WorkspaceParts";
 import useWorkspacePreferences, {
@@ -15,6 +16,7 @@ import useWorkspacePreferences, {
 } from "../hooks/useWorkspacePreferences";
 import { defaultPreferences } from "../lib/workspacePreferences";
 import "./workspace-settings.css";
+import JudgeModels from "./JudgeModels";
 import MemorySettings from "./MemorySettings";
 import ThemePicker from "./ThemePicker";
 
@@ -22,6 +24,7 @@ const sections = [
   ["profile", "Profile", UserRound],
   ["appearance", "Appearance", SlidersHorizontal],
   ["voice", "Voice", AudioLines],
+  ["judges", "Judges", Scale],
   ["memory", "Memory", ShieldCheck],
   ["account", "Account", ShieldCheck],
 ];
@@ -33,9 +36,10 @@ export default function WorkspaceSettings({
   onClose,
   onLogout,
   request,
+  start = "profile",
 }) {
   const preferences = useWorkspacePreferences();
-  const [section, setSection] = useState("profile");
+  const [section, setSection] = useState(start);
   const [status, setStatus] = useState("");
   const [leaving, setLeaving] = useState(false);
   const change = (update) =>
@@ -240,6 +244,9 @@ export default function WorkspaceSettings({
                 </p>
               </div>
             </section>
+          )}
+          {section === "judges" && (
+            <JudgeModels local={local} request={request} />
           )}
           {section === "memory" && (
             <MemorySettings local={local} request={request} />

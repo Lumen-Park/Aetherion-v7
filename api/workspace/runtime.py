@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 from api.dependencies import require_role
 from api.routers.conversations import get_store, owner_id
+from core import judge_models
 
 router = APIRouter()
 tasks = {}
@@ -165,8 +166,9 @@ def initialize():
         db.execute("UPDATE messages SET metadata=json_set(metadata, '$.status', 'interrupted') WHERE id IN (SELECT message_id FROM live_runs WHERE status='interrupted')")
 
 
-async def tokens(messages):
-    model = os.getenv("ASCH_CHAT_MODEL") or os.getenv("OLLAMA_MODEL", "")
+async def tokens(messages, model=None):
+    extra = {"think": judge_models.think(model)} if model else {}
+    model = model or os.getenv("ASCH_CHAT_MODEL") or os.getenv("OLLAMA_MODEL", "")
     if not model:
         raise RuntimeError("Configure ASCH_CHAT_MODEL and start Ollama to use live answers.")
     url = (
@@ -180,7 +182,7 @@ async def tokens(messages):
     async with httpx.AsyncClient(timeout=httpx.Timeout(60, connect=5)) as client:
         async with client.stream("POST", url + "/api/chat", json={
             "model": model, "messages": messages, "stream": True,
-            "options": {"num_predict": 4096},
+            "options": {"num_predict": 4096}, **extra,
         }) as response:
             response.raise_for_status()
             async for line in response.aiter_lines():
@@ -249,7 +251,10 @@ def parse_council_vote(raw, judge):
 
 async def run_council(store, conversation_id, run_id, messages):
     votes = []
+    models = await asyncio.to_thread(judge_models.ready)
+    usual = os.getenv("ASCH_CHAT_MODEL") or judge_models.default_model()
     for judge in COUNCIL_JUDGES:
+        model = models.get(judge.replace(" ", ""))
         store.emit(
             conversation_id,
             "agent.started",
@@ -262,11 +267,15 @@ async def run_council(store, conversation_id, run_id, messages):
             "Return exactly one JSON object with verdict (approve, revise, or reject), confidence (0 to 1), "
             "and a short reason under 280 characters. Do not include private chain-of-thought."
         )
-        async for delta in tokens([{"role": "system", "content": prompt}, *messages]):
+        asked = [{"role": "system", "content": prompt}, *messages]
+        async for delta in tokens(asked, **({"model": model} if model else {})):
             raw += delta
             if len(raw) > 4000:
                 raise RuntimeError(f"{judge} exceeded the judge panel vote limit.")
-        vote = parse_council_vote(raw, judge)
+        vote = {
+            **parse_council_vote(raw, judge),
+            "model": judge_models.short(model or usual),
+        }
         votes.append(vote)
         store.emit(conversation_id, "council.vote", {**vote, "run_id": run_id})
         store.emit(

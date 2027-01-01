@@ -1,5 +1,5 @@
 # AI + memory
-ollama>=0.4.0
+ollama>=0.5.0
 chromadb>=0.5.0
 tokenizers>=0.13.2,<1  # chromadb doesn't work with 1.x yet
 

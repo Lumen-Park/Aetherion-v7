@@ -10,6 +10,7 @@ from typing import Dict
 from agents.colleges.all_colleges import get_agent
 from agents.council.council import JudgePanel
 from agents.governance.curator import Curator
+from core import judge_models
 from core.protocol import LLMWrapper
 
 
@@ -18,7 +19,8 @@ class InventionPipeline:
         self.llm = LLMWrapper()
         self.enabled_agents = enabled_agents
         self.constitution = constitution
-        self.council = JudgePanel()
+        rules = (constitution or {}).get("judges")
+        self.council = JudgePanel(self.llm, judge_models.ready(rules))
         self.state = {}
 
     def run(self, idea: str) -> str:

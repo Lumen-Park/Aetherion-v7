@@ -15,8 +15,9 @@ from api.tasks import history
 from api.tasks.celery_tasks import run_pipeline_task, run_lab_task
 from api.dependencies import get_current_user, require_role
 from api.idempotency import get_cached_response, store_response
+from core import judge_models
 from core.auth import AuthManager
-from core.workspace import WORKSPACE_ID
+from core.workspace import WORKSPACE_ID, WorkspaceManager
 
 router = APIRouter()
 redis_client = redis.from_url(
@@ -78,6 +79,12 @@ def enqueue(
             detail=f"You can't use the workspace {request.workspace_id}. "
             "Ask an admin for access.",
         )
+    rules = WorkspaceManager().get_constitution(request.workspace_id)
+    try:
+        # say it now, not after the agents did all the work
+        judge_models.ready(rules.get("judges"))
+    except judge_models.ModelMissing as error:
+        raise HTTPException(status_code=409, detail=str(error))
     try:
         redis_client.ping()
         cached = idempotency_key and get_cached_response(idempotency_key)

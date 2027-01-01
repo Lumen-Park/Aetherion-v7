@@ -62,7 +62,7 @@ VOTE = {
 class JudgeLLM(LLMWrapper):
     """Short answers, and it stops instead of quietly making one up."""
 
-    def generate(self, prompt, model=None):
+    def generate(self, prompt, model=None, **_):
         if not self.available or self.client is None:
             raise RuntimeError("Ollama isn't running, or test mode is on")
         name = model or self.model

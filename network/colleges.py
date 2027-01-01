@@ -11,6 +11,7 @@ import hashlib
 import json
 import re
 
+from core.judge_models import PASSED
 from institution.registry import CATALOG
 from network import people
 from network.records import author_ids
@@ -588,6 +589,7 @@ def show_place(db, place, me: str, is_done: bool) -> dict:
         "id": place["id"],
         "person": place["person"] and people.card_of(db, place["person"]),
         "model": place["model"],
+        "note": PASSED.get(place["model"], ""),
         "me": place["person"] == me,
         "done": bool(place["done_at"]),
         "skipped": bool(place["skipped"]),

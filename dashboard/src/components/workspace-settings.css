@@ -203,6 +203,28 @@
   color: var(--ink);
   font-size: 13px;
 }
+.ae-settings .ae-settings-warning {
+  padding: 12px 14px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brass);
+  border-radius: 6px;
+}
+.ae-settings-models select {
+  width: 240px;
+  max-width: 55%;
+}
+.ae-settings-save {
+  position: sticky;
+  bottom: -30px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  font-size: 13px;
+  background: var(--raised);
+  border-top: 1px solid var(--line);
+}
 .ae-memory-form label {
   display: block;
   font-size: 13px;
@@ -297,5 +319,8 @@ html[data-ae-motion="off"] *::after {
   }
   .ae-settings-row select {
     max-width: 145px;
+  }
+  .ae-settings-models select {
+    max-width: 60%;
   }
 }
