@@ -11,7 +11,8 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://localhost:8000',
-        changeOrigin: true,
+        ws: true,
+        changeOrigin: false, // the server compares Host and Origin
       },
     },
   },

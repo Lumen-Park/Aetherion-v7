@@ -16,6 +16,8 @@
 - Tests that run the whole pipeline and the API.
 
 ### Fixed
+- Other websites open in your browser can no longer read the live votes or
+  change anything (they could when login was off).
 - Queued tasks follow the rules and agents you picked. They used to ignore them.
 - Test mode was on in the committed `.env`, so answers were always fake.
 - All 74 agents are registered now. The list used to be empty.

@@ -17,6 +17,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from api.metrics import router as metrics_router
 from api.middleware.rate_limit import RateLimiter
+from api.origins import DEV_ORIGINS, OriginCheck
 from api.routers import (
     agent_catalog,
     agents,
@@ -67,17 +68,13 @@ app = FastAPI(
 # CORS (for React dev server)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:8000",
-    ],
+    allow_origins=DEV_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 app.add_middleware(RateLimiter)
+app.add_middleware(OriginCheck)
 
 
 @app.exception_handler(InvalidWorkspaceId)
