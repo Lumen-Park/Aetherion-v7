@@ -3,11 +3,20 @@
 ## Unreleased - cleanup and fixes
 
 ### Added
+- New design and logo: seven seats around you, one per judge. The seats fill
+  in while the council votes.
+- The Council page shows votes live.
+- The Overview page shows your real tasks.
+- You can reject a result too, not only accept it.
+- The desktop app remembers its server and window, and waits for the server if
+  it isn't running.
+- The phone app is rewritten and asks for your server's address.
 - `python run.py` starts the API, dashboard and worker with one command.
 - `tests/fake_ollama.py`, so you can try everything without a model.
 - Tests that run the whole pipeline and the API.
 
 ### Fixed
+- Queued tasks follow the rules and agents you picked. They used to ignore them.
 - Test mode was on in the committed `.env`, so answers were always fake.
 - All 74 agents are registered now. The list used to be empty.
 - Pipeline, lab and invention tasks finish instead of getting stuck.
@@ -17,6 +26,8 @@
 - Clear errors when Ollama or Redis isn't running.
 
 ### Changed
+- The Override page is now part of each task, and Agents and Catalog are one page.
+- The dashboard no longer asks an outside site where you are.
 - `node_modules`, builds, logs, databases and `.env` are no longer in git.
 - The dashboard is built by `run.py` or Docker.
 - Interrupted tasks start over instead of trying to resume.
