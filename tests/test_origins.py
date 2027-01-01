@@ -51,7 +51,9 @@ def test_other_websites_cant_open_the_live_votes(client):
         with client.websocket_connect(LIVE, headers=evil):
             pass
     assert closed.value.code == 1008
-    with client.websocket_connect(LIVE, headers={"Origin": "http://testserver"}):
+    with client.websocket_connect(
+        LIVE, headers={"Origin": "http://testserver"}
+    ):
         pass
 
 

@@ -16,14 +16,19 @@ from core.workspace import WorkspaceManager
     [
         ({"AETHERION_REQUIRE_AUTH": "true"}, True),
         ({"ASCH_REQUIRE_AUTH": "true"}, True),
-        ({"AETHERION_REQUIRE_AUTH": "true", "ASCH_REQUIRE_AUTH": "false"}, False),
+        (
+            {"AETHERION_REQUIRE_AUTH": "true", "ASCH_REQUIRE_AUTH": "false"},
+            False,
+        ),
         ({}, False),
     ],
 )
 def test_old_settings(settings, needs_login):
     """If this breaks, servers that need a login are suddenly open."""
     env = {k: v for k, v in os.environ.items() if "REQUIRE_AUTH" not in k}
-    code = "from core.auth import AuthManager; print(AuthManager().auth_enabled)"
+    code = (
+        "from core.auth import AuthManager; print(AuthManager().auth_enabled)"
+    )
     result = subprocess.run(
         [sys.executable, "-c", code],
         env={**env, **settings},

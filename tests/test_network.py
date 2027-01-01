@@ -249,9 +249,7 @@ def test_corrected_after_an_accepted_objection(ana, ben):
     number = ben.get(f"/records/{record}")["objections"][0]["id"]
     ana.do("post", f"/objections/{number}/close", outcome="upheld")
     assert status(ben, record) == "disputed"  # right, but not fixed yet
-    ana.do(
-        "post", f"/records/{record}/revisions", body="Fixed", note="closer"
-    )
+    ana.do("post", f"/records/{record}/revisions", body="Fixed", note="closer")
     seen = ben.get(f"/records/{record}")
     assert seen["status"] == "corrected"
     assert [r["number"] for r in seen["revisions"]] == [2, 1]

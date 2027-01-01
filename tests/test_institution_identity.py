@@ -83,7 +83,10 @@ def test_identity_role_is_not_read_from_user_metadata(client, monkeypatch):
             json={
                 "id": "user-1",
                 "email_confirmed_at": "2026-09-12",
-                "user_metadata": {"asch_role": "admin", "aetherion_role": "admin"},
+                "user_metadata": {
+                    "asch_role": "admin",
+                    "aetherion_role": "admin",
+                },
             },
         )
 

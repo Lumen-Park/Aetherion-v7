@@ -13,9 +13,7 @@ def client(monkeypatch, tmp_path):
     from api.routers import agent_catalog, compliance, council
 
     monkeypatch.setenv("ASCH_REQUIRE_AUTH", "false")
-    monkeypatch.setenv(
-        "ASCH_CONVERSATIONS_DB", str(tmp_path / "chat.sqlite3")
-    )
+    monkeypatch.setenv("ASCH_CONVERSATIONS_DB", str(tmp_path / "chat.sqlite3"))
     for router in (agent_catalog, compliance, council):
         monkeypatch.setattr(
             router.workspace_manager, "base_dir", str(tmp_path)

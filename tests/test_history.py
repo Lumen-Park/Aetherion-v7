@@ -3,6 +3,7 @@
 import json
 
 import pytest
+from fake_redis import FakeRedis
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
@@ -16,7 +17,6 @@ from api.routers.tasks import TaskResponse
 from api.tasks import celery_tasks, history, redis_state
 from core.task_state import TaskContext, TaskState
 from core.workspace import DEFAULT_CONSTITUTION, WorkspaceManager
-from fake_redis import FakeRedis
 
 ADMIN = {"role": "admin", "sub": "boss"}
 SAM = {"role": "operator", "sub": "sam"}
@@ -151,7 +151,9 @@ def test_launching_saves_the_task(client, monkeypatch):
         lambda args, task_id: sent.append((args, task_id)),
     )
     body = {"goal": "add numbers", "workspace_id": "team"}
-    made = client.post("/api/tasks/pipeline", json=body, headers=key("sam-key"))
+    made = client.post(
+        "/api/tasks/pipeline", json=body, headers=key("sam-key")
+    )
     task_id = made.json()["task_id"]
     assert sent[0][1] == task_id
     assert sent[0][0][-1] == "team"
@@ -179,7 +181,9 @@ def test_task_details(client, store, monkeypatch):
     assert details["result"] == "x = 1"
     assert details["council"]["judges"] == ["Critic"]
     assert "owner" not in details and "owner" not in details["council"]
-    assert client.get("/api/tasks/1", headers=key("sam-key")).status_code == 404
+    assert (
+        client.get("/api/tasks/1", headers=key("sam-key")).status_code == 404
+    )
     assert client.get("/api/tasks/2", headers=key("boss")).status_code == 404
 
 
@@ -201,12 +205,16 @@ def test_you_have_the_last_word(
     assert client.post(url, headers=key("sam-key")).status_code == 403
     assert client.post(url, headers=key("boss")).status_code == 200
     assert history.get("1")["status"] == status
-    assert client.post(url, headers=key("boss")).status_code == 404  # only once
+    assert (
+        client.post(url, headers=key("boss")).status_code == 404
+    )  # only once
 
 
 def test_bad_workspace_in_a_task(client):
     body = {"goal": "x", "workspace_id": "../etc"}
-    response = client.post("/api/tasks/pipeline", json=body, headers=key("boss"))
+    response = client.post(
+        "/api/tasks/pipeline", json=body, headers=key("boss")
+    )
     assert response.status_code == 422
 
 

@@ -3,9 +3,9 @@ The judge panel: seven judges with a pre/post pipeline.
 """
 
 from agents.council.council import (
-    JudgePanel,
     EdgeCaseGenerator,
     ForensicAnalyst,
+    JudgePanel,
     JudgeVote,
     Juror,
     Liaison,

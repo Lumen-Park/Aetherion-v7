@@ -79,9 +79,7 @@ class MetaOrchestrator:
 
         self.auth_manager = AuthManager()
 
-        audit_log_path = os.getenv(
-            "ASCH_AUDIT_LOG_PATH", "./audit/audit.log"
-        )
+        audit_log_path = os.getenv("ASCH_AUDIT_LOG_PATH", "./audit/audit.log")
         private_key_path = os.getenv("ASCH_AUDIT_PRIVATE_KEY")
         self.audit_log = TamperProofLogger(
             log_path=audit_log_path, private_key_path=private_key_path
