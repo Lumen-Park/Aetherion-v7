@@ -27,6 +27,7 @@ from api.routers import (
     conversations,
     council,
     institution,
+    network,
     oauth_routes,
     overview,
     reviews,
@@ -38,6 +39,7 @@ from api.workspace import runtime
 from core.auth import AuthManager
 from core.version import __version__
 from core.workspace import InvalidWorkspaceId
+from network.store import Problem
 
 
 @asynccontextmanager
@@ -80,6 +82,11 @@ app.add_middleware(OriginCheck)
 @app.exception_handler(InvalidWorkspaceId)
 async def bad_workspace_id(request, error):
     return JSONResponse({"detail": str(error)}, status_code=400)
+
+
+@app.exception_handler(Problem)
+async def network_problem(request, error):
+    return JSONResponse({"detail": str(error)}, status_code=error.status)
 
 
 # ---------------------------------------------------------------------------
@@ -138,6 +145,7 @@ app.include_router(agent_catalog.router, prefix="/api", tags=["Agent Catalog"])
 app.include_router(compliance.router, prefix="/api", tags=["Compliance"])
 app.include_router(conversations.router, prefix="/api", tags=["Conversations"])
 app.include_router(institution.router, prefix="/api", tags=["Institution"])
+app.include_router(network.router, prefix="/api", tags=["Network"])
 app.include_router(metrics_router, prefix="/api", tags=["Metrics"])
 app.include_router(experience_router, prefix="/api", tags=["Experience"])
 

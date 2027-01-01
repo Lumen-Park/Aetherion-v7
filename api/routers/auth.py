@@ -38,7 +38,11 @@ async def login(request: LoginRequest):
         user_info = oauth.get_user_info(request.provider, access_token)
         # Issue a JWT for subsequent requests
         jwt_token = AuthManager.generate_jwt(
-            user_info.get("email", "unknown"), "operator", auth.jwt_secret
+            # no email: don't let everyone without one share an account
+            user_info.get("email")
+            or f"{request.provider}:{user_info.get('sub') or user_info['id']}",
+            "operator",
+            auth.jwt_secret,
         )
         return TokenResponse(
             access_token=jwt_token,

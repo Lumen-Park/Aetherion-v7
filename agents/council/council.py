@@ -255,6 +255,16 @@ class JudgePanel:
             live.finish(verdict)
         return verdict
 
+    def question(
+        self, draft: str, question: str, rules: Dict, live: Any
+    ) -> List[Dict[str, Any]]:
+        """Every judge gives their view on a research draft, no verdict."""
+        return self._serialize_votes(
+            self._collect_votes(
+                draft, question, {}, [], custom_judges=rules, live=live
+            )
+        )
+
     def _decide(
         self,
         output: str,
