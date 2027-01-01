@@ -1,6 +1,13 @@
 appId: com.aetherion.desktop
 productName: Aetherion
 copyright: Copyright © 2026 Aetherion Labs
+files:
+  - main.js
+  - preload.js
+  - server.js
+  - offline.js
+  - offline.html
+  - assets/icon.png
 directories:
   output: dist
 win:
@@ -9,14 +16,14 @@ win:
       arch: [x64]
     - target: portable
       arch: [x64]
-  icon: assets/file_0000000087e07207bc07807335a449c6.png
+  icon: assets/icon.png
 mac:
   target:
     - target: dmg
       arch: [x64, arm64]
-  icon: assets/file_0000000087e07207bc07807335a449c6.png
+  icon: assets/icon.png
 linux:
   target:
     - target: AppImage
       arch: [x64]
-  icon: assets/file_0000000087e07207bc07807335a449c6.png
+  icon: assets/icon.png
