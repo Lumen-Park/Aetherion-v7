@@ -16,7 +16,10 @@ def docker_available():
         return False
 
 
-@pytest.mark.skipif(not docker_available(), reason="Docker not available")
+@pytest.mark.skipif(
+    SandboxExecutor()._pick_runtime() != "runsc",
+    reason="gVisor not installed",
+)
 def test_sandbox_with_gvisor():
     executor = SandboxExecutor(runtime="runsc", timeout=5)
     code = "print('Hello from gVisor')"
