@@ -62,3 +62,59 @@ export function sessionText(session) {
     ? label
     : `${label} with ${verdict.score.toFixed(1)} out of 10`;
 }
+
+// College reviews, the same words as dashboard/src/lib/colleges.js.
+export const REVIEW_STEPS = [
+  ['checking', 'Checks'],
+  ['president', 'President'],
+  ['clerk', 'Clerk'],
+  ['judges', 'Judges'],
+  ['decision', 'Owner'],
+];
+
+export const ENDINGS = {
+  accepted: 'Accepted',
+  changes: 'Needs changes',
+  rejected: 'Rejected',
+  stopped: 'Stopped',
+};
+
+export const HOLDS_UP = {
+  yes: { label: 'Yes', color: 'yes' },
+  changes: { label: 'With changes', color: 'maybe' },
+  no: { label: 'No', color: 'no' },
+};
+
+export const DECISIONS = {
+  accepted: 'Accept it',
+  changes: 'Ask for changes',
+  rejected: 'Reject it',
+};
+
+export const stepNumber = (stage) =>
+  stage in ENDINGS
+    ? REVIEW_STEPS.length
+    : REVIEW_STEPS.findIndex(([name]) => name === stage);
+
+const names = (people) => {
+  const list = people.map((person) => person.name);
+  const last = list.pop();
+  return list.length ? `${list.join(', ')} and ${last}` : last;
+};
+
+/** "Waiting for Ben and Eve" */
+export function whereText({ stage, running, waiting_for: people }) {
+  if (stage in ENDINGS) return ENDINGS[stage];
+  if (running)
+    return stage === 'judges'
+      ? 'The judges are reading it'
+      : 'An AI reviewer is reading it';
+  if (stage === 'judges') return "The judges haven't finished";
+  return people.length ? `Waiting for ${names(people)}` : 'Waiting';
+}
+
+/** "2 of 7 judges say it's right" */
+export const objectionText = ({ answers }) =>
+  answers.length
+    ? `${answers.filter((answer) => answer.holds).length} of ${answers.length} judges say it's right`
+    : 'The judges have to answer it';

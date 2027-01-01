@@ -99,3 +99,88 @@
   color: var(--muted);
   border-left: 2px solid var(--line);
 }
+
+/* college reviews */
+.college-steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin-top: 30px;
+}
+.college-steps li {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  justify-items: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+/* the line between two steps */
+.college-steps li + li::before {
+  position: absolute;
+  top: 14px;
+  right: calc(50% + 19px);
+  left: calc(-50% + 19px);
+  height: 1px;
+  background: var(--line);
+  content: "";
+}
+.college-steps .is-done,
+.college-steps [aria-current] {
+  color: var(--ink);
+}
+.college-steps [aria-current] {
+  font-weight: 600;
+}
+.college-number {
+  display: grid;
+  flex: none;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.is-done .college-number {
+  color: var(--yes);
+  border-color: var(--yes-line);
+}
+[aria-current] .college-number {
+  color: var(--deep);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.college-turn {
+  padding: 22px;
+  border: 1px solid var(--brass-line);
+  border-radius: 8px;
+}
+.college-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 15px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.college-chip:hover {
+  color: var(--ink);
+}
+.college-chip[aria-pressed="true"],
+.college-chip:has(:checked) {
+  color: var(--deep);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.college-chip:has(:focus-visible) {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+@media (max-width: 899px) {
+  .college-steps {
+    font-size: 12px;
+  }
+}

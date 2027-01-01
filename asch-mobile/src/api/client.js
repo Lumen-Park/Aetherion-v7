@@ -105,6 +105,14 @@ export const api = {
       return { agents, canEdit: false };
     }
   },
+  // college reviews. null means they have no profile on the network yet.
+  reviews: async () => {
+    const { person } = await request('/network/me');
+    return person ? (await request('/network/colleges')).reviews : null;
+  },
+  review: (id) => request(`/network/colleges/${id}`),
+  reviewStep: (id, step, body = {}) =>
+    request(`/network/colleges/${id}/${step}`, { method: 'POST', body }),
   saveAgents: (agents) =>
     request(`/agent-catalog/${WORKSPACE}`, { method: 'PUT', body: { agents } }),
 };

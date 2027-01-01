@@ -5,6 +5,8 @@
 ### Added
 - The Asch Network: profiles, rooms, research records, objections, reviews, a
   feed and a library. See `doc/network.md`.
+- College reviews: people from up to 14 colleges check your work, the judges
+  answer every objection, and you decide. See `doc/network.md`.
 - Notifications when a task needs your decision, like "One judge disagrees", and
   for news from the network. Turn them on with **Notify me**.
 - New logo: the shield with the blue feather, and the gold crest. Seven
@@ -31,6 +33,7 @@
   old `AETHERION_` settings, saved rules and chats still work.
 
 ### Fixed
+- Everyone can start tasks again when login is on, not only admins.
 - Only admins can run tasks in every workspace. Other people need access, see
   `doc/security.md`.
 - A fake http page can't change things on a server that uses https.

@@ -21,6 +21,8 @@ import { restore, whenSignedOut } from './src/api/client';
 import Agents from './src/screens/Agents';
 import Connect from './src/screens/Connect';
 import Council from './src/screens/Council';
+import Review from './src/screens/Review';
+import Reviews from './src/screens/Reviews';
 import Overview from './src/screens/Overview';
 import Task from './src/screens/Task';
 import Tasks from './src/screens/Tasks';
@@ -41,6 +43,7 @@ const headerFor = (colors) => ({
 const tabs = [
   ['Overview', Overview, 'home'],
   ['Tasks', Tasks, 'check-square'],
+  ['Reviews', Reviews, 'feather'],
   ['Judges', Council, 'award'],
   ['Agents', Agents, 'users'],
 ];
@@ -123,6 +126,7 @@ function Pages() {
               options={{ headerShown: false }}
             />
             <Stack.Screen name="Task" component={Task} />
+            <Stack.Screen name="Review" component={Review} />
           </Stack.Navigator>
         </NavigationContainer>
       ) : (

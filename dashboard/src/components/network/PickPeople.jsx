@@ -7,7 +7,12 @@ import { Field, Problem, useAction } from "./parts";
 const CODE = /^[0-9a-f]{32}$/;
 
 /** Search the directory, or paste someone's code. */
-export default function PickPeople({ picked, onChange, most = 1 }) {
+export default function PickPeople({
+  picked,
+  onChange,
+  most = 1,
+  label = "Invite someone",
+}) {
   const [search, setSearch] = useState("");
   const [found, setFound] = useState(null);
   const { busy, error, run } = useAction();
@@ -62,10 +67,7 @@ export default function PickPeople({ picked, onChange, most = 1 }) {
       {picked.length < most && (
         <div className="flex items-end gap-2">
           <div className="flex-1">
-            <Field
-              label="Invite someone"
-              hint="Search a name, or paste their code."
-            >
+            <Field label={label} hint="Search a name, or paste their code.">
               <input
                 className="field"
                 value={search}

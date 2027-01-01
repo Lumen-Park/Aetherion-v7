@@ -6,7 +6,7 @@ How to install and start Asch is in the [README](../README.md).
 
 - **Overview** - what's waiting for you, the last tasks and the last vote.
 - **Chat** - chat with one agent, a team, or the judge panel.
-- **Network** - rooms, research records and people. See
+- **Network** - rooms, research records, college reviews and people. See
   [network.md](network.md).
 - **Tasks** - start a task, follow it, then accept or reject the result (needs
   Redis).
@@ -44,5 +44,5 @@ key or one of the providers you configured.
 ## Desktop and phone
 
 How to start them is in the [README](../README.md). The desktop app shows the
-same pages. The phone app has Overview, Tasks, Judges and Agents. Its colours are at the
-bottom of the Overview.
+same pages. The phone app has Overview, Tasks, Reviews, Judges and Agents. Its
+colours are at the bottom of the Overview.

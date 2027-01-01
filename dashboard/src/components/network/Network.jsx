@@ -3,6 +3,8 @@ import { NavLink, Outlet, Route, Routes, useParams } from "react-router-dom";
 import { networkAPI } from "../../api/client";
 import useLoad from "../../hooks/useLoad";
 import { ErrorState, LoadingState } from "../AsyncState";
+import CollegeReview from "./CollegeReview";
+import { CollegeReviews, NewCollegeReview } from "./Colleges";
 import Feed from "./Feed";
 import Library from "./Library";
 import Notices from "./Notices";
@@ -17,6 +19,7 @@ import "./network.css";
 const tabs = [
   ["/network", "Feed"],
   ["/network/rooms", "Rooms"],
+  ["/network/colleges", "College reviews"],
   ["/network/people", "People"],
   ["/network/library", "Library"],
   ["/network/notices", "Notices"],
@@ -72,6 +75,9 @@ export default function Network() {
         <Route path="rooms" element={<Rooms />} />
         <Route path="rooms/new" element={<NewRoom />} />
         <Route path="rooms/:id" element={<Fresh of={Room} />} />
+        <Route path="colleges" element={<CollegeReviews />} />
+        <Route path="colleges/new" element={<NewCollegeReview />} />
+        <Route path="colleges/:id" element={<Fresh of={CollegeReview} />} />
         <Route path="people" element={<People />} />
         <Route path="people/:id" element={<Fresh of={Profile} />} />
         <Route path="library" element={<Library />} />
